@@ -3,6 +3,7 @@ $ErrorActionPreference = "Stop"
 $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $repoRoot = Split-Path -Parent $scriptDir
 $srcFile = Join-Path $scriptDir "src\Program.cs"
+$anime4kSrcFile = Join-Path $scriptDir "src\Anime4kEngine.cs"
 $installerSrcFile = Join-Path $scriptDir "src\Installer.cs"
 $versionSrcFile = Join-Path $scriptDir "src\VersionInfo.cs"
 $versionJsonPath = Join-Path $repoRoot "version.json"
@@ -63,6 +64,7 @@ if (Test-Path $iconFile) {
     $cscArgs += "/win32icon:$iconFile"
 }
 $cscArgs += $srcFile
+$cscArgs += $anime4kSrcFile
 $cscArgs += $versionSrcFile
 
 & $csc @cscArgs

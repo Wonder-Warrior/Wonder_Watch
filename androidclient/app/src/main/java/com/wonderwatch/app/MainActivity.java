@@ -61,6 +61,7 @@ public final class MainActivity extends Activity {
     private int episodeFsTransitionSeq = 0;
     private volatile long lastExitedFullscreenAt = 0L;
     private int portraitResetSeq = 0;
+    private volatile String anime4kMode = "off";
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -631,6 +632,16 @@ public final class MainActivity extends Activity {
                 || (android.os.SystemClock.uptimeMillis() - lastExitedFullscreenAt < 1800L);
         }
 
+        @android.webkit.JavascriptInterface
+        public void setAnime4kMode(String mode) {
+            anime4kMode = ("fast".equals(mode) || "hq".equals(mode)) ? mode : "off";
+        }
+
+        @android.webkit.JavascriptInterface
+        public String getAnime4kMode() {
+            return anime4kMode;
+        }
+
         private String pendingUpdateApkUrl = null;
         private String pendingUpdateLocalVer = "";
         private String pendingUpdateRemoteVer = "";
@@ -807,7 +818,115 @@ public final class MainActivity extends Activity {
             if (shieldEngine.shouldBlock(request.getUrl(), request.isForMainFrame())) {
                 return AdShieldEngine.emptyBlockedResponse();
             }
+            if (!"off".equals(anime4kMode) && !request.isForMainFrame() && "GET".equalsIgnoreCase(request.getMethod())) {
+                WebResourceResponse injected = tryInjectAnime4kIntoPlayerHtml(request);
+                if (injected != null) {
+                    return injected;
+                }
+            }
             return super.shouldInterceptRequest(view, request);
+        }
+
+        private boolean isTrustedPlayerEmbedHost(String host) {
+            if (host == null) return false;
+            String h = host.toLowerCase(java.util.Locale.US);
+            return h.equals("aniembed.se") || h.endsWith(".aniembed.se")
+                || h.equals("animeembed.com") || h.endsWith(".animeembed.com")
+                || h.equals("zokoanime.video") || h.endsWith(".zokoanime.video");
+        }
+
+        private WebResourceResponse tryInjectAnime4kIntoPlayerHtml(WebResourceRequest request) {
+            try {
+                Uri uri = request.getUrl();
+                if (uri == null || !isTrustedPlayerEmbedHost(uri.getHost())) return null;
+                java.util.Map<String, String> reqHeaders = request.getRequestHeaders();
+                String accept = "";
+                if (reqHeaders != null) {
+                    for (java.util.Map.Entry<String, String> entry : reqHeaders.entrySet()) {
+                        if ("accept".equalsIgnoreCase(entry.getKey()) && entry.getValue() != null) {
+                            accept = entry.getValue().toLowerCase(java.util.Locale.US);
+                            break;
+                        }
+                    }
+                }
+                if (!accept.contains("text/html")) return null;
+
+                java.net.URL url = new java.net.URL(uri.toString());
+                java.net.HttpURLConnection conn = (java.net.HttpURLConnection) url.openConnection();
+                conn.setInstanceFollowRedirects(true);
+                conn.setConnectTimeout(3500);
+                conn.setReadTimeout(4500);
+                conn.setRequestMethod("GET");
+                if (reqHeaders != null) {
+                    for (java.util.Map.Entry<String, String> entry : reqHeaders.entrySet()) {
+                        String k = entry.getKey();
+                        if (k == null || entry.getValue() == null) continue;
+                        if ("accept-encoding".equalsIgnoreCase(k) || "host".equalsIgnoreCase(k)) continue;
+                        conn.setRequestProperty(k, entry.getValue());
+                    }
+                }
+                String cookies = CookieManager.getInstance().getCookie(uri.toString());
+                if (cookies != null && !cookies.isEmpty()) {
+                    conn.setRequestProperty("Cookie", cookies);
+                }
+
+                int code = conn.getResponseCode();
+                if (code != 200) return null;
+                String ct = conn.getContentType();
+                if (ct == null || !ct.toLowerCase(java.util.Locale.US).contains("text/html")) return null;
+
+                java.io.InputStream is = conn.getInputStream();
+                java.io.ByteArrayOutputStream baos = new java.io.ByteArrayOutputStream();
+                byte[] buf = new byte[8192];
+                int n;
+                int total = 0;
+                while ((n = is.read(buf)) > 0) {
+                    total += n;
+                    if (total > 1024 * 1024) {
+                        is.close();
+                        return null;
+                    }
+                    baos.write(buf, 0, n);
+                }
+                is.close();
+
+                String html = new String(baos.toByteArray(), java.nio.charset.StandardCharsets.UTF_8);
+                if (html.contains("Just a moment") || html.contains("cf-browser-verification") || html.contains("challenge-platform")) {
+                    return null;
+                }
+
+                String tag = Anime4kEngine.getInjectionScriptTag(anime4kMode);
+                String lower = html.toLowerCase(java.util.Locale.US);
+                int idx = lower.indexOf("</head>");
+                String patched;
+                if (idx >= 0) {
+                    patched = html.substring(0, idx) + tag + html.substring(idx);
+                } else {
+                    int bIdx = lower.lastIndexOf("</body>");
+                    patched = bIdx >= 0 ? (html.substring(0, bIdx) + tag + html.substring(bIdx)) : (html + tag);
+                }
+
+                java.util.Map<String, String> respHeaders = new java.util.HashMap<>();
+                java.util.Map<String, java.util.List<String>> orig = conn.getHeaderFields();
+                if (orig != null) {
+                    for (java.util.Map.Entry<String, java.util.List<String>> e : orig.entrySet()) {
+                        String k = e.getKey();
+                        if (k == null || e.getValue() == null || e.getValue().isEmpty()) continue;
+                        String kl = k.toLowerCase(java.util.Locale.US);
+                        if (kl.equals("content-security-policy") || kl.equals("content-security-policy-report-only")
+                            || kl.equals("content-length") || kl.equals("content-encoding") || kl.equals("transfer-encoding")) {
+                            continue;
+                        }
+                        respHeaders.put(k, e.getValue().get(0));
+                    }
+                }
+                respHeaders.put("Content-Type", "text/html; charset=UTF-8");
+
+                byte[] outBytes = patched.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                return new WebResourceResponse("text/html", "UTF-8", 200, "OK", respHeaders, new java.io.ByteArrayInputStream(outBytes));
+            } catch (Exception ignored) {
+                return null;
+            }
         }
 
         @Override

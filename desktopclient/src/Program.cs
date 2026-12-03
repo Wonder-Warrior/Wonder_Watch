@@ -111,6 +111,7 @@ namespace WonderWatchDesktop
         private string pendingUpdateRemoteVer = null;
         private string pendingStartupUpdateJson = null;
         private bool isDownloadingUpdate = false;
+        private string anime4kMode = "off";
 
         private static string SanitizeStartUrl(string initialUrl)
         {
@@ -843,6 +844,32 @@ namespace WonderWatchDesktop
             catch { }
         }
 
+        private void ApplyAnime4kToFrame(CoreWebView2Frame frame, string mode)
+        {
+            if (frame == null) return;
+            try
+            {
+                if (frame.IsDestroyed() != 0) return;
+                frame.ExecuteScriptAsync(Anime4kEngine.GetApplyScript(mode));
+            }
+            catch { }
+        }
+
+        private void ApplyAnime4kToAllFrames(string mode)
+        {
+            string safeMode = (mode == "fast" || mode == "hq") ? mode : "off";
+            anime4kMode = safeMode;
+            CoreWebView2Frame[] frames;
+            lock (childFrames)
+            {
+                frames = childFrames.ToArray();
+            }
+            for (int i = 0; i < frames.Length; i++)
+            {
+                ApplyAnime4kToFrame(frames[i], safeMode);
+            }
+        }
+
         private void TrackFrame(CoreWebView2Frame frame)
         {
             if (frame == null) return;
@@ -861,6 +888,21 @@ namespace WonderWatchDesktop
                     childFrames.Remove(frame);
                 }
             };
+            if (anime4kMode != "off")
+            {
+                int[] injectDelays = new int[] { 500, 1600, 3200 };
+                foreach (int d in injectDelays)
+                {
+                    int waitMs = d;
+                    System.Threading.Tasks.Task.Delay(waitMs).ContinueWith(_ =>
+                    {
+                        if (!IsDisposed && anime4kMode != "off")
+                        {
+                            BeginInvoke((Action)(() => ApplyAnime4kToFrame(frame, anime4kMode)));
+                        }
+                    });
+                }
+            }
         }
 
         private async void SimulatePlayerFullscreenAsync()
@@ -1062,6 +1104,14 @@ namespace WonderWatchDesktop
                         if (!IsDisposed)
                         {
                             BeginInvoke((Action)(() => SimulatePlayerFullscreenAsync()));
+                        }
+                    }
+                    else if (!string.IsNullOrEmpty(msg) && msg.StartsWith("ww:anime4k_set|", StringComparison.OrdinalIgnoreCase))
+                    {
+                        string mode = msg.Substring("ww:anime4k_set|".Length).Trim().ToLowerInvariant();
+                        if (!IsDisposed)
+                        {
+                            BeginInvoke((Action)(() => ApplyAnime4kToAllFrames(mode)));
                         }
                     }
                 }

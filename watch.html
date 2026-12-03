@@ -415,6 +415,13 @@
               </div>
             </div>
 
+            <!-- Anime4K Upscaler Control (Shown only on Desktop & Android Clients) -->
+            <button id="anime4kBtn" type="button" onclick="openAnime4kModal()" class="hidden bg-surface-800 hover:bg-surface-750 border border-zinc-700/80 hover:border-brand-500/50 text-xs font-semibold px-3 py-2 rounded-xl text-zinc-300 hover:text-white transition cursor-pointer shadow-sm items-center gap-1.5 whitespace-nowrap flex-shrink-0" title="Anime4K Real-Time Upscaling">
+              <i id="anime4kBtnIcon" class="fa-solid fa-wand-magic-sparkles text-[11px] text-zinc-400"></i>
+              <span id="anime4kBtnLabel">Anime4K</span>
+              <span id="anime4kBtnDot" class="hidden w-1.5 h-1.5 rounded-full bg-brand-400"></span>
+            </button>
+
             <!-- Next Episode Button -->
             <button onclick="handleNextEpisode()" class="bg-brand-500 hover:bg-brand-400 text-black font-heading font-bold px-3.5 sm:px-4 py-2 rounded-xl text-xs transition shadow-lg shadow-brand-500/20 flex items-center gap-1.5 flex-shrink-0">
               Next <i class="fa-solid fa-forward-step text-[10px]"></i>
@@ -492,6 +499,134 @@
     </div>
 
   </main>
+
+  <!-- Hidden SVG Filter for Anime4K Fallback (if a mobile embed blocks HTML injection) -->
+  <svg id="wwA4kFallbackSvg" style="position:fixed;width:0;height:0;pointer-events:none;opacity:0;" aria-hidden="true">
+    <defs>
+      <filter id="ww-a4k-iframe-fast" color-interpolation-filters="sRGB">
+        <feConvolveMatrix order="3" kernelMatrix="0 -0.22 0 -0.22 1.88 -0.22 0 -0.22 0" preserveAlpha="true"/>
+      </filter>
+      <filter id="ww-a4k-iframe-hq" color-interpolation-filters="sRGB">
+        <feConvolveMatrix order="3" kernelMatrix="0 -0.32 0 -0.32 2.28 -0.32 0 -0.32 0" preserveAlpha="true"/>
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- Anime4K Upscaler & GPU Performance Benchmark Modal (Desktop & Android Clients) -->
+  <div id="anime4kModal" onclick="if(event.target===this && !a4kBenchRunning) closeAnime4kModal()" class="fixed inset-0 bg-black/80 backdrop-blur-md z-[85] hidden items-center justify-center p-4">
+    <div class="relative w-full max-w-md bg-surface-900 border border-zinc-700/80 rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4 ring-1 ring-white/5 max-h-[90vh] overflow-y-auto">
+      <button type="button" id="a4kModalCloseBtn" onclick="closeAnime4kModal()" class="absolute top-4 right-4 w-8 h-8 rounded-xl bg-surface-800 hover:bg-surface-750 border border-zinc-700/60 text-zinc-400 hover:text-white flex items-center justify-center text-xs transition" aria-label="Close">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <!-- Header -->
+      <div class="flex items-center gap-3 pr-8">
+        <div class="w-11 h-11 rounded-2xl bg-brand-500/15 border border-brand-500/35 text-brand-400 flex items-center justify-center text-lg shadow-lg shadow-brand-500/15 flex-shrink-0">
+          <i class="fa-solid fa-wand-magic-sparkles"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h3 class="text-base sm:text-lg font-heading font-black text-white">Anime4K Upscaler</h3>
+            <span id="a4kLivePill" class="hidden px-2 py-0.5 rounded-full text-[9px] font-heading font-extrabold uppercase tracking-wider bg-brand-500/15 border border-brand-500/35 text-brand-400">Active</span>
+          </div>
+          <p class="text-[11px] text-zinc-400">Real-time WebGL line restoration &amp; 4K upscaling</p>
+        </div>
+      </div>
+
+      <!-- GPU Performance Test Panel -->
+      <div id="a4kBenchCard" class="rounded-2xl bg-surface-950/90 border border-zinc-800/90 p-4 space-y-3">
+        <!-- Untested state -->
+        <div id="a4kBenchUntested" class="space-y-3 text-center">
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-500/15 border border-amber-500/30 text-amber-400">
+            <i class="fa-solid fa-gauge-high text-[9px]"></i> Performance Test Required
+          </div>
+          <p class="text-xs text-zinc-300 leading-relaxed">
+            To protect your device from lag or crashing, WonderWatch runs a quick GPU shader test before unlocking Anime4K.
+          </p>
+          <button type="button" onclick="runAnime4kBenchmark()" class="w-full bg-brand-500 hover:bg-brand-400 text-black font-heading font-bold py-2.5 px-4 rounded-xl text-xs transition shadow-lg shadow-brand-500/25 flex items-center justify-center gap-2">
+            <i class="fa-solid fa-bolt"></i> Run GPU Performance Test
+          </button>
+        </div>
+
+        <!-- Running state -->
+        <div id="a4kBenchRunning" class="hidden space-y-2.5">
+          <div class="flex items-center justify-between text-xs">
+            <span id="a4kBenchStage" class="font-semibold text-zinc-200 flex items-center gap-2">
+              <i class="fa-solid fa-circle-notch fa-spin text-brand-400"></i> Warming up GPU...
+            </span>
+            <span id="a4kBenchPct" class="font-heading font-bold text-brand-400">0%</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-surface-800 overflow-hidden border border-zinc-800">
+            <div id="a4kBenchBar" class="h-full bg-gradient-to-r from-brand-600 via-brand-500 to-brand-300 rounded-full transition-all duration-150" style="width: 0%"></div>
+          </div>
+          <p id="a4kBenchLiveMetric" class="text-[11px] text-zinc-400">Testing real Anime4K multi-pass shaders safely...</p>
+        </div>
+
+        <!-- Result state -->
+        <div id="a4kBenchResult" class="hidden space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span id="a4kTierBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-heading font-extrabold uppercase tracking-wider bg-brand-500/15 border border-brand-500/35 text-brand-400">
+              <i class="fa-solid fa-circle-check text-[9px]"></i> HQ Ready
+            </span>
+            <button type="button" onclick="runAnime4kBenchmark()" class="text-[11px] font-semibold text-zinc-400 hover:text-brand-400 transition flex items-center gap-1">
+              <i class="fa-solid fa-rotate-right text-[10px]"></i> Re-test
+            </button>
+          </div>
+          <p id="a4kGpuName" class="text-[11px] text-zinc-300 font-medium truncate">GPU: Detecting...</p>
+          <div id="a4kMetricsRow" class="grid grid-cols-2 gap-2 text-[11px]">
+            <div class="rounded-xl bg-surface-900 border border-zinc-800/80 px-3 py-2">
+              <div class="text-[10px] text-zinc-500 font-semibold">Mode A (Fast)</div>
+              <div id="a4kFastMetric" class="font-heading font-bold text-zinc-200 mt-0.5">—</div>
+            </div>
+            <div class="rounded-xl bg-surface-900 border border-zinc-800/80 px-3 py-2">
+              <div class="text-[10px] text-zinc-500 font-semibold">Mode B (HQ)</div>
+              <div id="a4kHqMetric" class="font-heading font-bold text-zinc-200 mt-0.5">—</div>
+            </div>
+          </div>
+          <p id="a4kResultNote" class="text-[11px] text-zinc-400 leading-relaxed"></p>
+        </div>
+      </div>
+
+      <!-- Mode Selector -->
+      <div class="space-y-2">
+        <div class="text-[10px] font-heading font-bold uppercase tracking-wider text-zinc-500 px-1">Upscaling Preset</div>
+
+        <button type="button" id="a4kOptOff" onclick="selectAnime4kMode('off')" class="w-full text-left p-3 rounded-2xl bg-surface-850 hover:bg-surface-800 border border-zinc-800 transition flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="text-xs font-heading font-bold text-white">Off (Original Stream)</div>
+            <div class="text-[11px] text-zinc-400">Native video decoding with zero extra GPU usage</div>
+          </div>
+          <i id="a4kCheckOff" class="fa-solid fa-circle-check text-brand-400 text-sm flex-shrink-0"></i>
+        </button>
+
+        <button type="button" id="a4kOptFast" onclick="selectAnime4kMode('fast')" class="w-full text-left p-3 rounded-2xl bg-surface-850 hover:bg-surface-800 border border-zinc-800 transition flex items-center justify-between gap-3 disabled:opacity-45 disabled:cursor-not-allowed">
+          <div class="min-w-0">
+            <div class="text-xs font-heading font-bold text-white flex items-center gap-2">
+              <span>Mode A — Fast</span>
+              <span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold uppercase bg-brand-500/15 text-brand-400 border border-brand-500/30">Recommended</span>
+            </div>
+            <div class="text-[11px] text-zinc-400">4-pass line thinning, Sobel edge restore &amp; push-grad upscale</div>
+          </div>
+          <i id="a4kCheckFast" class="fa-solid fa-lock text-zinc-500 text-xs flex-shrink-0"></i>
+        </button>
+
+        <button type="button" id="a4kOptHq" onclick="selectAnime4kMode('hq')" class="w-full text-left p-3 rounded-2xl bg-surface-850 hover:bg-surface-800 border border-zinc-800 transition flex items-center justify-between gap-3 disabled:opacity-45 disabled:cursor-not-allowed">
+          <div class="min-w-0">
+            <div class="text-xs font-heading font-bold text-white flex items-center gap-2">
+              <span>Mode B — High Quality</span>
+              <span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold uppercase bg-purple-500/15 text-purple-300 border border-purple-500/30">4K GPU</span>
+            </div>
+            <div class="text-[11px] text-zinc-400">Bilateral cel de-blocking + full line restore &amp; 4K push-grad</div>
+          </div>
+          <i id="a4kCheckHq" class="fa-solid fa-lock text-zinc-500 text-xs flex-shrink-0"></i>
+        </button>
+      </div>
+
+      <p id="a4kStatusFooter" class="text-[11px] text-zinc-500 text-center pt-1">
+        Includes live frame-time watchdog to auto-disable if your GPU slows down.
+      </p>
+    </div>
+  </div>
 
   <!-- Fullscreen Franchise Skill Tree Modal -->
   <div id="franchiseTreeModal" class="fixed inset-0 z-[80] hidden flex-col bg-[#050608]">
@@ -2068,14 +2203,18 @@
       checkUBlockPrompt();
 
       // Replace iframe cleanly to prevent mobile WebView session history clutter when switching streams
+      a4kEngineConfirmedActive = false;
+      clearTimeout(a4kFallbackTimer);
       const activeFrame = document.getElementById('playerFrame');
       if (activeFrame && activeFrame.parentNode) {
         const freshFrame = activeFrame.cloneNode(false);
+        freshFrame.style.filter = '';
         freshFrame.addEventListener('load', () => {
           hidePlayerSkeleton();
           if (pendingSimFullscreen) {
             triggerSimulatedPlayerFullscreen();
           }
+          syncAnime4kToActiveFrame();
         });
         freshFrame.src = src;
         activeFrame.parentNode.replaceChild(freshFrame, activeFrame);
@@ -2264,11 +2403,18 @@
 
     window.addEventListener('message', (event) => {
       try {
+        const data = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
+        if (!data) return;
+
+        // Handle Anime4K engine live status & lag watchdog events (may originate from nested player stream iframes)
+        if (data.source === 'wonderwatch_a4k_status' && typeof data.status === 'string' && isAnime4kSupportedClient() && event.source && event.source !== window) {
+          handleAnime4kEngineStatus(data);
+          return;
+        }
+
         if (!event.origin || !TRUSTED_PLAYER_ORIGINS.has(event.origin)) return;
         const activeFrame = document.getElementById('playerFrame');
         if (activeFrame && event.source && event.source !== activeFrame.contentWindow) return;
-        const data = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
-        if (!data) return;
 
         // Handle AniEmbed v1 official bridge events
         if (data.source === 'aniembed' && data.type === 'event') {
@@ -2283,8 +2429,9 @@
           if (data.name === 'ended' || data.name === 'next') {
             handleNextEpisode(true);
           }
-          if (pendingSimFullscreen && (data.name === 'ready' || data.name === 'play' || data.name === 'playing')) {
-            triggerSimulatedPlayerFullscreen();
+          if (data.name === 'ready' || data.name === 'play' || data.name === 'playing') {
+            if (pendingSimFullscreen) triggerSimulatedPlayerFullscreen();
+            if (anime4kMode !== 'off') syncAnime4kToActiveFrame();
           }
           return;
         }
@@ -2320,8 +2467,9 @@
         }
         
         // Trigger simulated player fullscreen once Stream 2 / Stream 3 reports ready or play
-        if (pendingSimFullscreen && (eventType === 'aniembed:ready' || eventType === 'aniembed:play' || eventType === 'ready' || eventType === 'play' || eventType === 'playing')) {
-          triggerSimulatedPlayerFullscreen();
+        if (eventType === 'aniembed:ready' || eventType === 'aniembed:play' || eventType === 'ready' || eventType === 'play' || eventType === 'playing') {
+          if (pendingSimFullscreen) triggerSimulatedPlayerFullscreen();
+          if (anime4kMode !== 'off') syncAnime4kToActiveFrame();
         }
 
         // Auto-advance on episode end
@@ -3141,6 +3289,11 @@
     }
 
     window.__wwHandleBack = function() {
+      const a4kModal = document.getElementById('anime4kModal');
+      if (a4kModal && !a4kModal.classList.contains('hidden')) {
+        if (!a4kBenchRunning) closeAnime4kModal();
+        return true;
+      }
       const treeModal = document.getElementById('franchiseTreeModal');
       if (treeModal && !treeModal.classList.contains('hidden')) {
         closeFranchiseTreeModal(true);
@@ -3506,9 +3659,639 @@
     });
 
     // ============================================================
+    //  BUILT-IN ANIME4K UPSCALER & GPU PERFORMANCE BENCHMARK
+    //  (Desktop & Android Clients Only)
+    // ============================================================
+    const LS_A4K_MODE = 'wonderwatch_a4k_mode';
+    const LS_A4K_BENCH = 'wonderwatch_a4k_bench_v1';
+
+    let anime4kMode = 'off';
+    let a4kBench = null; // { tier: 0|1|2, gpu, fastMs, hqMs, reason, testedAt }
+    let a4kBenchRunning = false;
+    let a4kEngineConfirmedActive = false;
+    let a4kLastSyncAt = 0;
+    let a4kFallbackTimer = null;
+
+    function isAnime4kSupportedClient() {
+      return Boolean(
+        window.__WONDERWATCH_DESKTOP__ ||
+        (window.chrome && window.chrome.webview && typeof window.chrome.webview.postMessage === 'function') ||
+        (window.WonderWatchAndroid && typeof window.WonderWatchAndroid.setAnime4kMode === 'function')
+      );
+    }
+
+    function readSavedA4kBench() {
+      try {
+        const raw = localStorage.getItem(LS_A4K_BENCH);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed.tier === 'number') return parsed;
+      } catch (_) {}
+      return null;
+    }
+
+    function canUseA4kMode(mode) {
+      if (mode === 'off') return true;
+      if (!a4kBench || typeof a4kBench.tier !== 'number') return false;
+      if (mode === 'fast') return a4kBench.tier >= 1;
+      if (mode === 'hq') return a4kBench.tier >= 2;
+      return false;
+    }
+
+    function updateAnime4kUI() {
+      const btn = document.getElementById('anime4kBtn');
+      if (!btn) return;
+      if (!isAnime4kSupportedClient()) {
+        btn.classList.add('hidden');
+        return;
+      }
+      btn.classList.remove('hidden');
+      btn.classList.add('inline-flex');
+
+      const icon = document.getElementById('anime4kBtnIcon');
+      const label = document.getElementById('anime4kBtnLabel');
+      const dot = document.getElementById('anime4kBtnDot');
+      const livePill = document.getElementById('a4kLivePill');
+
+      if (anime4kMode === 'hq') {
+        btn.className = 'inline-flex bg-brand-500/15 hover:bg-brand-500/25 border border-brand-500/55 text-xs font-bold px-3 py-2 rounded-xl text-brand-400 transition cursor-pointer shadow-sm shadow-brand-500/15 items-center gap-1.5 whitespace-nowrap flex-shrink-0';
+        if (icon) icon.className = 'fa-solid fa-wand-magic-sparkles text-[11px] text-brand-400';
+        if (label) label.innerText = '4K HQ';
+        if (dot) dot.classList.remove('hidden');
+        if (livePill) { livePill.innerText = 'Mode B HQ'; livePill.classList.remove('hidden'); }
+      } else if (anime4kMode === 'fast') {
+        btn.className = 'inline-flex bg-brand-500/15 hover:bg-brand-500/25 border border-brand-500/45 text-xs font-bold px-3 py-2 rounded-xl text-brand-400 transition cursor-pointer shadow-sm items-center gap-1.5 whitespace-nowrap flex-shrink-0';
+        if (icon) icon.className = 'fa-solid fa-wand-magic-sparkles text-[11px] text-brand-400';
+        if (label) label.innerText = '4K Fast';
+        if (dot) dot.classList.remove('hidden');
+        if (livePill) { livePill.innerText = 'Mode A Fast'; livePill.classList.remove('hidden'); }
+      } else {
+        btn.className = 'inline-flex bg-surface-800 hover:bg-surface-750 border border-zinc-700/80 hover:border-brand-500/50 text-xs font-semibold px-3 py-2 rounded-xl text-zinc-300 hover:text-white transition cursor-pointer shadow-sm items-center gap-1.5 whitespace-nowrap flex-shrink-0';
+        if (icon) icon.className = (a4kBench && a4kBench.tier === 0)
+          ? 'fa-solid fa-lock text-[10px] text-zinc-500'
+          : 'fa-solid fa-wand-magic-sparkles text-[11px] text-zinc-400';
+        if (label) label.innerText = 'Anime4K';
+        if (dot) dot.classList.add('hidden');
+        if (livePill) livePill.classList.add('hidden');
+      }
+
+      // Benchmark panel state
+      const untested = document.getElementById('a4kBenchUntested');
+      const running = document.getElementById('a4kBenchRunning');
+      const result = document.getElementById('a4kBenchResult');
+      if (a4kBenchRunning) {
+        untested?.classList.add('hidden');
+        result?.classList.add('hidden');
+        running?.classList.remove('hidden');
+      } else if (a4kBench) {
+        untested?.classList.add('hidden');
+        running?.classList.add('hidden');
+        result?.classList.remove('hidden');
+
+        const tierBadge = document.getElementById('a4kTierBadge');
+        const gpuName = document.getElementById('a4kGpuName');
+        const fastMetric = document.getElementById('a4kFastMetric');
+        const hqMetric = document.getElementById('a4kHqMetric');
+        const note = document.getElementById('a4kResultNote');
+
+        if (gpuName) gpuName.innerText = `GPU: ${a4kBench.gpu || 'Hardware WebGL'}`;
+        if (fastMetric) {
+          fastMetric.innerText = a4kBench.fastMs != null
+            ? `${a4kBench.fastMs.toFixed(1)} ms (${Math.min(240, Math.round(1000 / Math.max(1, a4kBench.fastMs)))} FPS)`
+            : 'Failed';
+        }
+        if (hqMetric) {
+          hqMetric.innerText = a4kBench.hqMs != null
+            ? `${a4kBench.hqMs.toFixed(1)} ms (${Math.min(240, Math.round(1000 / Math.max(1, a4kBench.hqMs)))} FPS)`
+            : (a4kBench.tier >= 1 ? 'Locked' : 'Failed');
+        }
+        if (tierBadge) {
+          if (a4kBench.tier === 2) {
+            tierBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-heading font-extrabold uppercase tracking-wider bg-brand-500/15 border border-brand-500/35 text-brand-400';
+            tierBadge.innerHTML = '<i class="fa-solid fa-circle-check text-[9px]"></i> Passed — HQ Ready';
+          } else if (a4kBench.tier === 1) {
+            tierBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-heading font-extrabold uppercase tracking-wider bg-amber-500/15 border border-amber-500/35 text-amber-400';
+            tierBadge.innerHTML = '<i class="fa-solid fa-circle-check text-[9px]"></i> Passed — Fast Mode Only';
+          } else {
+            tierBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-heading font-extrabold uppercase tracking-wider bg-red-500/15 border border-red-500/35 text-red-400';
+            tierBadge.innerHTML = '<i class="fa-solid fa-shield-halved text-[9px]"></i> Locked — Device Unsupported';
+          }
+        }
+        if (note) note.innerText = a4kBench.reason || '';
+      } else {
+        running?.classList.add('hidden');
+        result?.classList.add('hidden');
+        untested?.classList.remove('hidden');
+      }
+
+      // Preset option cards
+      const optOff = document.getElementById('a4kOptOff');
+      const optFast = document.getElementById('a4kOptFast');
+      const optHq = document.getElementById('a4kOptHq');
+      const chkOff = document.getElementById('a4kCheckOff');
+      const chkFast = document.getElementById('a4kCheckFast');
+      const chkHq = document.getElementById('a4kCheckHq');
+
+      const fastUnlocked = canUseA4kMode('fast') && !a4kBenchRunning;
+      const hqUnlocked = canUseA4kMode('hq') && !a4kBenchRunning;
+      if (optFast) optFast.disabled = !fastUnlocked;
+      if (optHq) optHq.disabled = !hqUnlocked;
+
+      const setCardStyle = (el, active) => {
+        if (!el) return;
+        el.className = active
+          ? 'w-full text-left p-3 rounded-2xl bg-brand-500/12 border border-brand-500/50 transition flex items-center justify-between gap-3 disabled:opacity-45 disabled:cursor-not-allowed'
+          : 'w-full text-left p-3 rounded-2xl bg-surface-850 hover:bg-surface-800 border border-zinc-800 transition flex items-center justify-between gap-3 disabled:opacity-45 disabled:cursor-not-allowed';
+      };
+      setCardStyle(optOff, anime4kMode === 'off');
+      setCardStyle(optFast, anime4kMode === 'fast');
+      setCardStyle(optHq, anime4kMode === 'hq');
+
+      if (chkOff) chkOff.className = anime4kMode === 'off' ? 'fa-solid fa-circle-check text-brand-400 text-sm flex-shrink-0' : 'fa-regular fa-circle text-zinc-600 text-sm flex-shrink-0';
+      if (chkFast) chkFast.className = !fastUnlocked ? 'fa-solid fa-lock text-zinc-500 text-xs flex-shrink-0' : (anime4kMode === 'fast' ? 'fa-solid fa-circle-check text-brand-400 text-sm flex-shrink-0' : 'fa-regular fa-circle text-zinc-600 text-sm flex-shrink-0');
+      if (chkHq) chkHq.className = !hqUnlocked ? 'fa-solid fa-lock text-zinc-500 text-xs flex-shrink-0' : (anime4kMode === 'hq' ? 'fa-solid fa-circle-check text-brand-400 text-sm flex-shrink-0' : 'fa-regular fa-circle text-zinc-600 text-sm flex-shrink-0');
+
+      const closeBtn = document.getElementById('a4kModalCloseBtn');
+      if (closeBtn) closeBtn.classList.toggle('hidden', a4kBenchRunning);
+    }
+
+    function openAnime4kModal() {
+      if (!isAnime4kSupportedClient()) return;
+      playSoundCue('click');
+      updateAnime4kUI();
+      const modal = document.getElementById('anime4kModal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    function closeAnime4kModal() {
+      if (a4kBenchRunning) return;
+      const modal = document.getElementById('anime4kModal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function applyFallbackIframeFilter(mode) {
+      const frame = document.getElementById('playerFrame');
+      if (!frame) return;
+      if (mode === 'hq') {
+        frame.style.filter = 'url(#ww-a4k-iframe-hq) contrast(1.03)';
+      } else if (mode === 'fast') {
+        frame.style.filter = 'url(#ww-a4k-iframe-fast) contrast(1.02)';
+      } else {
+        frame.style.filter = '';
+      }
+    }
+
+    function syncAnime4kToActiveFrame(forceReloadOnAndroid = false) {
+      if (!isAnime4kSupportedClient()) return;
+      const mode = canUseA4kMode(anime4kMode) ? anime4kMode : 'off';
+      if (mode !== anime4kMode) {
+        anime4kMode = mode;
+        localStorage.setItem(LS_A4K_MODE, mode);
+      }
+
+      const isDesktop = Boolean(window.chrome && window.chrome.webview && typeof window.chrome.webview.postMessage === 'function');
+      const isAndroid = Boolean(window.WonderWatchAndroid && typeof window.WonderWatchAndroid.setAnime4kMode === 'function');
+
+      if (isDesktop) {
+        const now = Date.now();
+        if (!forceReloadOnAndroid && (now - a4kLastSyncAt) < 400 && mode !== 'off') return;
+        a4kLastSyncAt = now;
+        try { window.chrome.webview.postMessage('ww:anime4k_set|' + mode); } catch (_) {}
+        return;
+      }
+
+      if (isAndroid) {
+        try { window.WonderWatchAndroid.setAnime4kMode(mode); } catch (_) {}
+        const frame = document.getElementById('playerFrame');
+        try {
+          if (frame && frame.contentWindow) {
+            frame.contentWindow.postMessage({ source: 'wonderwatch_a4k', mode }, '*');
+          }
+        } catch (_) {}
+
+        if (mode === 'off') {
+          clearTimeout(a4kFallbackTimer);
+          applyFallbackIframeFilter('off');
+          return;
+        }
+        // If enabling on Android when the current player frame wasn't injected yet, reload player at current timestamp so
+        // shouldInterceptRequest injects full multi-pass WebGL Anime4K directly into the player iframe!
+        if (forceReloadOnAndroid && !a4kEngineConfirmedActive) {
+          clearTimeout(a4kFallbackTimer);
+          applyFallbackIframeFilter('off');
+          loadPlayer();
+        } else if (!a4kEngineConfirmedActive) {
+          // If stream couldn't be HTML-injected (e.g. Cloudflare-gated), apply lightweight GPU SVG fallback cleanly
+          clearTimeout(a4kFallbackTimer);
+          a4kFallbackTimer = setTimeout(() => {
+            if (!a4kEngineConfirmedActive && anime4kMode !== 'off') {
+              applyFallbackIframeFilter(anime4kMode);
+            }
+          }, 1600);
+        }
+      }
+    }
+
+    function selectAnime4kMode(mode) {
+      if (a4kBenchRunning) return;
+      if (!canUseA4kMode(mode)) {
+        showToast('<i class="fa-solid fa-lock text-amber-400"></i> Run and pass the GPU performance test first');
+        return;
+      }
+      const prevMode = anime4kMode;
+      anime4kMode = mode;
+      localStorage.setItem(LS_A4K_MODE, mode);
+      playSoundCue(mode === 'off' ? 'unfav' : 'fav');
+      updateAnime4kUI();
+
+      const footer = document.getElementById('a4kStatusFooter');
+      if (footer) {
+        footer.innerText = mode === 'off'
+          ? 'Anime4K disabled — playing native stream.'
+          : `Applying Anime4K ${mode === 'hq' ? 'Mode B (HQ)' : 'Mode A (Fast)'}...`;
+      }
+
+      const turningOnFromOff = (prevMode === 'off' && mode !== 'off');
+      a4kLastSyncAt = 0;
+      syncAnime4kToActiveFrame(turningOnFromOff);
+      showToast(mode === 'off'
+        ? '<i class="fa-solid fa-wand-magic-sparkles text-zinc-400"></i> Anime4K turned off'
+        : `<i class="fa-solid fa-wand-magic-sparkles text-brand-400"></i> Anime4K ${mode === 'hq' ? 'HQ' : 'Fast'} enabled`);
+    }
+
+    function notifyNativeAnime4kMode(mode) {
+      try {
+        if (window.chrome && window.chrome.webview && typeof window.chrome.webview.postMessage === 'function') {
+          window.chrome.webview.postMessage('ww:anime4k_set|' + mode);
+        }
+      } catch (_) {}
+      try {
+        if (window.WonderWatchAndroid && typeof window.WonderWatchAndroid.setAnime4kMode === 'function') {
+          window.WonderWatchAndroid.setAnime4kMode(mode);
+        }
+      } catch (_) {}
+    }
+
+    function handleAnime4kEngineStatus(data) {
+      const st = data.status || '';
+      const footer = document.getElementById('a4kStatusFooter');
+      if (st === 'active_webgl' || st === 'active_svg') {
+        a4kEngineConfirmedActive = true;
+        clearTimeout(a4kFallbackTimer);
+        applyFallbackIframeFilter('off');
+        if (footer) footer.innerText = data.detail || 'Anime4K WebGL active.';
+      } else if (st === 'stepdown_fast') {
+        anime4kMode = 'fast';
+        localStorage.setItem(LS_A4K_MODE, 'fast');
+        notifyNativeAnime4kMode('fast');
+        updateAnime4kUI();
+        if (footer) footer.innerText = data.detail || 'Stepped down to Mode A (Fast) for smooth playback.';
+        showToast('<i class="fa-solid fa-gauge-high text-amber-400"></i> Anime4K stepped down to Fast mode to keep playback smooth');
+      } else if (st === 'auto_disabled' || st === 'context_lost') {
+        anime4kMode = 'off';
+        a4kEngineConfirmedActive = false;
+        clearTimeout(a4kFallbackTimer);
+        localStorage.setItem(LS_A4K_MODE, 'off');
+        notifyNativeAnime4kMode('off');
+        applyFallbackIframeFilter('off');
+        updateAnime4kUI();
+        if (footer) footer.innerText = data.detail || 'Anime4K auto-disabled to prevent lag.';
+        showToast('<i class="fa-solid fa-triangle-exclamation text-amber-400"></i> Anime4K auto-paused to prevent lag on this device');
+      } else if (st === 'off') {
+        a4kEngineConfirmedActive = false;
+        clearTimeout(a4kFallbackTimer);
+        applyFallbackIframeFilter('off');
+      }
+    }
+
+    // Real multi-pass WebGL Anime4K GPU benchmark with strict crash-protection abort guard
+    async function runAnime4kBenchmark() {
+      if (a4kBenchRunning) return;
+      a4kBenchRunning = true;
+      updateAnime4kUI();
+
+      const stageEl = document.getElementById('a4kBenchStage');
+      const pctEl = document.getElementById('a4kBenchPct');
+      const barEl = document.getElementById('a4kBenchBar');
+      const metricEl = document.getElementById('a4kBenchLiveMetric');
+      const setProgress = (pct, stageText, liveText) => {
+        if (pctEl) pctEl.innerText = `${Math.round(pct)}%`;
+        if (barEl) barEl.style.width = `${Math.round(pct)}%`;
+        if (stageEl && stageText) stageEl.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin text-brand-400"></i> ${escapeHtml(stageText)}`;
+        if (metricEl && liveText) metricEl.innerText = liveText;
+      };
+
+      const finishBench = (res) => {
+        a4kBench = { ...res, testedAt: Date.now() };
+        try { localStorage.setItem(LS_A4K_BENCH, JSON.stringify(a4kBench)); } catch (_) {}
+        if (!canUseA4kMode(anime4kMode)) {
+          anime4kMode = 'off';
+          localStorage.setItem(LS_A4K_MODE, 'off');
+          syncAnime4kToActiveFrame(false);
+        }
+        a4kBenchRunning = false;
+        updateAnime4kUI();
+      };
+
+      // Safety pre-check 1: Device RAM check (when exposed)
+      if (typeof navigator.deviceMemory === 'number' && navigator.deviceMemory < 2) {
+        finishBench({
+          tier: 0, gpu: 'Low-Memory Device', fastMs: null, hqMs: null,
+          reason: `Locked: Only ${navigator.deviceMemory} GB RAM detected (minimum 2 GB required for safe WebGL upscaling).`
+        });
+        return;
+      }
+
+      setProgress(8, 'Inspecting GPU capabilities...', 'Checking hardware WebGL & texture limits...');
+      await new Promise(r => requestAnimationFrame(r));
+
+      const canvas = document.createElement('canvas');
+      canvas.width = 1280;
+      canvas.height = 720;
+      const glOpts = { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: true };
+      const gl = canvas.getContext('webgl2', glOpts) || canvas.getContext('webgl', glOpts);
+      if (!gl) {
+        finishBench({
+          tier: 0, gpu: 'Unavailable / Software WebGL', fastMs: null, hqMs: null,
+          reason: 'Locked: Hardware-accelerated WebGL is unavailable or flagged as slow on this device.'
+        });
+        return;
+      }
+
+      let gpuRenderer = 'Hardware GPU';
+      try {
+        const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+        if (dbg) {
+          gpuRenderer = String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || 'Hardware GPU');
+        }
+      } catch (_) {}
+
+      const cleanupGl = () => {
+        try {
+          const ext = gl.getExtension('WEBGL_lose_context');
+          if (ext) ext.loseContext();
+        } catch (_) {}
+      };
+
+      // Safety pre-check 2: Reject software rasterizers immediately before stress testing
+      if (/swiftshader|llvmpipe|softpipe|basic render driver|software rasterizer|mesa offscreen/i.test(gpuRenderer)) {
+        cleanupGl();
+        finishBench({
+          tier: 0, gpu: gpuRenderer, fastMs: null, hqMs: null,
+          reason: 'Locked: Software CPU renderer detected. Running Anime4K without a hardware GPU would cause severe lag.'
+        });
+        return;
+      }
+
+      // Safety pre-check 3: Minimum GPU texture size
+      const maxTex = gl.getParameter(gl.MAX_TEXTURE_SIZE) || 0;
+      if (maxTex < 4096) {
+        cleanupGl();
+        finishBench({
+          tier: 0, gpu: gpuRenderer, fastMs: null, hqMs: null,
+          reason: `Locked: GPU max texture size (${maxTex}px) is below the 4096px safety threshold.`
+        });
+        return;
+      }
+
+      // Compile authentic Anime4K benchmark shaders (matching the live engine passes)
+      const vsSrc = 'attribute vec2 a_pos;varying vec2 v_uv;void main(){v_uv=a_pos*0.5+0.5;gl_Position=vec4(a_pos,0.0,1.0);}';
+      const fsLuma = 'precision highp float;uniform sampler2D u_tex;uniform vec2 u_pt;varying vec2 v_uv;float luma(vec3 c){return dot(c,vec3(0.299,0.587,0.114));}void main(){vec3 c=texture2D(u_tex,v_uv).rgb;vec3 n=texture2D(u_tex,v_uv+vec2(0.0,-u_pt.y)).rgb;vec3 s=texture2D(u_tex,v_uv+vec2(0.0,u_pt.y)).rgb;vec3 w=texture2D(u_tex,v_uv+vec2(-u_pt.x,0.0)).rgb;vec3 e=texture2D(u_tex,v_uv+vec2(u_pt.x,0.0)).rgb;vec3 cl=clamp(c,min(c,min(min(n,s),min(w,e))),max(c,max(max(n,s),max(w,e))));gl_FragColor=vec4(cl,luma(cl));}';
+      const fsRestore = 'precision highp float;uniform sampler2D u_tex;uniform vec2 u_pt;varying vec2 v_uv;void main(){vec4 c=texture2D(u_tex,v_uv);vec3 sum=c.rgb*2.0;float ws=2.0;for(int dy=-1;dy<=1;dy++){for(int dx=-1;dx<=1;dx++){if(dx==0&&dy==0)continue;vec4 s=texture2D(u_tex,v_uv+vec2(float(dx),float(dy))*u_pt);float d=abs(s.a-c.a)+length(s.rgb-c.rgb)*0.5;float w=exp(-d*d*22.0);sum+=s.rgb*w;ws+=w;}}vec3 r=sum/ws;gl_FragColor=vec4(r,dot(r,vec3(0.299,0.587,0.114)));}';
+      const fsSobel = 'precision highp float;uniform sampler2D u_tex;uniform vec2 u_pt;varying vec2 v_uv;float L(float dx,float dy){return texture2D(u_tex,v_uv+vec2(dx,dy)*u_pt).a;}void main(){vec4 c=texture2D(u_tex,v_uv);float tl=L(-1.0,-1.0),tc=L(0.0,-1.0),tr=L(1.0,-1.0),ml=L(-1.0,0.0),mr=L(1.0,0.0),bl=L(-1.0,1.0),bc=L(0.0,1.0),br=L(1.0,1.0);float gx=(-tl-2.0*ml-bl)+(tr+2.0*mr+br),gy=(-tl-2.0*tc-tr)+(bl+2.0*bc+br);gl_FragColor=vec4(c.rgb,1.0-clamp(sqrt(gx*gx+gy*gy),0.0,1.0));}';
+      const fsThin = 'precision highp float;uniform sampler2D u_tex;uniform vec2 u_pt;varying vec2 v_uv;vec4 S(float dx,float dy){return texture2D(u_tex,v_uv+vec2(dx,dy)*u_pt);}float lum(vec3 c){return dot(c,vec3(0.299,0.587,0.114));}void main(){vec3 mc=S(0.0,0.0).rgb;float lm=lum(mc);vec3 tl=S(-1.0,-1.0).rgb,tc=S(0.0,-1.0).rgb,tr=S(1.0,-1.0).rgb,ml=S(-1.0,0.0).rgb,mr=S(1.0,0.0).rgb,bl=S(-1.0,1.0).rgb,bc=S(0.0,1.0).rgb,br=S(1.0,1.0).rgb;float ltl=lum(tl),ltc=lum(tc),ltr=lum(tr),lml=lum(ml),lmr=lum(mr),lbl=lum(bl),lbc=lum(bc),lbr=lum(br);vec3 r=mc;if(min(ltl,min(ltc,ltr))>lm)r=mix(r,(tl+tc+tr)/3.0,0.18);if(min(lbl,min(lbc,lbr))>lm)r=mix(r,(bl+bc+br)/3.0,0.18);if(min(ltl,min(lml,lbl))>lm)r=mix(r,(tl+ml+bl)/3.0,0.18);if(min(ltr,min(lmr,lbr))>lm)r=mix(r,(tr+mr+br)/3.0,0.18);gl_FragColor=vec4(r,lum(r));}';
+      const fsPush = 'precision highp float;uniform sampler2D u_tex;uniform vec2 u_pt;varying vec2 v_uv;vec4 G(float dx,float dy){return texture2D(u_tex,v_uv+vec2(dx,dy)*u_pt);}void main(){vec4 mc=G(0.0,0.0),tl=G(-1.0,-1.0),tc=G(0.0,-1.0),tr=G(1.0,-1.0),ml=G(-1.0,0.0),mr=G(1.0,0.0),bl=G(-1.0,1.0),bc=G(0.0,1.0),br=G(1.0,1.0);vec3 col=mc.rgb;float g=mc.a;if(min(tl.a,min(tc.a,tr.a))>g)col=mix(col,(tl.rgb+tc.rgb+tr.rgb)/3.0,0.3);if(min(bl.a,min(bc.a,br.a))>g)col=mix(col,(bl.rgb+bc.rgb+br.rgb)/3.0,0.3);vec3 blur=(tc.rgb+bc.rgb+ml.rgb+mr.rgb)*0.25;gl_FragColor=vec4(clamp(col+(col-blur)*0.4,0.0,1.0),1.0);}';
+
+      const mkProg = (fs) => {
+        const vs = gl.createShader(gl.VERTEX_SHADER); gl.shaderSource(vs, vsSrc); gl.compileShader(vs);
+        const fsh = gl.createShader(gl.FRAGMENT_SHADER); gl.shaderSource(fsh, fs); gl.compileShader(fsh);
+        const p = gl.createProgram(); gl.attachShader(p, vs); gl.attachShader(p, fsh); gl.linkProgram(p);
+        gl.deleteShader(vs); gl.deleteShader(fsh);
+        if (!gl.getProgramParameter(p, gl.LINK_STATUS)) return null;
+        return { p, aPos: gl.getAttribLocation(p, 'a_pos'), uTex: gl.getUniformLocation(p, 'u_tex'), uPt: gl.getUniformLocation(p, 'u_pt') };
+      };
+
+      const P = { luma: mkProg(fsLuma), restore: mkProg(fsRestore), sobel: mkProg(fsSobel), thin: mkProg(fsThin), push: mkProg(fsPush) };
+      if (!P.luma || !P.restore || !P.sobel || !P.thin || !P.push) {
+        cleanupGl();
+        finishBench({
+          tier: 0, gpu: gpuRenderer, fastMs: null, hqMs: null,
+          reason: 'Locked: GPU failed to compile Anime4K GLSL shaders.'
+        });
+        return;
+      }
+
+      const vbo = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+
+      const mkTex = (w, h, data) => {
+        const t = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, t);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, data || null);
+        return t;
+      };
+
+      // Generate lightweight synthetic anime cel-edge source texture (640x360)
+      const srcW = 640, srcH = 360;
+      const pixels = new Uint8Array(srcW * srcH * 4);
+      for (let y = 0; y < srcH; y++) {
+        for (let x = 0; x < srcW; x++) {
+          const i = (y * srcW + x) * 4;
+          const isLine = ((x % 32) < 2) || ((y % 32) < 2);
+          pixels[i] = isLine ? 18 : ((x * 255) / srcW) | 0;
+          pixels[i + 1] = isLine ? 20 : ((y * 255) / srcH) | 0;
+          pixels[i + 2] = isLine ? 24 : 210;
+          pixels[i + 3] = 255;
+        }
+      }
+      const srcTex = mkTex(srcW, srcH, pixels);
+
+      const runPass = (progObj, inTex, outFbo, w, h, ptX, ptY) => {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, outFbo);
+        gl.viewport(0, 0, w, h);
+        gl.useProgram(progObj.p);
+        gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+        gl.enableVertexAttribArray(progObj.aPos);
+        gl.vertexAttribPointer(progObj.aPos, 2, gl.FLOAT, false, 0, 0);
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, inTex);
+        gl.uniform1i(progObj.uTex, 0);
+        if (progObj.uPt) gl.uniform2f(progObj.uPt, ptX, ptY);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      };
+
+      const isMobileClient = Boolean(window.WonderWatchAndroid) || /Android|Mobile/i.test(navigator.userAgent);
+
+      const benchStage = async (isHq, procW, procH, outW, outH, framesCount, pctStart, pctSpan, label) => {
+        canvas.width = outW;
+        canvas.height = outH;
+        const texA = mkTex(procW, procH, null);
+        const fboA = gl.createFramebuffer();
+        gl.bindFramebuffer(gl.FRAMEBUFFER, fboA);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texA, 0);
+        const texB = mkTex(procW, procH, null);
+        const fboB = gl.createFramebuffer();
+        gl.bindFramebuffer(gl.FRAMEBUFFER, fboB);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texB, 0);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+
+        const px = 1.0 / procW, py = 1.0 / procH;
+        const drawOnce = () => {
+          if (isHq) {
+            runPass(P.luma, srcTex, fboA, procW, procH, px, py);
+            runPass(P.restore, texA, fboB, procW, procH, px, py);
+            runPass(P.thin, texB, fboA, procW, procH, px, py);
+            runPass(P.sobel, texA, fboB, procW, procH, px, py);
+            runPass(P.push, texB, null, outW, outH, px, py);
+          } else {
+            runPass(P.luma, srcTex, fboA, procW, procH, px, py);
+            runPass(P.thin, texA, fboB, procW, procH, px, py);
+            runPass(P.sobel, texB, fboA, procW, procH, px, py);
+            runPass(P.push, texA, null, outW, outH, px, py);
+          }
+          gl.finish();
+        };
+
+        // 2 warmup frames (never timed)
+        drawOnce();
+        await new Promise(r => requestAnimationFrame(r));
+        drawOnce();
+        await new Promise(r => requestAnimationFrame(r));
+
+        const samples = [];
+        let slowCount = 0;
+        let aborted = false;
+
+        for (let f = 0; f < framesCount; f++) {
+          const t0 = performance.now();
+          drawOnce();
+          const dt = performance.now() - t0;
+          samples.push(dt);
+          if (dt > 120) { aborted = true; break; }
+          if (dt > 60) {
+            slowCount++;
+            if (slowCount >= 3) { aborted = true; break; }
+          }
+          const pct = pctStart + ((f + 1) / framesCount) * pctSpan;
+          setProgress(pct, label, `${gpuRenderer} • ${dt.toFixed(1)} ms/frame`);
+          await new Promise(r => requestAnimationFrame(r));
+        }
+
+        gl.deleteFramebuffer(fboA); gl.deleteFramebuffer(fboB);
+        gl.deleteTexture(texA); gl.deleteTexture(texB);
+
+        samples.sort((a, b) => a - b);
+        const median = samples.length ? samples[Math.floor(samples.length / 2)] : 999;
+        return { median, aborted };
+      };
+
+      try {
+        // Stage 1: Mode A (Fast) benchmark
+        const fastProcW = isMobileClient ? 960 : 1280;
+        const fastProcH = isMobileClient ? 540 : 720;
+        const fastOutW = 1920, fastOutH = 1080;
+        const stage1 = await benchStage(false, fastProcW, fastProcH, fastOutW, fastOutH, 16, 12, 46, 'Stage 1/2: Testing Mode A (Fast)...');
+
+        if (stage1.aborted || stage1.median > 24.0) {
+          cleanupGl();
+          finishBench({
+            tier: 0,
+            gpu: gpuRenderer,
+            fastMs: stage1.median,
+            hqMs: null,
+            reason: stage1.aborted
+              ? 'Locked: Benchmark aborted early to protect your device from lag or crashing.'
+              : `Locked: Mode A took ${stage1.median.toFixed(1)} ms/frame (needs <= 24 ms for smooth 24fps anime with safe headroom).`
+          });
+          return;
+        }
+
+        // Stage 2: Mode B (HQ) benchmark (only run if Stage 1 had strong headroom <= 18ms)
+        if (stage1.median <= 18.0) {
+          const hqProcW = isMobileClient ? 1280 : 1920;
+          const hqProcH = isMobileClient ? 720 : 1080;
+          const hqOutW = isMobileClient ? 2560 : 2560;
+          const hqOutH = isMobileClient ? 1440 : 1440;
+          const stage2 = await benchStage(true, hqProcW, hqProcH, hqOutW, hqOutH, 12, 58, 42, 'Stage 2/2: Testing Mode B (HQ)...');
+
+          cleanupGl();
+          if (!stage2.aborted && stage2.median <= 26.0) {
+            finishBench({
+              tier: 2,
+              gpu: gpuRenderer,
+              fastMs: stage1.median,
+              hqMs: stage2.median,
+              reason: 'Your GPU passed both tiers with plenty of headroom. Mode A (Fast) and Mode B (HQ) are unlocked!'
+            });
+            return;
+          } else {
+            finishBench({
+              tier: 1,
+              gpu: gpuRenderer,
+              fastMs: stage1.median,
+              hqMs: stage2.median,
+              reason: `Mode A (Fast) is unlocked! Mode B (HQ) stays locked (${stage2.median.toFixed(1)} ms/frame) to prevent frame drops.`
+            });
+            return;
+          }
+        }
+
+        cleanupGl();
+        finishBench({
+          tier: 1,
+          gpu: gpuRenderer,
+          fastMs: stage1.median,
+          hqMs: null,
+          reason: 'Mode A (Fast) is unlocked! Mode B (HQ) stays locked on this GPU to keep playback smooth.'
+        });
+      } catch (err) {
+        cleanupGl();
+        finishBench({
+          tier: 0,
+          gpu: gpuRenderer,
+          fastMs: null,
+          hqMs: null,
+          reason: 'Locked: GPU test encountered an error and exited safely.'
+        });
+      }
+    }
+
+    function initAnime4k() {
+      if (!isAnime4kSupportedClient()) return;
+      a4kBench = readSavedA4kBench();
+      const savedMode = localStorage.getItem(LS_A4K_MODE) || 'off';
+      anime4kMode = canUseA4kMode(savedMode) ? savedMode : 'off';
+      updateAnime4kUI();
+      if (anime4kMode !== 'off') {
+        syncAnime4kToActiveFrame(false);
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const m = document.getElementById('anime4kModal');
+        if (m && !m.classList.contains('hidden') && !a4kBenchRunning) {
+          closeAnime4kModal();
+        }
+      }
+    });
+
+    // ============================================================
     //  INIT
     // ============================================================
     let seriesDataPromise = null;
+    initAnime4k();
     renderEpisodeSkeletons(8);
     renderFranchiseSkeletons(3);
     loadPlayer();

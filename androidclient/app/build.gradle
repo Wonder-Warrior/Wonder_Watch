@@ -10,8 +10,8 @@ android {
         applicationId "com.wonderwatch.app"
         minSdk 26
         targetSdk 36
-        versionCode 20410
-        versionName "2.4.10"
+        versionCode 20411
+        versionName "2.4.11"
     }
 
     signingConfigs {

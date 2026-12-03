@@ -1,3 +1,8 @@
+param(
+    [string]$JdkPath = "",
+    [switch]$NoBump
+)
+
 $ErrorActionPreference = "Stop"
 
 $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -5,7 +10,89 @@ $repoRoot = Split-Path -Parent $scriptDir
 $versionJsonPath = Join-Path $repoRoot "version.json"
 $buildGradlePath = Join-Path $scriptDir "app\build.gradle"
 
-if (Test-Path $versionJsonPath) {
+# Locate a compatible JDK (17-25) BEFORE bumping version numbers
+$javaHome = $null
+$javaCandidates = New-Object System.Collections.Generic.List[string]
+if ($JdkPath) { $javaCandidates.Add($JdkPath) }
+if ($env:JAVA_HOME) { $javaCandidates.Add($env:JAVA_HOME) }
+$javaCandidates.Add("C:\Program Files\Android\Android Studio\jbr")
+
+$javacCmd = Get-Command javac -ErrorAction SilentlyContinue
+if ($javacCmd -and $javacCmd.Source) {
+    $javaCandidates.Add((Split-Path (Split-Path $javacCmd.Source -Parent) -Parent))
+}
+
+$parentProjects = Split-Path -Parent $repoRoot
+$jdkSearchRoots = @(
+    (Join-Path $parentProjects "ASSETS"),
+    $parentProjects,
+    $repoRoot,
+    (Join-Path $env:USERPROFILE ".jdks"),
+    (Join-Path $env:USERPROFILE "Downloads"),
+    (Join-Path $env:USERPROFILE "Desktop"),
+    (Join-Path $env:LOCALAPPDATA "Programs"),
+    "C:\Program Files\Eclipse Adoptium",
+    "C:\Program Files\Java",
+    "C:\Program Files\Microsoft",
+    "C:\Program Files\OpenJDK",
+    "C:\Program Files\Zulu",
+    "C:\Program Files\BellSoft",
+    "C:\Program Files\Amazon Corretto",
+    "C:\"
+)
+foreach ($root in $jdkSearchRoots) {
+    if ($root -and (Test-Path $root -ErrorAction SilentlyContinue)) {
+        $dirs = Get-ChildItem -Path $root -Directory -ErrorAction SilentlyContinue | Sort-Object Name -Descending
+        foreach ($d in $dirs) {
+            if (Test-Path (Join-Path $d.FullName "bin\javac.exe") -ErrorAction SilentlyContinue) {
+                $javaCandidates.Add($d.FullName)
+            } elseif ($d.Name -match "jdk|java|temurin|zulu|corretto|adoptium|jbr|android") {
+                $subDirs = Get-ChildItem -Path $d.FullName -Directory -ErrorAction SilentlyContinue | Sort-Object Name -Descending
+                foreach ($sd in $subDirs) {
+                    if (Test-Path (Join-Path $sd.FullName "bin\javac.exe") -ErrorAction SilentlyContinue) {
+                        $javaCandidates.Add($sd.FullName)
+                    }
+                }
+            }
+        }
+    }
+}
+
+# Prefer JDK 21 / 17 LTS (avoid JDK 26+ incompatible with Gradle 9.6)
+$fallbackJava = $null
+foreach ($cand in ($javaCandidates | Select-Object -Unique)) {
+    if ($cand -and (Test-Path (Join-Path $cand "bin\javac.exe") -ErrorAction SilentlyContinue)) {
+        $major = 0
+        $relFile = Join-Path $cand "release"
+        if (Test-Path $relFile) {
+            $relTxt = Get-Content $relFile -Raw -ErrorAction SilentlyContinue
+            if ($relTxt -match 'JAVA_VERSION="(\d+)') {
+                $major = [int]$Matches[1]
+            }
+        }
+        if ($major -ge 17 -and $major -le 25) {
+            $javaHome = $cand
+            break
+        }
+        if (-not $fallbackJava) { $fallbackJava = $cand }
+    }
+}
+if (-not $javaHome) { $javaHome = $fallbackJava }
+if (-not $javaHome) {
+    throw "JDK not found. Install OpenJDK 21 LTS (or pass -JdkPath 'C:\path\to\jdk') and retry."
+}
+Write-Host "Using JDK: $javaHome"
+$sdkDir = Join-Path $env:LOCALAPPDATA "Android\Sdk"
+
+$gradleBat = Get-ChildItem "$env:USERPROFILE\.gradle\wrapper\dists\gradle-9.6.0-bin" -Recurse -Filter "gradle.bat" -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName
+if (-not $gradleBat) {
+    $gradleBat = Get-ChildItem "$env:USERPROFILE\.gradle\wrapper\dists" -Recurse -Filter "gradle.bat" -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName
+}
+if (-not $gradleBat) {
+    throw "Gradle binary not found in ~/.gradle/wrapper/dists"
+}
+
+if (-not $NoBump -and (Test-Path $versionJsonPath)) {
     $verData = Get-Content $versionJsonPath -Raw | ConvertFrom-Json
     if ($verData.android -and $verData.android.version) {
         $parts = $verData.android.version.Split('.')
@@ -24,45 +111,6 @@ if (Test-Path $versionJsonPath) {
             Write-Host "Android version auto-incremented to v$newVer (code $vCode)"
         }
     }
-}
-
-$javaHome = $null
-$javaCandidates = @(
-    $env:JAVA_HOME,
-    "C:\Program Files\Android\Android Studio\jbr"
-)
-$parentProjects = Split-Path -Parent $repoRoot
-$jdkSearchRoots = @(
-    $parentProjects,
-    "C:\Program Files\Eclipse Adoptium",
-    "C:\Program Files\Java",
-    "C:\Program Files\Microsoft",
-    "C:\Program Files\OpenJDK"
-)
-foreach ($root in $jdkSearchRoots) {
-    if ($root -and (Test-Path $root)) {
-        $found = Get-ChildItem -Path $root -Directory -Filter "*jdk*" -ErrorAction SilentlyContinue | Sort-Object Name -Descending
-        foreach ($d in $found) { $javaCandidates += $d.FullName }
-    }
-}
-foreach ($cand in $javaCandidates) {
-    if ($cand -and (Test-Path (Join-Path $cand "bin\javac.exe"))) {
-        $javaHome = $cand
-        break
-    }
-}
-if (-not $javaHome) {
-    throw "JDK not found. Install OpenJDK or Android Studio and set JAVA_HOME."
-}
-Write-Host "Using JDK: $javaHome"
-$sdkDir = Join-Path $env:LOCALAPPDATA "Android\Sdk"
-
-$gradleBat = Get-ChildItem "$env:USERPROFILE\.gradle\wrapper\dists\gradle-9.6.0-bin" -Recurse -Filter "gradle.bat" -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName
-if (-not $gradleBat) {
-    $gradleBat = Get-ChildItem "$env:USERPROFILE\.gradle\wrapper\dists" -Recurse -Filter "gradle.bat" -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName
-}
-if (-not $gradleBat) {
-    throw "Gradle binary not found in ~/.gradle/wrapper/dists"
 }
 
 $env:JAVA_HOME = $javaHome
