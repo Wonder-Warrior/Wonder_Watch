@@ -856,6 +856,28 @@ namespace WonderWatchDesktop
             catch { }
         }
 
+        private void SeekAllFrames(int seconds)
+        {
+            if (seconds <= 2) return;
+            CoreWebView2Frame[] frames;
+            lock (childFrames)
+            {
+                frames = childFrames.ToArray();
+            }
+            string js = Anime4kEngine.GetSeekScript(seconds);
+            for (int i = 0; i < frames.Length; i++)
+            {
+                try
+                {
+                    if (frames[i] != null && frames[i].IsDestroyed() == 0)
+                    {
+                        frames[i].ExecuteScriptAsync(js);
+                    }
+                }
+                catch { }
+            }
+        }
+
         private void ApplyAnime4kToAllFrames(string mode)
         {
             string safeMode = (mode == "fast" || mode == "hq") ? mode : "off";
@@ -1131,6 +1153,17 @@ namespace WonderWatchDesktop
                         if (!IsDisposed)
                         {
                             BeginInvoke((Action)(() => ApplyAnime4kToAllFrames(mode)));
+                        }
+                    }
+                    else if ((msg != null && msg.StartsWith("ww:seek_frame|", StringComparison.OrdinalIgnoreCase)) ||
+                             json.IndexOf("ww:seek_frame|", StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        string rawSeek = !string.IsNullOrEmpty(msg) ? msg : json.Trim().Trim('"');
+                        int idx = rawSeek.IndexOf("ww:seek_frame|", StringComparison.OrdinalIgnoreCase);
+                        int sec;
+                        if (idx >= 0 && int.TryParse(rawSeek.Substring(idx + "ww:seek_frame|".Length).Trim(), out sec) && sec > 2 && !IsDisposed)
+                        {
+                            BeginInvoke((Action)(() => SeekAllFrames(sec)));
                         }
                     }
                 }

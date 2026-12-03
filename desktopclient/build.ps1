@@ -29,9 +29,58 @@ using System.Reflection;
 $manifestFile = Join-Path $scriptDir "src\App.manifest"
 $iconFile = Join-Path $repoRoot "favicon.ico"
 $libDir = Join-Path $scriptDir "lib"
+$a4kBundleFile = Join-Path $libDir "anime4k-webgpu.js"
 $extDir = Join-Path $scriptDir "extensions\ublock-origin"
 $outExe = Join-Path $scriptDir "WonderWatch.exe"
 $setupOut = Join-Path $scriptDir "WonderWatch-Setup-win-x64.exe"
+
+# Download & bundle official anime4k-webgpu (ModeA / ModeAA CNN) locally so player iframe CSP never blocks it
+if (-not (Test-Path $a4kBundleFile) -or (Get-Item $a4kBundleFile).Length -lt 10000) {
+    Write-Host "Fetching official anime4k-webgpu CNN bundle..."
+    [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+    $bundleUrls = @(
+        "https://cdn.jsdelivr.net/npm/anime4k-webgpu/+esm",
+        "https://esm.sh/anime4k-webgpu?bundle&target=es2022"
+    )
+    $converted = $null
+    foreach ($u in $bundleUrls) {
+        try {
+            $resp = Invoke-WebRequest -Uri $u -UseBasicParsing -TimeoutSec 30
+            $raw = [string]$resp.Content
+            $raw = $raw -replace '(?m)^\s*//#\s*sourceMappingURL=.*$', ''
+            $raw = $raw.Trim()
+            $m = [regex]::Match($raw, 'export\s*\{([^}]+)\}\s*;?\s*$')
+            if ($m.Success) {
+                $body = $raw.Substring(0, $m.Index)
+                if ($body -notmatch '\bexport\s+(class|function|const|let|var|default)\b') {
+                    $pairs = @()
+                    foreach ($item in ($m.Groups[1].Value -split ',')) {
+                        $t = $item.Trim()
+                        if (-not $t) { continue }
+                        if ($t -match '^([^\s]+)\s+as\s+([^\s]+)$') {
+                            $pairs += ('"' + $Matches[2] + '":' + $Matches[1])
+                        } else {
+                            $pairs += ('"' + $t + '":' + $t)
+                        }
+                    }
+                    $candidate = "(function(){if(window.__WW_A4K_LIB__)return;" + $body + ";window.__WW_A4K_LIB__={" + ($pairs -join ",") + "};})();"
+                    if ($candidate -match '"ModeA"' -and $candidate -match '"ModeAA"') {
+                        $converted = $candidate
+                        break
+                    }
+                }
+            }
+        } catch {
+            Write-Warning "Failed to fetch anime4k-webgpu from $u : $_"
+        }
+    }
+    if (-not $converted) {
+        throw "Could not download/bundle anime4k-webgpu from CDN. Check internet connection and retry."
+    }
+    $utf8NoBom = New-Object System.Text.UTF8Encoding $false
+    [System.IO.File]::WriteAllText($a4kBundleFile, $converted, $utf8NoBom)
+    Write-Host "Bundled anime4k-webgpu ($([Math]::Round((Get-Item $a4kBundleFile).Length / 1KB, 1)) KB)"
+}
 
 $csc = "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 if (-not (Test-Path $csc)) {
@@ -55,6 +104,7 @@ $cscArgs = @(
     "/target:winexe",
     "/out:$outExe",
     "/win32manifest:$manifestFile",
+    "/resource:$a4kBundleFile,Anime4kWebGpu.js",
     "/r:$(Join-Path $scriptDir 'Microsoft.Web.WebView2.Core.dll')",
     "/r:$(Join-Path $scriptDir 'Microsoft.Web.WebView2.WinForms.dll')",
     "/r:System.Windows.Forms.dll",

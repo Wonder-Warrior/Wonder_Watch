@@ -62,6 +62,7 @@ public final class MainActivity extends Activity {
     private volatile long lastExitedFullscreenAt = 0L;
     private int portraitResetSeq = 0;
     private volatile String anime4kMode = "off";
+    private volatile int pendingResumeSec = 0;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -642,6 +643,11 @@ public final class MainActivity extends Activity {
             return anime4kMode;
         }
 
+        @android.webkit.JavascriptInterface
+        public void setResumeTime(int seconds) {
+            pendingResumeSec = Math.max(0, seconds);
+        }
+
         private String pendingUpdateApkUrl = null;
         private String pendingUpdateLocalVer = "";
         private String pendingUpdateRemoteVer = "";
@@ -818,10 +824,14 @@ public final class MainActivity extends Activity {
             if (shieldEngine.shouldBlock(request.getUrl(), request.isForMainFrame())) {
                 return AdShieldEngine.emptyBlockedResponse();
             }
-            if (!"off".equals(anime4kMode) && !request.isForMainFrame() && "GET".equalsIgnoreCase(request.getMethod())) {
-                WebResourceResponse injected = tryInjectAnime4kIntoPlayerHtml(request);
-                if (injected != null) {
-                    return injected;
+            if (!request.isForMainFrame() && "GET".equalsIgnoreCase(request.getMethod())) {
+                String reqHost = request.getUrl().getHost();
+                boolean needsResumeSync = pendingResumeSec > 2 && reqHost != null && (reqHost.toLowerCase(java.util.Locale.US).contains("vidnest") || reqHost.toLowerCase(java.util.Locale.US).contains("vidlink"));
+                if (!"off".equals(anime4kMode) || needsResumeSync) {
+                    WebResourceResponse injected = tryInjectAnime4kIntoPlayerHtml(request);
+                    if (injected != null) {
+                        return injected;
+                    }
                 }
             }
             return super.shouldInterceptRequest(view, request);
@@ -910,7 +920,7 @@ public final class MainActivity extends Activity {
                     return null;
                 }
 
-                String tag = Anime4kEngine.getInjectionScriptTag(anime4kMode);
+                String tag = Anime4kEngine.getInjectionScriptTag(MainActivity.this, anime4kMode, pendingResumeSec);
                 String lower = html.toLowerCase(java.util.Locale.US);
                 int idx = lower.indexOf("</head>");
                 String patched;

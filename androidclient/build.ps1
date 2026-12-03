@@ -117,6 +117,59 @@ $env:JAVA_HOME = $javaHome
 $env:ANDROID_HOME = $sdkDir
 $env:ANDROID_SDK_ROOT = $sdkDir
 
+# Ensure bundled anime4k-webgpu.js exists in app/src/main/assets so player iframes never hit CSP/CDN blocks
+$desktopA4kBundle = Join-Path $repoRoot "desktopclient\lib\anime4k-webgpu.js"
+$assetsDir = Join-Path $scriptDir "app\src\main\assets"
+$androidA4kBundle = Join-Path $assetsDir "anime4k-webgpu.js"
+New-Item -ItemType Directory -Force -Path $assetsDir | Out-Null
+if ((Test-Path $desktopA4kBundle) -and (Get-Item $desktopA4kBundle).Length -gt 10000) {
+    Copy-Item $desktopA4kBundle $androidA4kBundle -Force
+    Write-Host "Copied bundled anime4k-webgpu.js to Android assets."
+} elseif (-not (Test-Path $androidA4kBundle) -or (Get-Item $androidA4kBundle).Length -lt 10000) {
+    Write-Host "Fetching official anime4k-webgpu CNN bundle for Android..."
+    [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+    $bundleUrls = @(
+        "https://cdn.jsdelivr.net/npm/anime4k-webgpu/+esm",
+        "https://esm.sh/anime4k-webgpu?bundle&target=es2022"
+    )
+    $converted = $null
+    foreach ($u in $bundleUrls) {
+        try {
+            $resp = Invoke-WebRequest -Uri $u -UseBasicParsing -TimeoutSec 30
+            $raw = ([string]$resp.Content) -replace '(?m)^\s*//#\s*sourceMappingURL=.*$', ''
+            $raw = $raw.Trim()
+            $m = [regex]::Match($raw, 'export\s*\{([^}]+)\}\s*;?\s*$')
+            if ($m.Success) {
+                $body = $raw.Substring(0, $m.Index)
+                if ($body -notmatch '\bexport\s+(class|function|const|let|var|default)\b') {
+                    $pairs = @()
+                    foreach ($item in ($m.Groups[1].Value -split ',')) {
+                        $t = $item.Trim()
+                        if (-not $t) { continue }
+                        if ($t -match '^([^\s]+)\s+as\s+([^\s]+)$') {
+                            $pairs += ('"' + $Matches[2] + '":' + $Matches[1])
+                        } else {
+                            $pairs += ('"' + $t + '":' + $t)
+                        }
+                    }
+                    $candidate = "(function(){if(window.__WW_A4K_LIB__)return;" + $body + ";window.__WW_A4K_LIB__={" + ($pairs -join ",") + "};})();"
+                    if ($candidate -match '"ModeA"' -and $candidate -match '"ModeAA"') {
+                        $converted = $candidate
+                        break
+                    }
+                }
+            }
+        } catch {
+            Write-Warning "Failed to fetch anime4k-webgpu from $u : $_"
+        }
+    }
+    if (-not $converted) {
+        throw "Could not download/bundle anime4k-webgpu for Android."
+    }
+    $utf8NoBom2 = New-Object System.Text.UTF8Encoding $false
+    [System.IO.File]::WriteAllText($androidA4kBundle, $converted, $utf8NoBom2)
+}
+
 # Ensure local.properties matches this machine's Android SDK path
 $escapedSdk = $sdkDir -replace '\\', '\\' -replace ':', '\:'
 Set-Content -Path (Join-Path $scriptDir "local.properties") -Value "sdk.dir=$escapedSdk" -Encoding ASCII

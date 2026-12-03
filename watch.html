@@ -383,20 +383,12 @@
                   <span>Stream 2</span>
                   <i class="fa-solid fa-check text-[10px] opacity-0"></i>
                 </button>
-                <button type="button" onclick="selectStreamSource('zoko_mal', 'Stream 3')" data-server="zoko_mal" class="ww-dd-opt w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition text-zinc-300 hover:bg-surface-800 hover:text-white">
+                <button type="button" onclick="selectStreamSource('vidlink', 'Stream 3')" data-server="vidlink" class="ww-dd-opt w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition text-zinc-300 hover:bg-surface-800 hover:text-white">
                   <span>Stream 3</span>
                   <i class="fa-solid fa-check text-[10px] opacity-0"></i>
                 </button>
-                <button type="button" onclick="selectStreamSource('videasy', 'Stream 4')" data-server="videasy" class="ww-dd-opt w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition text-zinc-300 hover:bg-surface-800 hover:text-white">
+                <button type="button" onclick="selectStreamSource('vidnest', 'Stream 4')" data-server="vidnest" class="ww-dd-opt w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition text-zinc-300 hover:bg-surface-800 hover:text-white">
                   <span>Stream 4</span>
-                  <i class="fa-solid fa-check text-[10px] opacity-0"></i>
-                </button>
-                <button type="button" onclick="selectStreamSource('vidlink', 'Stream 5')" data-server="vidlink" class="ww-dd-opt w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition text-zinc-300 hover:bg-surface-800 hover:text-white">
-                  <span>Stream 5</span>
-                  <i class="fa-solid fa-check text-[10px] opacity-0"></i>
-                </button>
-                <button type="button" onclick="selectStreamSource('vidnest', 'Stream 6')" data-server="vidnest" class="ww-dd-opt w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition text-zinc-300 hover:bg-surface-800 hover:text-white">
-                  <span>Stream 6</span>
                   <i class="fa-solid fa-check text-[10px] opacity-0"></i>
                 </button>
               </div>
@@ -1991,7 +1983,7 @@
     }
     playerFrame.addEventListener('load', hidePlayerSkeleton);
 
-    const EXTERNAL_AUDIO_SERVERS = new Set(['zoko_mal', 'videasy', 'vidlink', 'vidnest']);
+    const EXTERNAL_AUDIO_SERVERS = new Set(['vidlink', 'vidnest']);
 
     function syncAudioControlVisibility() {
       const wrap = document.getElementById('audioDropdownWrap');
@@ -2204,23 +2196,42 @@
       playerSkeletonTimer = setTimeout(hidePlayerSkeleton, 3500);
       
       const resumeSec = Math.max(0, Math.floor(Number(savedResumeTime) || 0));
+      try {
+        if (window.WonderWatchAndroid && typeof window.WonderWatchAndroid.setResumeTime === 'function') {
+          window.WonderWatchAndroid.setResumeTime(resumeSec);
+        }
+      } catch (_) {}
+
       let src = '';
       if (currentServer === 'aniembed_se') {
         src = `https://aniembed.se/e/${animeId}/${currentEpisode}?autoplay=1&t=${resumeSec}`;
       } else if (currentServer === 'animeembed') {
         src = `https://animeembed.com/embed/ani/${animeId}/${currentEpisode}?autoPlay=1&start=${resumeSec}&accent=3BFF53`;
-      } else if (currentServer === 'zoko_mal') {
-        src = `https://zokoanime.video/stream/mal/${malId}/${currentEpisode}/${currentType}?color=3BFF53&autoplay=1&time=${resumeSec}`;
-      } else if (currentServer === 'videasy') {
-        src = `https://player.videasy.net/anime/${animeId}/${currentEpisode}?dub=${currentType === 'dub' ? 'true' : 'false'}&autoplay=true&color=3BFF53`;
       } else if (currentServer === 'vidlink') {
-        src = `https://vidlink.pro/anime/${malId}/${currentEpisode}/${currentType}?fallback=true&autoplay=true&primaryColor=3BFF53`;
+        src = `https://vidlink.pro/anime/${malId}/${currentEpisode}/${currentType}?fallback=true&autoplay=true&primaryColor=3BFF53&startAt=${resumeSec}`;
       } else if (currentServer === 'vidnest') {
         src = `https://vidnest.fun/anime/${animeId}/${currentEpisode}/${currentType}`;
+      } else {
+        currentServer = 'aniembed_se';
+        src = `https://aniembed.se/e/${animeId}/${currentEpisode}?autoplay=1&t=${resumeSec}`;
       }
 
       // Check ad blocker recommendation state for web browsers
       checkUBlockPrompt();
+
+      const dispatchNativeResumeSeek = (frameEl, sec) => {
+        if (sec <= 2) return;
+        try {
+          if (frameEl && frameEl.contentWindow) {
+            frameEl.contentWindow.postMessage({ source: 'wonderwatch_seek', time: sec }, '*');
+          }
+        } catch (_) {}
+        try {
+          if (window.chrome && window.chrome.webview && typeof window.chrome.webview.postMessage === 'function') {
+            window.chrome.webview.postMessage('ww:seek_frame|' + sec);
+          }
+        } catch (_) {}
+      };
 
       // Replace iframe cleanly to prevent mobile WebView session history clutter when switching streams
       a4kEngineConfirmedActive = false;
@@ -2235,6 +2246,11 @@
             triggerSimulatedPlayerFullscreen();
           }
           syncAnime4kToActiveFrame();
+          if (resumeSec > 2) {
+            dispatchNativeResumeSeek(freshFrame, resumeSec);
+            setTimeout(() => dispatchNativeResumeSeek(freshFrame, resumeSec), 1500);
+            setTimeout(() => dispatchNativeResumeSeek(freshFrame, resumeSec), 3200);
+          }
           if (anime4kMode !== 'off') {
             setTimeout(() => {
               if (!a4kEngineConfirmedActive && anime4kMode !== 'off') {
@@ -2424,9 +2440,6 @@
       'https://www.aniembed.se',
       'https://animeembed.com',
       'https://www.animeembed.com',
-      'https://zokoanime.video',
-      'https://www.zokoanime.video',
-      'https://player.videasy.net',
       'https://vidlink.pro',
       'https://vidnest.fun',
       'https://www.vidnest.fun'
@@ -2440,6 +2453,21 @@
         // Handle Anime4K engine live status & lag watchdog events (may originate from nested player stream iframes)
         if (data.source === 'wonderwatch_a4k_status' && typeof data.status === 'string' && isAnime4kSupportedClient() && event.source && event.source !== window) {
           handleAnime4kEngineStatus(data);
+          return;
+        }
+
+        // Handle universal video timestamp sync & episode-end events from native injected player helper (e.g. VidNest / VidLink)
+        if (data.source === 'wonderwatch_time' && isAnime4kSupportedClient() && event.source && event.source !== window) {
+          if (typeof data.currentTime === 'number' && data.currentTime > 0) {
+            savedResumeTime = Math.floor(data.currentTime);
+            if (Math.abs(data.currentTime - lastSavedTime) >= 2) {
+              lastSavedTime = data.currentTime;
+              autoSaveProgress(savedResumeTime);
+            }
+          }
+          if (data.ended) {
+            handleNextEpisode(true);
+          }
           return;
         }
 
@@ -4067,12 +4095,14 @@
       if (navigator.gpu) {
         try {
           setProgress(12, 'Loading Anime4K v4 WebGPU CNN...', 'Fetching Mode A & Mode A+A compute shaders...');
-          let lib = null;
-          for (const url of ['https://cdn.jsdelivr.net/npm/anime4k-webgpu/+esm', 'https://esm.sh/anime4k-webgpu?bundle']) {
-            try {
-              const m = await import(url);
-              if (m && m.ModeA && m.ModeAA) { lib = m; break; }
-            } catch (_) {}
+          let lib = (window.__WW_A4K_LIB__ && window.__WW_A4K_LIB__.ModeA && window.__WW_A4K_LIB__.ModeAA) ? window.__WW_A4K_LIB__ : null;
+          if (!lib) {
+            for (const url of ['https://cdn.jsdelivr.net/npm/anime4k-webgpu/+esm', 'https://esm.sh/anime4k-webgpu?bundle']) {
+              try {
+                const m = await import(url);
+                if (m && m.ModeA && m.ModeAA) { lib = m; break; }
+              } catch (_) {}
+            }
           }
           const adapter = lib ? await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' }) : null;
           if (lib && adapter) {
@@ -4091,7 +4121,7 @@
               const inTex = device.createTexture({
                 size: [inW, inH, 1],
                 format: 'rgba16float',
-                usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST | GPUTextureUsage.RENDER_ATTACHMENT
+                usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.COPY_DST | GPUTextureUsage.RENDER_ATTACHMENT
               });
               const pipe = new Ctor({
                 device,
