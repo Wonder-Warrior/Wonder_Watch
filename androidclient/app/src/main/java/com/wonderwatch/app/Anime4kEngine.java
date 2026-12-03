@@ -23,7 +23,7 @@ public final class Anime4kEngine {
                 baos.write(buf, 0, n);
             }
             is.close();
-            cachedBundleJs = new String(baos.toByteArray(), StandardCharsets.UTF_8);
+            cachedBundleJs = new String(baos.toByteArray(), StandardCharsets.UTF_8).replace("</script", "<\\/script");
             return cachedBundleJs;
         } catch (Exception ignored) {
             return "";
