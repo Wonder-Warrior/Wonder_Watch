@@ -826,7 +826,8 @@ public final class MainActivity extends Activity {
             }
             if (!request.isForMainFrame() && "GET".equalsIgnoreCase(request.getMethod())) {
                 String reqHost = request.getUrl().getHost();
-                boolean needsResumeSync = pendingResumeSec > 2 && reqHost != null && (reqHost.toLowerCase(java.util.Locale.US).contains("vidnest") || reqHost.toLowerCase(java.util.Locale.US).contains("vidlink"));
+                String reqHostLower = reqHost != null ? reqHost.toLowerCase(java.util.Locale.US) : "";
+                boolean needsResumeSync = pendingResumeSec > 2 && (reqHostLower.contains("vidnest") || reqHostLower.contains("vidlink") || reqHostLower.contains("vidplus") || reqHostLower.contains("vidsrc"));
                 if (!"off".equals(anime4kMode) || needsResumeSync) {
                     WebResourceResponse injected = tryInjectAnime4kIntoPlayerHtml(request);
                     if (injected != null) {

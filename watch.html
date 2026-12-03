@@ -391,6 +391,14 @@
                   <span>Stream 4</span>
                   <i class="fa-solid fa-check text-[10px] opacity-0"></i>
                 </button>
+                <button type="button" onclick="selectStreamSource('vidplus', 'Stream 5')" data-server="vidplus" class="ww-dd-opt w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition text-zinc-300 hover:bg-surface-800 hover:text-white">
+                  <span>Stream 5</span>
+                  <i class="fa-solid fa-check text-[10px] opacity-0"></i>
+                </button>
+                <button type="button" onclick="selectStreamSource('vidsrc_cc', 'Stream 6')" data-server="vidsrc_cc" class="ww-dd-opt w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition text-zinc-300 hover:bg-surface-800 hover:text-white">
+                  <span>Stream 6</span>
+                  <i class="fa-solid fa-check text-[10px] opacity-0"></i>
+                </button>
               </div>
             </div>
 
@@ -1983,7 +1991,7 @@
     }
     playerFrame.addEventListener('load', hidePlayerSkeleton);
 
-    const EXTERNAL_AUDIO_SERVERS = new Set(['vidlink', 'vidnest']);
+    const EXTERNAL_AUDIO_SERVERS = new Set(['vidlink', 'vidnest', 'vidplus']);
 
     function syncAudioControlVisibility() {
       const wrap = document.getElementById('audioDropdownWrap');
@@ -2202,15 +2210,20 @@
         }
       } catch (_) {}
 
+      const resolvedMal = malId || animeMetadata?.idMal || animeId;
       let src = '';
       if (currentServer === 'aniembed_se') {
         src = `https://aniembed.se/e/${animeId}/${currentEpisode}?autoplay=1&t=${resumeSec}`;
       } else if (currentServer === 'animeembed') {
         src = `https://animeembed.com/embed/ani/${animeId}/${currentEpisode}?autoPlay=1&start=${resumeSec}&accent=3BFF53`;
       } else if (currentServer === 'vidlink') {
-        src = `https://vidlink.pro/anime/${malId}/${currentEpisode}/${currentType}?fallback=true&autoplay=true&primaryColor=3BFF53&startAt=${resumeSec}`;
+        src = `https://vidlink.pro/anime/${resolvedMal}/${currentEpisode}/${currentType}?fallback=true&autoplay=true&primaryColor=3BFF53&startAt=${resumeSec}`;
       } else if (currentServer === 'vidnest') {
         src = `https://vidnest.fun/anime/${animeId}/${currentEpisode}/${currentType}`;
+      } else if (currentServer === 'vidplus') {
+        src = `https://player.vidplus.to/embed/anime/${animeId}/${currentEpisode}?dub=${currentType === 'dub' ? 'true' : 'false'}&autoplay=true&progress=${resumeSec}&primarycolor=3BFF53`;
+      } else if (currentServer === 'vidsrc_cc') {
+        src = `https://vidsrc.cc/v2/embed/anime/ani/${animeId}/${currentEpisode}?autoPlay=true`;
       } else {
         currentServer = 'aniembed_se';
         src = `https://aniembed.se/e/${animeId}/${currentEpisode}?autoplay=1&t=${resumeSec}`;
@@ -2250,6 +2263,7 @@
             dispatchNativeResumeSeek(freshFrame, resumeSec);
             setTimeout(() => dispatchNativeResumeSeek(freshFrame, resumeSec), 1500);
             setTimeout(() => dispatchNativeResumeSeek(freshFrame, resumeSec), 3200);
+            setTimeout(() => dispatchNativeResumeSeek(freshFrame, resumeSec), 5200);
           }
           if (anime4kMode !== 'off') {
             setTimeout(() => {
@@ -2442,7 +2456,10 @@
       'https://www.animeembed.com',
       'https://vidlink.pro',
       'https://vidnest.fun',
-      'https://www.vidnest.fun'
+      'https://www.vidnest.fun',
+      'https://player.vidplus.to',
+      'https://vidsrc.cc',
+      'https://www.vidsrc.cc'
     ]);
 
     window.addEventListener('message', (event) => {

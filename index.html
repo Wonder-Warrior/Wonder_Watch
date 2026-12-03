@@ -2146,17 +2146,79 @@
     let progressInterval = null;
     let progressStartTime = 0;
 
-    async function fetchAniList(query, variables = {}) {
-      const res = await fetch('https://graphql.anilist.co', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-        },
-        body: JSON.stringify({ query, variables })
-      });
-      const json = await res.json();
-      return json.data;
+    const ANILIST_CACHE_TTL = 10 * 60 * 1000; // 10 minutes fresh window (stale cache still renders instantly)
+
+    function readAniListCache(key) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.data) return parsed;
+      } catch (_) {}
+      return null;
+    }
+
+    function writeAniListCache(key, data) {
+      try {
+        localStorage.setItem(key, JSON.stringify({ ts: Date.now(), data }));
+      } catch (_) {}
+    }
+
+    async function fetchAniList(query, variables = {}, maxRetries = 3) {
+      let lastErr = null;
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 10000);
+        try {
+          const res = await fetch('https://graphql.anilist.co', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json',
+            },
+            body: JSON.stringify({ query, variables }),
+            signal: controller.signal
+          });
+          clearTimeout(timer);
+
+          if (res.status === 429) {
+            const retryAfterSec = parseInt(res.headers.get('Retry-After') || '2', 10);
+            const waitMs = Math.min(6000, Math.max(1200, (isNaN(retryAfterSec) ? 2 : retryAfterSec) * 1000));
+            lastErr = new Error('AniList rate limited (429)');
+            if (attempt < maxRetries) {
+              await new Promise(r => setTimeout(r, waitMs));
+              continue;
+            }
+            throw lastErr;
+          }
+
+          if (!res.ok) {
+            lastErr = new Error(`AniList HTTP ${res.status}`);
+            if (res.status >= 500 && attempt < maxRetries) {
+              await new Promise(r => setTimeout(r, 700 * Math.pow(2, attempt)));
+              continue;
+            }
+            throw lastErr;
+          }
+
+          const json = await res.json();
+          if (json && json.data) return json.data;
+          lastErr = new Error(json?.errors?.[0]?.message || 'Empty AniList response');
+          if (attempt < maxRetries) {
+            await new Promise(r => setTimeout(r, 700 * Math.pow(2, attempt)));
+            continue;
+          }
+          throw lastErr;
+        } catch (err) {
+          clearTimeout(timer);
+          lastErr = err;
+          if (attempt < maxRetries) {
+            await new Promise(r => setTimeout(r, 700 * Math.pow(2, attempt)));
+            continue;
+          }
+        }
+      }
+      throw lastErr || new Error('AniList request failed');
     }
 
     function resolveAnimeEpisodes(anime) {
@@ -2199,7 +2261,18 @@
     }
 
     // Load Top 1 of each category to form the 6 spotlight slides
-    async function loadSpotlightSix() {
+    async function loadSpotlightSix(forceRefresh = false) {
+      const CACHE_KEY = 'ww_cache_spotlight_v1';
+      const cached = readAniListCache(CACHE_KEY);
+      if (cached && Array.isArray(cached.data) && cached.data.length > 0) {
+        spotlightList = cached.data;
+        setSpotlight(spotlightList[0]);
+        startAutoSlide();
+        if (!forceRefresh && (Date.now() - (cached.ts || 0)) < ANILIST_CACHE_TTL) {
+          return;
+        }
+      }
+
       const query = `
         query {
           topTrending: Page(perPage: 1) { media(sort: TRENDING_DESC, type: ANIME) { id idMal title { romaji english } coverImage { extraLarge large } bannerImage description genres episodes nextAiringEpisode { episode } averageScore format startDate { year } } }
@@ -2222,19 +2295,27 @@
           "🚀 #1 Sci-Fi & Cyberpunk Hit"
         ];
 
-        spotlightList = [
-          data.topTrending.media[0] && { ...data.topTrending.media[0], categoryTag: tags[0] },
-          data.topAiring.media[0] && { ...data.topAiring.media[0], categoryTag: tags[1] },
-          data.topPopular.media[0] && { ...data.topPopular.media[0], categoryTag: tags[2] },
-          data.topMovie.media[0] && { ...data.topMovie.media[0], categoryTag: tags[3] },
-          data.topAction.media[0] && { ...data.topAction.media[0], categoryTag: tags[4] },
-          data.topSciFi.media[0] && { ...data.topSciFi.media[0], categoryTag: tags[5] }
+        const freshList = [
+          data?.topTrending?.media?.[0] && { ...data.topTrending.media[0], categoryTag: tags[0] },
+          data?.topAiring?.media?.[0] && { ...data.topAiring.media[0], categoryTag: tags[1] },
+          data?.topPopular?.media?.[0] && { ...data.topPopular.media[0], categoryTag: tags[2] },
+          data?.topMovie?.media?.[0] && { ...data.topMovie.media[0], categoryTag: tags[3] },
+          data?.topAction?.media?.[0] && { ...data.topAction.media[0], categoryTag: tags[4] },
+          data?.topSciFi?.media?.[0] && { ...data.topSciFi.media[0], categoryTag: tags[5] }
         ].filter(Boolean);
 
-        setSpotlight(spotlightList[0]);
-        startAutoSlide();
+        if (freshList.length > 0) {
+          spotlightList = freshList;
+          writeAniListCache(CACHE_KEY, freshList);
+          setSpotlight(spotlightList[currentSpotlightIdx % spotlightList.length]);
+          startAutoSlide();
+        }
       } catch (err) {
         console.error('Failed to load spotlight:', err);
+        if (spotlightList.length === 0) {
+          // Retry once automatically after 4s if fresh load hit a temporary AniList hiccup
+          setTimeout(() => { if (spotlightList.length === 0) loadSpotlightSix(true); }, 4000);
+        }
       }
     }
 
@@ -2710,11 +2791,38 @@
       });
     }
 
-    async function loadAllCategories() {
-      renderGridSkeletons('grid-trending', 6);
-      renderGridSkeletons('grid-airing', 6);
-      renderGridSkeletons('grid-popular', 6);
-      renderGridSkeletons('grid-movies', 6);
+    function renderGridRetryState(containerId) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      container.innerHTML = `
+        <div class="col-span-full py-10 px-4 rounded-2xl bg-surface-900/90 border border-zinc-800/80 text-center space-y-3">
+          <p class="text-xs text-zinc-400">AniList is taking longer than usual to respond.</p>
+          <button type="button" onclick="loadAllCategories(true); loadSpotlightSix(true);" class="inline-flex items-center gap-2 bg-brand-500 hover:bg-brand-400 text-black font-heading font-bold px-4 py-2 rounded-xl text-xs transition shadow-md shadow-brand-500/20">
+            <i class="fa-solid fa-rotate-right text-[11px]"></i> Retry Loading Anime
+          </button>
+        </div>
+      `;
+    }
+
+    async function loadAllCategories(forceRefresh = false) {
+      const CACHE_KEY = 'ww_cache_categories_v1';
+      const cached = readAniListCache(CACHE_KEY);
+      let renderedFromCache = false;
+      if (cached && cached.data?.trending?.length) {
+        renderGrid('grid-trending', cached.data.trending);
+        renderGrid('grid-airing', cached.data.airing || []);
+        renderGrid('grid-popular', cached.data.popular || []);
+        renderGrid('grid-movies', cached.data.movies || []);
+        renderedFromCache = true;
+        if (!forceRefresh && (Date.now() - (cached.ts || 0)) < ANILIST_CACHE_TTL) {
+          return;
+        }
+      } else {
+        renderGridSkeletons('grid-trending', 6);
+        renderGridSkeletons('grid-airing', 6);
+        renderGridSkeletons('grid-popular', 6);
+        renderGridSkeletons('grid-movies', 6);
+      }
 
       const fullQuery = `
         query {
@@ -2747,12 +2855,26 @@
 
       try {
         const data = await fetchAniList(fullQuery);
-        renderGrid('grid-trending', filterRootAnimeOnly(data.trending.media, 6));
-        renderGrid('grid-airing', filterRootAnimeOnly(data.airing.media, 6));
-        renderGrid('grid-popular', filterRootAnimeOnly(data.popular.media, 6));
-        renderGrid('grid-movies', filterRootAnimeOnly(data.movies.media, 6));
+        const packaged = {
+          trending: filterRootAnimeOnly(data?.trending?.media || [], 6),
+          airing: filterRootAnimeOnly(data?.airing?.media || [], 6),
+          popular: filterRootAnimeOnly(data?.popular?.media || [], 6),
+          movies: filterRootAnimeOnly(data?.movies?.media || [], 6)
+        };
+        if (packaged.trending.length) {
+          writeAniListCache(CACHE_KEY, packaged);
+          renderGrid('grid-trending', packaged.trending);
+          renderGrid('grid-airing', packaged.airing);
+          renderGrid('grid-popular', packaged.popular);
+          renderGrid('grid-movies', packaged.movies);
+        } else if (!renderedFromCache) {
+          ['grid-trending', 'grid-airing', 'grid-popular', 'grid-movies'].forEach(renderGridRetryState);
+        }
       } catch (err) {
         console.error('Failed to load categories:', err);
+        if (!renderedFromCache) {
+          ['grid-trending', 'grid-airing', 'grid-popular', 'grid-movies'].forEach(renderGridRetryState);
+        }
       }
     }
 
@@ -3148,14 +3270,13 @@
     })();
 
     async function loadGenres() {
-      try {
-        const data = await fetchAniList(`query { GenreCollection }`);
-        const genres = data?.GenreCollection || [
-          "Action", "Adventure", "Comedy", "Drama", "Fantasy", "Horror", "Mystery", 
-          "Psychological", "Romance", "Sci-Fi", "Slice of Life", "Sports", "Supernatural"
-        ];
-        
+      const DEFAULT_GENRES = [
+        "Action", "Adventure", "Comedy", "Drama", "Fantasy", "Horror", "Mystery",
+        "Psychological", "Romance", "Sci-Fi", "Slice of Life", "Sports", "Supernatural"
+      ];
+      const renderGenreButtons = (genres) => {
         const container = document.getElementById('genresContainer');
+        if (!container) return;
         container.innerHTML = '';
         genres.forEach(genre => {
           const btn = document.createElement('button');
@@ -3168,6 +3289,22 @@
           };
           container.appendChild(btn);
         });
+      };
+
+      const CACHE_KEY = 'ww_cache_genres_v1';
+      const cached = readAniListCache(CACHE_KEY);
+      if (cached && Array.isArray(cached.data) && cached.data.length) {
+        renderGenreButtons(cached.data);
+        if ((Date.now() - (cached.ts || 0)) < ANILIST_CACHE_TTL * 6) return;
+      } else {
+        renderGenreButtons(DEFAULT_GENRES);
+      }
+
+      try {
+        const data = await fetchAniList(`query { GenreCollection }`, {}, 2);
+        const genres = (data?.GenreCollection && data.GenreCollection.length) ? data.GenreCollection : DEFAULT_GENRES;
+        writeAniListCache(CACHE_KEY, genres);
+        renderGenreButtons(genres);
       } catch (err) {
         console.error('Failed to load genres:', err);
       }
@@ -3199,10 +3336,10 @@
       }
     });
 
-    // Initial load (auth state observer handles personalized sections)
-    loadSpotlightSix();
+    // Initial load (staggered slightly to avoid AniList 429 burst rate-limiting; cached data paints immediately)
     loadAllCategories();
-    loadGenres();
+    setTimeout(() => loadSpotlightSix(), 220);
+    setTimeout(() => loadGenres(), 450);
   </script>
 </body>
 </html>
