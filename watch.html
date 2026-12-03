@@ -504,10 +504,10 @@
   <svg id="wwA4kFallbackSvg" style="position:fixed;width:0;height:0;pointer-events:none;opacity:0;" aria-hidden="true">
     <defs>
       <filter id="ww-a4k-iframe-fast" color-interpolation-filters="sRGB">
-        <feConvolveMatrix order="3" kernelMatrix="0 -0.35 0 -0.35 2.40 -0.35 0 -0.35 0" preserveAlpha="true"/>
+        <feConvolveMatrix order="3" kernelMatrix="0 -0.38 0 -0.38 2.52 -0.38 0 -0.38 0" preserveAlpha="true"/>
       </filter>
       <filter id="ww-a4k-iframe-hq" color-interpolation-filters="sRGB">
-        <feConvolveMatrix order="3" kernelMatrix="0 -0.50 0 -0.50 3.00 -0.50 0 -0.50 0" preserveAlpha="true"/>
+        <feConvolveMatrix order="3" kernelMatrix="0 -0.55 0 -0.55 3.20 -0.55 0 -0.55 0" preserveAlpha="true"/>
       </filter>
     </defs>
   </svg>
@@ -2215,6 +2215,13 @@
             triggerSimulatedPlayerFullscreen();
           }
           syncAnime4kToActiveFrame();
+          if (anime4kMode !== 'off') {
+            setTimeout(() => {
+              if (!a4kEngineConfirmedActive && anime4kMode !== 'off') {
+                syncAnime4kToActiveFrame();
+              }
+            }, 1500);
+          }
         });
         freshFrame.src = src;
         activeFrame.parentNode.replaceChild(freshFrame, activeFrame);
@@ -3839,9 +3846,9 @@
       const frame = document.getElementById('playerFrame');
       if (!frame) return;
       if (mode === 'hq') {
-        frame.style.filter = 'url(#ww-a4k-iframe-hq) contrast(1.03)';
+        frame.style.filter = 'url(#ww-a4k-iframe-hq) contrast(1.06) saturate(1.06)';
       } else if (mode === 'fast') {
-        frame.style.filter = 'url(#ww-a4k-iframe-fast) contrast(1.02)';
+        frame.style.filter = 'url(#ww-a4k-iframe-fast) contrast(1.03) saturate(1.03)';
       } else {
         frame.style.filter = '';
       }
@@ -3863,6 +3870,12 @@
         if (!forceReloadOnAndroid && (now - a4kLastSyncAt) < 400 && mode !== 'off') return;
         a4kLastSyncAt = now;
         try { window.chrome.webview.postMessage('ww:anime4k_set|' + mode); } catch (_) {}
+        const frame = document.getElementById('playerFrame');
+        try {
+          if (frame && frame.contentWindow) {
+            frame.contentWindow.postMessage({ source: 'wonderwatch_a4k', mode }, '*');
+          }
+        } catch (_) {}
         if (mode === 'off') {
           clearTimeout(a4kFallbackTimer);
           applyFallbackIframeFilter('off');

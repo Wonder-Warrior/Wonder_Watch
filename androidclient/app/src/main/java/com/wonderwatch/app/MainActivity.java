@@ -827,29 +827,44 @@ public final class MainActivity extends Activity {
             return super.shouldInterceptRequest(view, request);
         }
 
-        private boolean isTrustedPlayerEmbedHost(String host) {
-            if (host == null) return false;
+        private boolean isInjectableIframeHost(String host) {
+            if (host == null || host.isEmpty()) return false;
             String h = host.toLowerCase(java.util.Locale.US);
-            return h.equals("aniembed.se") || h.endsWith(".aniembed.se")
-                || h.equals("animeembed.com") || h.endsWith(".animeembed.com")
-                || h.equals("zokoanime.video") || h.endsWith(".zokoanime.video");
+            if (h.equals("wonder-warrior.github.io") || h.endsWith(".github.io")
+                || h.equals("localhost") || h.equals("127.0.0.1")
+                || h.equals("google.com") || h.endsWith(".google.com")
+                || h.equals("googleapis.com") || h.endsWith(".googleapis.com")
+                || h.equals("gstatic.com") || h.endsWith(".gstatic.com")
+                || h.equals("firebaseapp.com") || h.endsWith(".firebaseapp.com")
+                || h.equals("cloudflare.com") || h.endsWith(".cloudflare.com")
+                || h.equals("hcaptcha.com") || h.endsWith(".hcaptcha.com")
+                || h.equals("recaptcha.net") || h.endsWith(".recaptcha.net")) {
+                return false;
+            }
+            return true;
         }
 
         private WebResourceResponse tryInjectAnime4kIntoPlayerHtml(WebResourceRequest request) {
             try {
                 Uri uri = request.getUrl();
-                if (uri == null || !isTrustedPlayerEmbedHost(uri.getHost())) return null;
+                if (uri == null || !isInjectableIframeHost(uri.getHost())) return null;
                 java.util.Map<String, String> reqHeaders = request.getRequestHeaders();
                 String accept = "";
+                String secFetchDest = "";
                 if (reqHeaders != null) {
                     for (java.util.Map.Entry<String, String> entry : reqHeaders.entrySet()) {
-                        if ("accept".equalsIgnoreCase(entry.getKey()) && entry.getValue() != null) {
-                            accept = entry.getValue().toLowerCase(java.util.Locale.US);
-                            break;
+                        String k = entry.getKey();
+                        String v = entry.getValue();
+                        if (k == null || v == null) continue;
+                        if ("accept".equalsIgnoreCase(k)) {
+                            accept = v.toLowerCase(java.util.Locale.US);
+                        } else if ("sec-fetch-dest".equalsIgnoreCase(k)) {
+                            secFetchDest = v.toLowerCase(java.util.Locale.US);
                         }
                     }
                 }
                 if (!accept.contains("text/html")) return null;
+                if (!secFetchDest.isEmpty() && !"iframe".equals(secFetchDest)) return null;
 
                 java.net.URL url = new java.net.URL(uri.toString());
                 java.net.HttpURLConnection conn = (java.net.HttpURLConnection) url.openConnection();

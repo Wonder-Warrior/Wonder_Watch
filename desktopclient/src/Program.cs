@@ -777,6 +777,7 @@ namespace WonderWatchDesktop
                     "}}catch(e){}" +
                     "})();"
                 );
+                await webView.CoreWebView2.AddScriptToExecuteOnDocumentCreatedAsync(Anime4kEngine.GetDocumentCreatedScript());
 
                 UpdateSplashStatus("Loading WonderWatch...");
                 if (!string.IsNullOrEmpty(smokeTestLogPath))
@@ -868,6 +869,14 @@ namespace WonderWatchDesktop
             {
                 ApplyAnime4kToFrame(frames[i], safeMode);
             }
+            try
+            {
+                if (webView != null && webView.CoreWebView2 != null)
+                {
+                    webView.CoreWebView2.ExecuteScriptAsync("(function(){var f=document.getElementById('playerFrame');if(f&&f.contentWindow){try{f.contentWindow.postMessage({source:'wonderwatch_a4k',mode:'" + safeMode + "'},'*');}catch(_){}}})();");
+                }
+            }
+            catch { }
         }
 
         private void TrackFrame(CoreWebView2Frame frame)
@@ -880,6 +889,13 @@ namespace WonderWatchDesktop
             frame.FrameCreated += delegate(object s, CoreWebView2FrameCreatedEventArgs e)
             {
                 TrackFrame(e.Frame);
+            };
+            frame.NavigationCompleted += delegate
+            {
+                if (!IsDisposed && anime4kMode != "off")
+                {
+                    BeginInvoke((Action)(() => ApplyAnime4kToFrame(frame, anime4kMode)));
+                }
             };
             frame.Destroyed += delegate
             {
@@ -1106,9 +1122,12 @@ namespace WonderWatchDesktop
                             BeginInvoke((Action)(() => SimulatePlayerFullscreenAsync()));
                         }
                     }
-                    else if (!string.IsNullOrEmpty(msg) && msg.StartsWith("ww:anime4k_set|", StringComparison.OrdinalIgnoreCase))
+                    else if ((msg != null && msg.StartsWith("ww:anime4k_set|", StringComparison.OrdinalIgnoreCase)) ||
+                             json.IndexOf("ww:anime4k_set|", StringComparison.OrdinalIgnoreCase) >= 0)
                     {
-                        string mode = msg.Substring("ww:anime4k_set|".Length).Trim().ToLowerInvariant();
+                        string rawA4k = !string.IsNullOrEmpty(msg) ? msg : json.Trim().Trim('"');
+                        int idx = rawA4k.IndexOf("ww:anime4k_set|", StringComparison.OrdinalIgnoreCase);
+                        string mode = idx >= 0 ? rawA4k.Substring(idx + "ww:anime4k_set|".Length).Trim().ToLowerInvariant() : "off";
                         if (!IsDisposed)
                         {
                             BeginInvoke((Action)(() => ApplyAnime4kToAllFrames(mode)));
