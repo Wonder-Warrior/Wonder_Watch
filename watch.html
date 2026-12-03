@@ -374,7 +374,7 @@
                 <span id="serverDropdownLabel">Stream 1</span>
                 <i id="serverDropdownChevron" class="fa-solid fa-chevron-down text-[10px] text-zinc-400 transition-transform duration-200"></i>
               </button>
-              <div id="serverDropdownMenu" class="hidden absolute right-0 sm:left-0 mt-2 w-40 bg-surface-900/95 backdrop-blur-xl border border-zinc-700/80 rounded-2xl shadow-2xl p-1.5 z-50 space-y-0.5">
+              <div id="serverDropdownMenu" class="hidden absolute right-0 sm:left-0 mt-2 w-44 bg-surface-900/95 backdrop-blur-xl border border-zinc-700/80 rounded-2xl shadow-2xl p-1.5 z-50 space-y-0.5">
                 <button type="button" onclick="selectStreamSource('aniembed_se', 'Stream 1')" data-server="aniembed_se" class="ww-dd-opt w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition bg-brand-500/15 text-brand-400">
                   <span>Stream 1</span>
                   <i class="fa-solid fa-check text-[10px]"></i>
@@ -385,6 +385,18 @@
                 </button>
                 <button type="button" onclick="selectStreamSource('zoko_mal', 'Stream 3')" data-server="zoko_mal" class="ww-dd-opt w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition text-zinc-300 hover:bg-surface-800 hover:text-white">
                   <span>Stream 3</span>
+                  <i class="fa-solid fa-check text-[10px] opacity-0"></i>
+                </button>
+                <button type="button" onclick="selectStreamSource('videasy', 'Stream 4')" data-server="videasy" class="ww-dd-opt w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition text-zinc-300 hover:bg-surface-800 hover:text-white">
+                  <span>Stream 4</span>
+                  <i class="fa-solid fa-check text-[10px] opacity-0"></i>
+                </button>
+                <button type="button" onclick="selectStreamSource('vidlink', 'Stream 5')" data-server="vidlink" class="ww-dd-opt w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition text-zinc-300 hover:bg-surface-800 hover:text-white">
+                  <span>Stream 5</span>
+                  <i class="fa-solid fa-check text-[10px] opacity-0"></i>
+                </button>
+                <button type="button" onclick="selectStreamSource('vidnest', 'Stream 6')" data-server="vidnest" class="ww-dd-opt w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition text-zinc-300 hover:bg-surface-800 hover:text-white">
+                  <span>Stream 6</span>
                   <i class="fa-solid fa-check text-[10px] opacity-0"></i>
                 </button>
               </div>
@@ -575,11 +587,11 @@
           <p id="a4kGpuName" class="text-[11px] text-zinc-300 font-medium truncate">GPU: Detecting...</p>
           <div id="a4kMetricsRow" class="grid grid-cols-2 gap-2 text-[11px]">
             <div class="rounded-xl bg-surface-900 border border-zinc-800/80 px-3 py-2">
-              <div class="text-[10px] text-zinc-500 font-semibold">Mode A (Fast)</div>
+              <div class="text-[10px] text-zinc-500 font-semibold">Mode A (CNN)</div>
               <div id="a4kFastMetric" class="font-heading font-bold text-zinc-200 mt-0.5">—</div>
             </div>
             <div class="rounded-xl bg-surface-900 border border-zinc-800/80 px-3 py-2">
-              <div class="text-[10px] text-zinc-500 font-semibold">Mode B (HQ)</div>
+              <div class="text-[10px] text-zinc-500 font-semibold">Mode A+A (CNN ×2)</div>
               <div id="a4kHqMetric" class="font-heading font-bold text-zinc-200 mt-0.5">—</div>
             </div>
           </div>
@@ -602,10 +614,10 @@
         <button type="button" id="a4kOptFast" onclick="selectAnime4kMode('fast')" class="w-full text-left p-3 rounded-2xl bg-surface-850 hover:bg-surface-800 border border-zinc-800 transition flex items-center justify-between gap-3 disabled:opacity-45 disabled:cursor-not-allowed">
           <div class="min-w-0">
             <div class="text-xs font-heading font-bold text-white flex items-center gap-2">
-              <span>Mode A — Fast</span>
+              <span>Mode A — Anime4K CNN</span>
               <span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold uppercase bg-brand-500/15 text-brand-400 border border-brand-500/30">Recommended</span>
             </div>
-            <div class="text-[11px] text-zinc-400">4-pass line thinning, Sobel edge restore &amp; push-grad upscale</div>
+            <div class="text-[11px] text-zinc-400">Real Anime4K v4 WebGPU CNN restore &amp; 2× upscale (WebGL fallback)</div>
           </div>
           <i id="a4kCheckFast" class="fa-solid fa-lock text-zinc-500 text-xs flex-shrink-0"></i>
         </button>
@@ -613,10 +625,10 @@
         <button type="button" id="a4kOptHq" onclick="selectAnime4kMode('hq')" class="w-full text-left p-3 rounded-2xl bg-surface-850 hover:bg-surface-800 border border-zinc-800 transition flex items-center justify-between gap-3 disabled:opacity-45 disabled:cursor-not-allowed">
           <div class="min-w-0">
             <div class="text-xs font-heading font-bold text-white flex items-center gap-2">
-              <span>Mode B — High Quality</span>
-              <span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold uppercase bg-purple-500/15 text-purple-300 border border-purple-500/30">4K GPU</span>
+              <span>Mode A+A — Ultra 4K CNN</span>
+              <span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold uppercase bg-purple-500/15 text-purple-300 border border-purple-500/30">Preset A+A</span>
             </div>
-            <div class="text-[11px] text-zinc-400">Bilateral cel de-blocking + full line restore &amp; 4K push-grad</div>
+            <div class="text-[11px] text-zinc-400">Dual-stage Anime4K v4 CNN ×2 line restore &amp; 4K upscale across all streams</div>
           </div>
           <i id="a4kCheckHq" class="fa-solid fa-lock text-zinc-500 text-xs flex-shrink-0"></i>
         </button>
@@ -1979,10 +1991,12 @@
     }
     playerFrame.addEventListener('load', hidePlayerSkeleton);
 
+    const EXTERNAL_AUDIO_SERVERS = new Set(['zoko_mal', 'videasy', 'vidlink', 'vidnest']);
+
     function syncAudioControlVisibility() {
       const wrap = document.getElementById('audioDropdownWrap');
       if (!wrap) return;
-      if (currentServer === 'zoko_mal') {
+      if (EXTERNAL_AUDIO_SERVERS.has(currentServer)) {
         wrap.classList.remove('hidden');
       } else {
         wrap.classList.add('hidden');
@@ -2178,7 +2192,7 @@
       }
 
       syncAudioControlVisibility();
-      document.getElementById('animeSubInfo').innerText = currentServer === 'zoko_mal'
+      document.getElementById('animeSubInfo').innerText = EXTERNAL_AUDIO_SERVERS.has(currentServer)
         ? `Episode ${currentEpisode} • ${currentType.toUpperCase()}`
         : `Episode ${currentEpisode}`;
 
@@ -2197,6 +2211,12 @@
         src = `https://animeembed.com/embed/ani/${animeId}/${currentEpisode}?autoPlay=1&start=${resumeSec}&accent=3BFF53`;
       } else if (currentServer === 'zoko_mal') {
         src = `https://zokoanime.video/stream/mal/${malId}/${currentEpisode}/${currentType}?color=3BFF53&autoplay=1&time=${resumeSec}`;
+      } else if (currentServer === 'videasy') {
+        src = `https://player.videasy.net/anime/${animeId}/${currentEpisode}?dub=${currentType === 'dub' ? 'true' : 'false'}&autoplay=true&color=3BFF53`;
+      } else if (currentServer === 'vidlink') {
+        src = `https://vidlink.pro/anime/${malId}/${currentEpisode}/${currentType}?fallback=true&autoplay=true&primaryColor=3BFF53`;
+      } else if (currentServer === 'vidnest') {
+        src = `https://vidnest.fun/anime/${animeId}/${currentEpisode}/${currentType}`;
       }
 
       // Check ad blocker recommendation state for web browsers
@@ -2405,7 +2425,11 @@
       'https://animeembed.com',
       'https://www.animeembed.com',
       'https://zokoanime.video',
-      'https://www.zokoanime.video'
+      'https://www.zokoanime.video',
+      'https://player.videasy.net',
+      'https://vidlink.pro',
+      'https://vidnest.fun',
+      'https://www.vidnest.fun'
     ]);
 
     window.addEventListener('message', (event) => {
@@ -3670,7 +3694,7 @@
     //  (Desktop & Android Clients Only)
     // ============================================================
     const LS_A4K_MODE = 'wonderwatch_a4k_mode';
-    const LS_A4K_BENCH = 'wonderwatch_a4k_bench_v1';
+    const LS_A4K_BENCH = 'wonderwatch_a4k_bench_v2';
 
     let anime4kMode = 'off';
     let a4kBench = null; // { tier: 0|1|2, gpu, fastMs, hqMs, reason, testedAt }
@@ -3723,15 +3747,15 @@
       if (anime4kMode === 'hq') {
         btn.className = 'inline-flex bg-brand-500/15 hover:bg-brand-500/25 border border-brand-500/55 text-xs font-bold px-3 py-2 rounded-xl text-brand-400 transition cursor-pointer shadow-sm shadow-brand-500/15 items-center gap-1.5 whitespace-nowrap flex-shrink-0';
         if (icon) icon.className = 'fa-solid fa-wand-magic-sparkles text-[11px] text-brand-400';
-        if (label) label.innerText = '4K HQ';
+        if (label) label.innerText = '4K A+A';
         if (dot) dot.classList.remove('hidden');
-        if (livePill) { livePill.innerText = 'Mode B HQ'; livePill.classList.remove('hidden'); }
+        if (livePill) { livePill.innerText = 'Mode A+A'; livePill.classList.remove('hidden'); }
       } else if (anime4kMode === 'fast') {
         btn.className = 'inline-flex bg-brand-500/15 hover:bg-brand-500/25 border border-brand-500/45 text-xs font-bold px-3 py-2 rounded-xl text-brand-400 transition cursor-pointer shadow-sm items-center gap-1.5 whitespace-nowrap flex-shrink-0';
         if (icon) icon.className = 'fa-solid fa-wand-magic-sparkles text-[11px] text-brand-400';
-        if (label) label.innerText = '4K Fast';
+        if (label) label.innerText = '4K A';
         if (dot) dot.classList.remove('hidden');
-        if (livePill) { livePill.innerText = 'Mode A Fast'; livePill.classList.remove('hidden'); }
+        if (livePill) { livePill.innerText = 'Mode A'; livePill.classList.remove('hidden'); }
       } else {
         btn.className = 'inline-flex bg-surface-800 hover:bg-surface-750 border border-zinc-700/80 hover:border-brand-500/50 text-xs font-semibold px-3 py-2 rounded-xl text-zinc-300 hover:text-white transition cursor-pointer shadow-sm items-center gap-1.5 whitespace-nowrap flex-shrink-0';
         if (icon) icon.className = (a4kBench && a4kBench.tier === 0)
@@ -3775,10 +3799,10 @@
         if (tierBadge) {
           if (a4kBench.tier === 2) {
             tierBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-heading font-extrabold uppercase tracking-wider bg-brand-500/15 border border-brand-500/35 text-brand-400';
-            tierBadge.innerHTML = '<i class="fa-solid fa-circle-check text-[9px]"></i> Passed — HQ Ready';
+            tierBadge.innerHTML = '<i class="fa-solid fa-circle-check text-[9px]"></i> Passed — Mode A+A Ready';
           } else if (a4kBench.tier === 1) {
             tierBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-heading font-extrabold uppercase tracking-wider bg-amber-500/15 border border-amber-500/35 text-amber-400';
-            tierBadge.innerHTML = '<i class="fa-solid fa-circle-check text-[9px]"></i> Passed — Fast Mode Only';
+            tierBadge.innerHTML = '<i class="fa-solid fa-circle-check text-[9px]"></i> Passed — Mode A Only';
           } else {
             tierBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-heading font-extrabold uppercase tracking-wider bg-red-500/15 border border-red-500/35 text-red-400';
             tierBadge.innerHTML = '<i class="fa-solid fa-shield-halved text-[9px]"></i> Locked — Device Unsupported';
@@ -3940,7 +3964,7 @@
       if (footer) {
         footer.innerText = mode === 'off'
           ? 'Anime4K disabled — playing native stream.'
-          : `Applying Anime4K ${mode === 'hq' ? 'Mode B (HQ)' : 'Mode A (Fast)'}...`;
+          : `Applying Anime4K ${mode === 'hq' ? 'Mode A+A (CNN)' : 'Mode A (CNN)'}...`;
       }
 
       const turningOnFromOff = (prevMode === 'off' && mode !== 'off');
@@ -3948,7 +3972,7 @@
       syncAnime4kToActiveFrame(turningOnFromOff);
       showToast(mode === 'off'
         ? '<i class="fa-solid fa-wand-magic-sparkles text-zinc-400"></i> Anime4K turned off'
-        : `<i class="fa-solid fa-wand-magic-sparkles text-brand-400"></i> Anime4K ${mode === 'hq' ? 'HQ' : 'Fast'} enabled`);
+        : `<i class="fa-solid fa-wand-magic-sparkles text-brand-400"></i> Anime4K ${mode === 'hq' ? 'Mode A+A' : 'Mode A'} enabled`);
     }
 
     function notifyNativeAnime4kMode(mode) {
@@ -4034,7 +4058,133 @@
         return;
       }
 
-      setProgress(8, 'Inspecting GPU capabilities...', 'Checking hardware WebGL & texture limits...');
+      setProgress(8, 'Inspecting GPU capabilities...', 'Checking WebGPU / WebGL hardware support...');
+      await new Promise(r => requestAnimationFrame(r));
+
+      const isMobileClient = Boolean(window.WonderWatchAndroid) || /Android|Mobile/i.test(navigator.userAgent);
+
+      // Prefer real WebGPU Anime4K v4 CNN benchmark (ModeA & ModeAA) when WebGPU is available
+      if (navigator.gpu) {
+        try {
+          setProgress(12, 'Loading Anime4K v4 WebGPU CNN...', 'Fetching Mode A & Mode A+A compute shaders...');
+          let lib = null;
+          for (const url of ['https://cdn.jsdelivr.net/npm/anime4k-webgpu/+esm', 'https://esm.sh/anime4k-webgpu?bundle']) {
+            try {
+              const m = await import(url);
+              if (m && m.ModeA && m.ModeAA) { lib = m; break; }
+            } catch (_) {}
+          }
+          const adapter = lib ? await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' }) : null;
+          if (lib && adapter) {
+            const info = adapter.info || {};
+            const gpuLabel = [info.vendor, info.architecture, info.description].filter(Boolean).join(' ') || 'WebGPU Hardware Adapter';
+            if (/swiftshader|llvmpipe|softpipe|basic render driver|software/i.test(gpuLabel)) {
+              finishBench({
+                tier: 0, gpu: gpuLabel, fastMs: null, hqMs: null,
+                reason: 'Locked: Software CPU renderer detected. Running Anime4K CNN without a hardware GPU would cause severe lag.'
+              });
+              return;
+            }
+
+            const device = await adapter.requestDevice();
+            const runWebGpuStage = async (Ctor, inW, inH, outW, outH, framesCount, pctStart, pctSpan, label) => {
+              const inTex = device.createTexture({
+                size: [inW, inH, 1],
+                format: 'rgba16float',
+                usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST | GPUTextureUsage.RENDER_ATTACHMENT
+              });
+              const pipe = new Ctor({
+                device,
+                inputTexture: inTex,
+                nativeDimensions: { width: inW, height: inH },
+                targetDimensions: { width: outW, height: outH }
+              });
+
+              const drawGpuOnce = async () => {
+                const enc = device.createCommandEncoder();
+                pipe.pass(enc);
+                device.queue.submit([enc.finish()]);
+                await device.queue.onSubmittedWorkDone();
+              };
+
+              // 2 warmup frames
+              await drawGpuOnce();
+              await new Promise(r => requestAnimationFrame(r));
+              await drawGpuOnce();
+              await new Promise(r => requestAnimationFrame(r));
+
+              const samples = [];
+              let slowCount = 0;
+              let aborted = false;
+              for (let f = 0; f < framesCount; f++) {
+                const t0 = performance.now();
+                await drawGpuOnce();
+                const dt = performance.now() - t0;
+                samples.push(dt);
+                if (dt > 120) { aborted = true; break; }
+                if (dt > 60) {
+                  slowCount++;
+                  if (slowCount >= 3) { aborted = true; break; }
+                }
+                const pct = pctStart + ((f + 1) / framesCount) * pctSpan;
+                setProgress(pct, label, `${gpuLabel} (WebGPU) • ${dt.toFixed(1)} ms/frame`);
+                await new Promise(r => requestAnimationFrame(r));
+              }
+              try { inTex.destroy(); } catch (_) {}
+              samples.sort((a, b) => a - b);
+              const median = samples.length ? samples[Math.floor(samples.length / 2)] : 999;
+              return { median, aborted };
+            };
+
+            try {
+              const aInW = isMobileClient ? 960 : 1280, aInH = isMobileClient ? 540 : 720;
+              const s1 = await runWebGpuStage(lib.ModeA, aInW, aInH, 1920, 1080, 12, 16, 42, 'Stage 1/2: Testing Mode A (WebGPU CNN)...');
+              if (s1.aborted || s1.median > 28.0) {
+                try { device.destroy(); } catch (_) {}
+                finishBench({
+                  tier: 0, gpu: `${gpuLabel} (WebGPU)`, fastMs: s1.median, hqMs: null,
+                  reason: s1.aborted
+                    ? 'Locked: WebGPU CNN test aborted early to protect your device from lag or crashing.'
+                    : `Locked: Mode A CNN took ${s1.median.toFixed(1)} ms/frame (needs <= 28 ms for smooth 24fps anime).`
+                });
+                return;
+              }
+
+              if (s1.median <= 20.0) {
+                const aaInW = isMobileClient ? 1280 : 1280, aaInH = isMobileClient ? 720 : 720;
+                const s2 = await runWebGpuStage(lib.ModeAA, aaInW, aaInH, 2560, 1440, 10, 58, 42, 'Stage 2/2: Testing Mode A+A (WebGPU CNN ×2)...');
+                try { device.destroy(); } catch (_) {}
+                if (!s2.aborted && s2.median <= 32.0) {
+                  finishBench({
+                    tier: 2, gpu: `${gpuLabel} (WebGPU)`, fastMs: s1.median, hqMs: s2.median,
+                    reason: 'Your GPU passed both WebGPU CNN tiers! Real Mode A and Mode A+A are unlocked across all streams.'
+                  });
+                  return;
+                }
+                finishBench({
+                  tier: 1, gpu: `${gpuLabel} (WebGPU)`, fastMs: s1.median, hqMs: s2.median,
+                  reason: `Mode A (CNN) is unlocked! Mode A+A stays locked (${s2.median.toFixed(1)} ms/frame) to prevent frame drops.`
+                });
+                return;
+              }
+
+              try { device.destroy(); } catch (_) {}
+              finishBench({
+                tier: 1, gpu: `${gpuLabel} (WebGPU)`, fastMs: s1.median, hqMs: null,
+                reason: 'Mode A (CNN) is unlocked! Mode A+A stays locked on this GPU to keep playback smooth.'
+              });
+              return;
+            } catch (_) {
+              try { device.destroy(); } catch (_) {}
+              // Fall through cleanly to WebGL benchmark
+            }
+          }
+        } catch (_) {
+          // Fall through cleanly to WebGL benchmark
+        }
+      }
+
+      setProgress(10, 'Inspecting WebGL GPU capabilities...', 'Checking hardware WebGL & texture limits...');
       await new Promise(r => requestAnimationFrame(r));
 
       const canvas = document.createElement('canvas');
@@ -4156,8 +4306,6 @@
         if (progObj.uPt) gl.uniform2f(progObj.uPt, ptX, ptY);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       };
-
-      const isMobileClient = Boolean(window.WonderWatchAndroid) || /Android|Mobile/i.test(navigator.userAgent);
 
       const benchStage = async (isHq, procW, procH, outW, outH, framesCount, pctStart, pctSpan, label) => {
         canvas.width = outW;
