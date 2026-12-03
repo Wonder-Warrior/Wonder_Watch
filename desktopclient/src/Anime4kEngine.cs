@@ -16,19 +16,14 @@ namespace WonderWatchDesktop
             return Script + "\n;if(typeof window.__wwSetAnime4kMode==='function'){window.__wwSetAnime4kMode('" + safeMode + "');}";
         }
 
-        // Authentic multi-pass WebGL Anime4K + FidelityFX CAS upscaling engine.
-        // - Mode A (Fast): Ink Line Darken/Restore -> Sobel Gradient -> Push-Grad + CAS Upscale
-        // - Mode B (HQ):   Bilateral Cel Deblock -> Ink Line Darken/Restore -> Sobel -> Push-Grad + CAS 4K Upscale
-        // - Deep Shadow DOM discovery + 900ms polling + child iframe postMessage cascade
-        // - preserveDrawingBuffer:true so paused/24fps anime frames never flicker or clear
-        // - ShadowRoot-safe positioning, bare-<video> fullscreen guard, CORS SVG fallback, & lag watchdog
+        // Real Anime4K v4 CNN Engine (WebGPU ModeA / ModeAA via anime4k-webgpu)
+        // with seamless fallback to 4-pass WebGL Anime4K + FidelityFX CAS and CORS SVG Edge-Restore.
         public const string Script = @"(function(){
 if(window.__WW_A4K_ENGINE_LOADED__){return;}
 window.__WW_A4K_ENGINE_LOADED__=true;
 
 var VS='attribute vec2 a_pos;varying vec2 v_uv;void main(){v_uv=a_pos*0.5+0.5;gl_Position=vec4(a_pos,0.0,1.0);}';
 
-// Pass 0 (HQ): Edge-preserving bilateral cel de-block / mosquito-noise cleaner
 var FS_RESTORE=
 'precision highp float;uniform sampler2D u_tex;uniform vec2 u_pt;varying vec2 v_uv;'+
 'float lum(vec3 c){return dot(c,vec3(0.299,0.587,0.114));}'+
@@ -48,7 +43,6 @@ var FS_RESTORE=
 '  gl_FragColor=vec4(res,lum(res));'+
 '}';
 
-// Pass 1: Anime4K Ink Line Darkening & Outline Restoration
 var FS_DARKEN=
 'precision highp float;uniform sampler2D u_tex;uniform vec2 u_pt;uniform float u_strength;varying vec2 v_uv;'+
 'float lum(vec3 c){return dot(c,vec3(0.299,0.587,0.114));}'+
@@ -68,7 +62,6 @@ var FS_DARKEN=
 '  gl_FragColor=vec4(darkened,lum(darkened));'+
 '}';
 
-// Pass 2: 3x3 Sobel gradient magnitude stored in alpha
 var FS_SOBEL=
 'precision highp float;uniform sampler2D u_tex;uniform vec2 u_pt;varying vec2 v_uv;'+
 'float L(float dx,float dy){return texture2D(u_tex,v_uv+vec2(dx,dy)*u_pt).a;}'+
@@ -83,7 +76,6 @@ var FS_SOBEL=
 '  gl_FragColor=vec4(c,g);'+
 '}';
 
-// Pass 3: Anime4K Directional Push-Grad + FidelityFX CAS Upscaler
 var FS_UPSCALE=
 'precision highp float;uniform sampler2D u_tex;uniform vec2 u_pt;uniform float u_sharp;uniform float u_push;uniform float u_flipY;varying vec2 v_uv;'+
 'vec4 S(vec2 uv,float dx,float dy){return texture2D(u_tex,uv+vec2(dx,dy)*u_pt);}'+
@@ -111,10 +103,40 @@ var FS_UPSCALE=
 '  gl_FragColor=vec4(outCol,1.0);'+
 '}';
 
+var WGSL_BLIT=
+'struct Out{@builtin(position) p:vec4f,@location(0) uv:vec2f};'+
+'@vertex fn vs(@builtin(vertex_index) i:u32)->Out{'+
+'  var p=array<vec2f,4>(vec2f(-1.0,-1.0),vec2f(1.0,-1.0),vec2f(-1.0,1.0),vec2f(1.0,1.0));'+
+'  var u=array<vec2f,4>(vec2f(0.0,1.0),vec2f(1.0,1.0),vec2f(0.0,0.0),vec2f(1.0,0.0));'+
+'  var o:Out;o.p=vec4f(p[i],0.0,1.0);o.uv=u[i];return o;'+
+'}'+
+'@group(0) @binding(0) var smp:sampler;'+
+'@group(0) @binding(1) var tex:texture_2d<f32>;'+
+'@fragment fn fs(inp:Out)->@location(0) vec4f{return textureSample(tex,smp,inp.uv);}';
+
+var a4kLibPromise=null;
+function loadA4kWebGPU(){
+  if(a4kLibPromise)return a4kLibPromise;
+  a4kLibPromise=(async function(){
+    var urls=['https://cdn.jsdelivr.net/npm/anime4k-webgpu/+esm','https://esm.sh/anime4k-webgpu?bundle'];
+    for(var i=0;i<urls.length;i++){
+      try{
+        var mod=await import(urls[i]);
+        if(mod&&mod.ModeA&&mod.ModeAA)return mod;
+      }catch(_){}
+    }
+    return null;
+  })();
+  return a4kLibPromise;
+}
+
 var state={
   mode:'off',
+  backend:'none', // 'webgpu' | 'webgl' | 'svg' | 'none'
+  attachSeq:0,
   video:null,
   canvas:null,
+  // WebGL state
   gl:null,
   progs:null,
   vbo:null,
@@ -122,6 +144,20 @@ var state={
   fboA:null,texA:null,
   fboB:null,texB:null,
   fboW:0,fboH:0,
+  // WebGPU state
+  gpuLib:null,
+  gpuDevice:null,
+  gpuCtx:null,
+  gpuFmt:null,
+  gpuBlitPipe:null,
+  gpuSampler:null,
+  gpuInTex:null,
+  gpuPipe:null,
+  gpuBindGroup:null,
+  gpuInW:0,gpuInH:0,gpuOutW:0,gpuOutH:0,gpuPipeMode:'',
+  gpuValidated:false,
+  gpuBusy:false,
+  // Loop & observers
   rafId:0,
   rvfcId:0,
   ro:null,
@@ -130,7 +166,7 @@ var state={
   lastVidTime:-1,
   slowStreak:0,
   running:false,
-  hasPaintedWebgl:false,
+  hasPainted:false,
   lastStatusAt:0,
   usingSvgFallback:false,
   svgEl:null,
@@ -161,10 +197,7 @@ function compileShader(gl,type,src){
   var sh=gl.createShader(type);
   gl.shaderSource(sh,src);
   gl.compileShader(sh);
-  if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS)){
-    gl.deleteShader(sh);
-    return null;
-  }
+  if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS)){gl.deleteShader(sh);return null;}
   return sh;
 }
 
@@ -176,10 +209,7 @@ function makeProg(gl,fsSrc){
   gl.attachShader(p,vs);gl.attachShader(p,fs);
   gl.linkProgram(p);
   gl.deleteShader(vs);gl.deleteShader(fs);
-  if(!gl.getProgramParameter(p,gl.LINK_STATUS)){
-    gl.deleteProgram(p);
-    return null;
-  }
+  if(!gl.getProgramParameter(p,gl.LINK_STATUS)){gl.deleteProgram(p);return null;}
   return {
     prog:p,
     aPos:gl.getAttribLocation(p,'a_pos'),
@@ -199,9 +229,7 @@ function createTex(gl,w,h){
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
-  if(w>0&&h>0){
-    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
-  }
+  if(w>0&&h>0)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
   return t;
 }
 
@@ -235,7 +263,7 @@ function removeSvgFallback(){
 }
 
 function applySvgFallback(video){
-  teardownWebGL(false);
+  teardownEngine(false);
   if(!video)return;
   removeSvgFallback();
   var isHq=state.mode==='hq';
@@ -250,13 +278,16 @@ function applySvgFallback(video){
   host.appendChild(svg);
   state.svgEl=svg;
   state.usingSvgFallback=true;
+  state.backend='svg';
   video.style.setProperty('filter','url(#ww-a4k-svg-f) contrast('+(isHq?'1.06':'1.03')+') saturate('+(isHq?'1.06':'1.03')+')','important');
-  notifyHost('active_svg','GPU Edge-Restore ('+(isHq?'HQ':'Fast')+') active — CORS-protected stream');
+  notifyHost('active_svg','GPU Edge-Restore ('+(isHq?'Mode A+A':'Mode A')+') active — CORS-protected stream');
 }
 
-function teardownWebGL(clearSvg){
+function teardownEngine(clearSvg){
   state.running=false;
-  state.hasPaintedWebgl=false;
+  state.hasPainted=false;
+  state.backend='none';
+  state.gpuBusy=false;
   if(state.rafId){cancelAnimationFrame(state.rafId);state.rafId=0;}
   if(state.rvfcId&&state.video&&state.video.cancelVideoFrameCallback){
     try{state.video.cancelVideoFrameCallback(state.rvfcId);}catch(_){}
@@ -267,16 +298,18 @@ function teardownWebGL(clearSvg){
     try{state.video.style.removeProperty('opacity');}catch(_){}
   }
   if(state.gl){
-    try{
-      var ext=state.gl.getExtension('WEBGL_lose_context');
-      if(ext)ext.loseContext();
-    }catch(_){}
+    try{var ext=state.gl.getExtension('WEBGL_lose_context');if(ext)ext.loseContext();}catch(_){}
   }
+  if(state.gpuInTex){try{state.gpuInTex.destroy();}catch(_){}}
+  if(state.gpuDevice){try{state.gpuDevice.destroy();}catch(_){}}
   if(state.canvas&&state.canvas.parentNode){
     try{state.canvas.parentNode.removeChild(state.canvas);}catch(_){}
   }
   state.canvas=null;state.gl=null;state.progs=null;state.vbo=null;state.vidTex=null;
   state.fboA=null;state.fboB=null;state.texA=null;state.texB=null;state.fboW=0;state.fboH=0;
+  state.gpuDevice=null;state.gpuCtx=null;state.gpuFmt=null;state.gpuBlitPipe=null;state.gpuSampler=null;
+  state.gpuInTex=null;state.gpuPipe=null;state.gpuBindGroup=null;
+  state.gpuInW=0;state.gpuInH=0;state.gpuOutW=0;state.gpuOutH=0;state.gpuPipeMode='';state.gpuValidated=false;
   state.lastVidTime=-1;state.slowStreak=0;
   if(clearSvg!==false)removeSvgFallback();
 }
@@ -335,6 +368,126 @@ function syncCanvasLayout(){
   return true;
 }
 
+function handleSlowFrame(elapsed){
+  if(elapsed>38){
+    state.slowStreak++;
+    if(state.slowStreak>=30){
+      state.slowStreak=0;
+      if(state.mode==='hq'){
+        state.mode='fast';
+        state.lastStatusAt=0;
+        notifyHost('stepdown_fast','Stepped down to Mode A to keep playback smooth');
+      }else{
+        state.mode='off';
+        teardownEngine(true);
+        notifyHost('auto_disabled','Auto-disabled to prevent lag on this device');
+        return true;
+      }
+    }
+  }else{
+    state.slowStreak=Math.max(0,state.slowStreak-2);
+  }
+  return false;
+}
+
+function ensureGpuPipeline(vw,vh,cw,ch){
+  if(state.gpuPipe&&state.gpuInTex&&state.gpuInW===vw&&state.gpuInH===vh&&state.gpuOutW===cw&&state.gpuOutH===ch&&state.gpuPipeMode===state.mode){
+    return true;
+  }
+  try{
+    if(state.gpuInTex){try{state.gpuInTex.destroy();}catch(_){}}
+    state.gpuInTex=state.gpuDevice.createTexture({
+      size:[vw,vh,1],
+      format:'rgba16float',
+      usage:GPUTextureUsage.TEXTURE_BINDING|GPUTextureUsage.COPY_DST|GPUTextureUsage.RENDER_ATTACHMENT
+    });
+    var Ctor=(state.mode==='hq')?state.gpuLib.ModeAA:state.gpuLib.ModeA;
+    state.gpuPipe=new Ctor({
+      device:state.gpuDevice,
+      inputTexture:state.gpuInTex,
+      nativeDimensions:{width:vw,height:vh},
+      targetDimensions:{width:cw,height:ch}
+    });
+    var outTex=state.gpuPipe.getOutputTexture();
+    state.gpuBindGroup=state.gpuDevice.createBindGroup({
+      layout:state.gpuBlitPipe.getBindGroupLayout(0),
+      entries:[
+        {binding:0,resource:state.gpuSampler},
+        {binding:1,resource:outTex.createView()}
+      ]
+    });
+    state.gpuInW=vw;state.gpuInH=vh;state.gpuOutW=cw;state.gpuOutH=ch;state.gpuPipeMode=state.mode;
+    return true;
+  }catch(e){
+    return false;
+  }
+}
+
+function renderOneFrameGpu(){
+  if(!state.running||state.backend!=='webgpu'||!state.video||!state.gpuDevice||state.mode==='off'||state.gpuBusy)return;
+  var v=state.video,c=state.canvas;
+  var fsEl=document.fullscreenElement||document.webkitFullscreenElement;
+  if(fsEl===v){try{v.style.removeProperty('opacity');}catch(_){}return;}
+  if(v.readyState<2||v.videoWidth<16||v.videoHeight<16)return;
+  if(!syncCanvasLayout())return;
+
+  var vw=v.videoWidth,vh=v.videoHeight;
+  if(!ensureGpuPipeline(vw,vh,c.width,c.height)){
+    attachWebGL(v);
+    return;
+  }
+
+  var t0=performance.now();
+  var checkScope=!state.gpuValidated;
+  if(checkScope){try{state.gpuDevice.pushErrorScope('validation');}catch(_){checkScope=false;}}
+
+  try{
+    state.gpuDevice.queue.copyExternalImageToTexture({source:v},{texture:state.gpuInTex},[vw,vh]);
+  }catch(e){
+    if(checkScope){try{state.gpuDevice.popErrorScope();}catch(_){}}
+    applySvgFallback(v);
+    return;
+  }
+
+  try{
+    var enc=state.gpuDevice.createCommandEncoder();
+    state.gpuPipe.pass(enc);
+    var view=state.gpuCtx.getCurrentTexture().createView();
+    var rp=enc.beginRenderPass({
+      colorAttachments:[{view:view,loadOp:'clear',storeOp:'store',clearValue:{r:0,g:0,b:0,a:1}}]
+    });
+    rp.setPipeline(state.gpuBlitPipe);
+    rp.setBindGroup(0,state.gpuBindGroup);
+    rp.draw(4,1,0,0);
+    rp.end();
+    state.gpuDevice.queue.submit([enc.finish()]);
+  }catch(e){
+    if(checkScope){try{state.gpuDevice.popErrorScope();}catch(_){}}
+    attachWebGL(v);
+    return;
+  }
+
+  if(checkScope){
+    state.gpuValidated=true;
+    state.gpuDevice.popErrorScope().then(function(err){
+      if(err&&state.running&&state.backend==='webgpu'&&state.video===v){
+        attachWebGL(v);
+      }
+    }).catch(function(){});
+  }
+
+  v.style.setProperty('opacity','0.001','important');
+  var elapsed=performance.now()-t0;
+  var now=Date.now();
+  if(!state.hasPainted||(now-state.lastStatusAt)>4000){
+    state.hasPainted=true;
+    state.lastStatusAt=now;
+    var tag=state.mode==='hq'?'Mode A+A CNN':'Mode A CNN';
+    notifyHost('active_webgl','WebGPU Active ('+tag+') • '+vw+'x'+vh+' → '+c.width+'x'+c.height+' • '+elapsed.toFixed(1)+' ms');
+  }
+  handleSlowFrame(elapsed);
+}
+
 function drawPass(gl,p,inTex,outFbo,w,h,ptX,ptY,strength,sharp,push,flipY){
   gl.bindFramebuffer(gl.FRAMEBUFFER,outFbo);
   gl.viewport(0,0,w,h);
@@ -353,14 +506,11 @@ function drawPass(gl,p,inTex,outFbo,w,h,ptX,ptY,strength,sharp,push,flipY){
   gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
 }
 
-function renderOneFrame(){
-  if(!state.running||!state.video||!state.gl||state.mode==='off')return;
+function renderOneFrameGl(){
+  if(!state.running||state.backend!=='webgl'||!state.video||!state.gl||state.mode==='off')return;
   var v=state.video,gl=state.gl,P=state.progs;
   var fsEl=document.fullscreenElement||document.webkitFullscreenElement;
-  if(fsEl===v){
-    try{v.style.removeProperty('opacity');}catch(_){}
-    return;
-  }
+  if(fsEl===v){try{v.style.removeProperty('opacity');}catch(_){}return;}
   if(v.readyState<2||v.videoWidth<16||v.videoHeight<16)return;
   if(!syncCanvasLayout())return;
 
@@ -383,48 +533,31 @@ function renderOneFrame(){
 
   var px=1.0/pw,py=1.0/ph;
   if(state.mode==='hq'){
-    // Mode B (HQ): Bilateral Cel Deblock -> Ink Line Darken -> Sobel -> Push-Grad + CAS 4K
     drawPass(gl,P.restore,state.vidTex,state.fboA,pw,ph,px,py,0,0,0,0);
     drawPass(gl,P.darken,state.texA,state.fboB,pw,ph,px,py,0.85,0,0,0);
     drawPass(gl,P.sobel,state.texB,state.fboA,pw,ph,px,py,0,0,0,0);
     drawPass(gl,P.upscale,state.texA,null,state.canvas.width,state.canvas.height,px,py,0,0.195,0.65,1.0);
   }else{
-    // Mode A (Fast): Ink Line Darken -> Sobel -> Push-Grad + CAS Upscale
     drawPass(gl,P.darken,state.vidTex,state.fboA,pw,ph,px,py,0.58,0,0,0);
     drawPass(gl,P.sobel,state.texA,state.fboB,pw,ph,px,py,0,0,0,0);
     drawPass(gl,P.upscale,state.texB,null,state.canvas.width,state.canvas.height,px,py,0,0.16,0.45,1.0);
   }
 
-  // Hide native video layer ONLY after a real WebGL frame has painted
   v.style.setProperty('opacity','0.001','important');
   var elapsed=performance.now()-t0;
-
   var now=Date.now();
-  if(!state.hasPaintedWebgl||(now-state.lastStatusAt)>4000){
-    state.hasPaintedWebgl=true;
+  if(!state.hasPainted||(now-state.lastStatusAt)>4000){
+    state.hasPainted=true;
     state.lastStatusAt=now;
-    var tag=state.mode==='hq'?'Mode B HQ':'Mode A Fast';
+    var tag=state.mode==='hq'?'Mode A+A WebGL':'Mode A WebGL';
     notifyHost('active_webgl','WebGL Active ('+tag+') • '+vw+'x'+vh+' → '+state.canvas.width+'x'+state.canvas.height+' • '+elapsed.toFixed(1)+' ms');
   }
+  handleSlowFrame(elapsed);
+}
 
-  if(elapsed>38){
-    state.slowStreak++;
-    if(state.slowStreak>=30){
-      state.slowStreak=0;
-      if(state.mode==='hq'){
-        state.mode='fast';
-        state.lastStatusAt=0;
-        notifyHost('stepdown_fast','Stepped down to Mode A (Fast) to keep playback smooth');
-      }else{
-        state.mode='off';
-        teardownWebGL(true);
-        notifyHost('auto_disabled','Auto-disabled to prevent lag on this device');
-        return;
-      }
-    }
-  }else{
-    state.slowStreak=Math.max(0,state.slowStreak-2);
-  }
+function renderOneFrame(){
+  if(state.backend==='webgpu')renderOneFrameGpu();
+  else if(state.backend==='webgl')renderOneFrameGl();
 }
 
 function scheduleNextFrame(){
@@ -439,7 +572,7 @@ function scheduleNextFrame(){
   }else{
     state.rafId=requestAnimationFrame(function(){
       state.rafId=0;
-      if(v.currentTime!==state.lastVidTime||!state.hasPaintedWebgl){
+      if(v.currentTime!==state.lastVidTime||!state.hasPainted){
         state.lastVidTime=v.currentTime;
         renderOneFrame();
       }
@@ -448,27 +581,47 @@ function scheduleNextFrame(){
   }
 }
 
-function attachToVideo(video){
-  if(!video||state.mode==='off')return;
-  if(state.video===video&&(state.running||state.usingSvgFallback))return;
-  teardownWebGL(true);
-  state.video=video;
+function bindVideoListeners(video){
+  if(typeof ResizeObserver==='function'){
+    state.ro=new ResizeObserver(function(){syncCanvasLayout();renderOneFrame();});
+    state.ro.observe(video);
+  }
+  if(!video.__wwA4kListeners){
+    video.__wwA4kListeners=true;
+    video.addEventListener('loadeddata',function(){if(state.video===video){syncCanvasLayout();renderOneFrame();}});
+    video.addEventListener('canplay',function(){if(state.video===video){syncCanvasLayout();renderOneFrame();}});
+    video.addEventListener('play',function(){if(state.video===video){syncCanvasLayout();renderOneFrame();}});
+    video.addEventListener('playing',function(){if(state.video===video){syncCanvasLayout();renderOneFrame();}});
+    video.addEventListener('pause',function(){if(state.video===video)renderOneFrame();});
+    video.addEventListener('seeked',function(){if(state.video===video)renderOneFrame();});
+  }
+  if(!window.__wwA4kWinListeners){
+    window.__wwA4kWinListeners=true;
+    document.addEventListener('fullscreenchange',function(){setTimeout(function(){syncCanvasLayout();renderOneFrame();},90);});
+    window.addEventListener('resize',function(){syncCanvasLayout();renderOneFrame();});
+  }
+}
 
+function createOverlayCanvas(video){
   var parent=video.parentNode;
-  if(!parent)return;
+  if(!parent)return null;
   var refEl=getRefElement(video);
   if(refEl){
-    try{
-      if(getComputedStyle(refEl).position==='static'){
-        refEl.style.position='relative';
-      }
-    }catch(_){}
+    try{if(getComputedStyle(refEl).position==='static')refEl.style.position='relative';}catch(_){}
   }
-
   var canvas=document.createElement('canvas');
   canvas.setAttribute('data-ww-anime4k','1');
   canvas.style.cssText='position:absolute!important;pointer-events:none!important;background:transparent!important;display:block!important;visibility:visible!important;opacity:1!important;margin:0!important;padding:0!important;border:0!important;max-width:none!important;max-height:none!important;';
   parent.insertBefore(canvas,video.nextSibling);
+  return canvas;
+}
+
+function attachWebGL(video){
+  if(!video||state.mode==='off')return;
+  teardownEngine(true);
+  state.video=video;
+  var canvas=createOverlayCanvas(video);
+  if(!canvas)return;
 
   var opts={alpha:false,antialias:false,depth:false,stencil:false,preserveDrawingBuffer:true,powerPreference:'high-performance'};
   var gl=canvas.getContext('webgl2',opts)||canvas.getContext('webgl',opts)||canvas.getContext('experimental-webgl',opts);
@@ -499,33 +652,92 @@ function attachToVideo(video){
   state.progs=progs;
   state.vbo=vbo;
   state.vidTex=createTex(gl,0,0);
+  state.backend='webgl';
   state.running=true;
-  state.hasPaintedWebgl=false;
+  state.hasPainted=false;
   state.lastStatusAt=0;
 
   canvas.addEventListener('webglcontextlost',function(ev){
     ev.preventDefault();
     state.mode='off';
-    teardownWebGL(true);
+    teardownEngine(true);
     notifyHost('context_lost','WebGL context lost — Anime4K disabled safely');
   },false);
 
-  if(typeof ResizeObserver==='function'){
-    state.ro=new ResizeObserver(function(){syncCanvasLayout();renderOneFrame();});
-    state.ro.observe(video);
-  }
-  video.addEventListener('loadeddata',function(){syncCanvasLayout();renderOneFrame();});
-  video.addEventListener('canplay',function(){syncCanvasLayout();renderOneFrame();});
-  video.addEventListener('play',function(){syncCanvasLayout();renderOneFrame();});
-  video.addEventListener('playing',function(){syncCanvasLayout();renderOneFrame();});
-  video.addEventListener('pause',function(){renderOneFrame();});
-  video.addEventListener('seeked',function(){renderOneFrame();});
-  document.addEventListener('fullscreenchange',function(){setTimeout(function(){syncCanvasLayout();renderOneFrame();},90);});
-  window.addEventListener('resize',function(){syncCanvasLayout();renderOneFrame();});
-
+  bindVideoListeners(video);
   syncCanvasLayout();
   renderOneFrame();
   scheduleNextFrame();
+}
+
+async function attachToVideo(video){
+  if(!video||state.mode==='off')return;
+  if(state.video===video&&(state.running||state.usingSvgFallback))return;
+  var mySeq=++state.attachSeq;
+  teardownEngine(true);
+  state.video=video;
+
+  if(navigator.gpu){
+    try{
+      var lib=await loadA4kWebGPU();
+      if(mySeq!==state.attachSeq||state.mode==='off')return;
+      if(lib){
+        var adapter=await navigator.gpu.requestAdapter({powerPreference:'high-performance'});
+        if(mySeq!==state.attachSeq||state.mode==='off')return;
+        if(adapter){
+          var device=await adapter.requestDevice();
+          if(mySeq!==state.attachSeq||state.mode==='off'){try{device.destroy();}catch(_){}return;}
+          var canvas=createOverlayCanvas(video);
+          if(canvas){
+            var ctx=canvas.getContext('webgpu');
+            if(ctx){
+              var fmt=navigator.gpu.getPreferredCanvasFormat();
+              ctx.configure({device:device,format:fmt,alphaMode:'opaque'});
+              var mod=device.createShaderModule({code:WGSL_BLIT});
+              var blitPipe=device.createRenderPipeline({
+                layout:'auto',
+                vertex:{module:mod,entryPoint:'vs'},
+                fragment:{module:mod,entryPoint:'fs',targets:[{format:fmt}]},
+                primitive:{topology:'triangle-strip'}
+              });
+              var sampler=device.createSampler({magFilter:'linear',minFilter:'linear'});
+              state.canvas=canvas;
+              state.gpuLib=lib;
+              state.gpuDevice=device;
+              state.gpuCtx=ctx;
+              state.gpuFmt=fmt;
+              state.gpuBlitPipe=blitPipe;
+              state.gpuSampler=sampler;
+              state.gpuValidated=false;
+              state.backend='webgpu';
+              state.running=true;
+              state.hasPainted=false;
+              state.lastStatusAt=0;
+
+              device.lost.then(function(){
+                if(state.gpuDevice===device&&state.running){
+                  state.mode='off';
+                  teardownEngine(true);
+                  notifyHost('context_lost','WebGPU device lost — Anime4K disabled safely');
+                }
+              });
+
+              bindVideoListeners(video);
+              syncCanvasLayout();
+              renderOneFrame();
+              scheduleNextFrame();
+              return;
+            }
+            if(canvas.parentNode)canvas.parentNode.removeChild(canvas);
+          }
+          try{device.destroy();}catch(_){}
+        }
+      }
+    }catch(_){}
+  }
+
+  if(mySeq!==state.attachSeq||state.mode==='off')return;
+  attachWebGL(video);
 }
 
 function collectVideos(root,out){
@@ -567,7 +779,7 @@ function ensureObserver(){
       if(v){
         if(v!==state.video||(!state.running&&!state.usingSvgFallback)){
           attachToVideo(v);
-        }else if(state.running&&!state.hasPaintedWebgl&&v.readyState>=2){
+        }else if(state.running&&!state.hasPainted&&v.readyState>=2){
           renderOneFrame();
         }
       }
@@ -581,7 +793,8 @@ window.__wwSetAnime4kMode=function(mode){
   state.mode=next;
   forwardToChildIframes(next);
   if(next==='off'){
-    teardownWebGL(true);
+    state.attachSeq++;
+    teardownEngine(true);
     state.video=null;
     notifyHost('off','Anime4K off');
     return;
