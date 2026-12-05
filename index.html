@@ -14,6 +14,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="./theme.js"></script>
   <!-- FontAwesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
@@ -335,13 +336,8 @@
           <i class="fa-solid fa-magnifying-glass"></i>
         </button>
 
-        <!-- Settings Button -->
-        <a href="settings.html" onclick="playSoundCue('nav')" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-surface-900 border border-zinc-800 hover:border-brand-500/50 text-zinc-400 hover:text-white flex items-center justify-center text-xs transition" title="Settings">
-          <i class="fa-solid fa-gear"></i>
-        </a>
-
-        <!-- Guest State: Log In Button -->
-        <div id="authGuestSection">
+        <!-- Guest State: Log In Button (hidden until auth resolves to prevent flash) -->
+        <div id="authGuestSection" class="hidden">
           <button onclick="openAuthModal('login')" class="w-8 h-8 sm:w-auto inline-flex items-center justify-center sm:justify-start gap-1.5 text-xs sm:text-sm font-heading font-bold text-black bg-brand-500 hover:bg-brand-400 p-0 sm:px-4 sm:py-2 rounded-xl transition shadow-lg shadow-brand-500/20" title="Log In">
             <i class="fa-solid fa-user text-xs"></i> <span class="hidden sm:inline">Log In</span>
           </button>
@@ -427,9 +423,6 @@
       <button type="button" data-cat="genresSection" onclick="smoothScrollToCategory('genresSection'); closeMobileNav();" class="ww-drawer-item w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-zinc-300 hover:text-white hover:bg-surface-900 text-xs font-medium transition text-left">
         <i class="fa-solid fa-shapes text-zinc-400 text-xs w-4"></i> Browse Genres
       </button>
-      <a href="settings.html" onclick="playSoundCue('nav')" class="ww-drawer-item w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-zinc-300 hover:text-white hover:bg-surface-900 text-xs font-medium transition text-left">
-        <i class="fa-solid fa-gear text-zinc-400 text-xs w-4"></i> Settings
-      </a>
       <a id="mobileNavAppsLink" href="downloads.html" onclick="playSoundCue('nav')" class="ww-drawer-item w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-brand-400 hover:text-brand-300 hover:bg-surface-900 text-xs font-semibold transition text-left">
         <i class="fa-solid fa-download text-brand-400 text-xs w-4"></i> Download Apps
       </a>

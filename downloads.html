@@ -14,6 +14,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="./theme.js"></script>
   <!-- FontAwesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
@@ -191,103 +192,55 @@
       </p>
     </section>
 
-    <!-- Download Platforms Grid -->
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 ww-fade-in-delay">
-
-      <!-- Desktop Client Card (Windows / macOS / Linux) -->
-      <div class="relative bg-surface-900/90 border border-zinc-800/90 hover:border-brand-500/50 rounded-3xl p-6 sm:p-8 space-y-6 transition-all duration-300 shadow-2xl flex flex-col justify-between group">
+    <!-- Unified Wonder Watch Client Card -->
+    <div class="max-w-2xl mx-auto ww-fade-in-delay">
+      <div class="relative bg-surface-900/90 border border-zinc-800/90 hover:border-brand-500/50 rounded-3xl p-6 sm:p-8 space-y-6 transition-all duration-300 shadow-2xl group">
         <div class="space-y-4">
-          <div class="flex items-center justify-between">
+          <div class="flex items-center justify-between gap-3">
             <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-brand-500 to-brand-300 flex items-center justify-center text-black text-2xl shadow-lg shadow-brand-500/20 group-hover:scale-105 transition">
-              <i class="fa-solid fa-desktop"></i>
+              <i class="fa-solid fa-play ml-0.5"></i>
             </div>
-            <span id="desktopVersionBadge" class="text-[10px] uppercase font-black px-2.5 py-1 rounded-full bg-brand-500/15 text-brand-400 border border-brand-500/30">v2.4.1 • Latest</span>
+            <div class="flex flex-wrap items-center justify-end gap-1.5">
+              <span id="desktopVersionBadge" class="text-[10px] uppercase font-black px-2.5 py-1 rounded-full bg-brand-500/15 text-brand-400 border border-brand-500/30">Windows • Latest</span>
+              <span id="androidVersionBadge" class="text-[10px] uppercase font-black px-2.5 py-1 rounded-full bg-brand-500/15 text-brand-400 border border-brand-500/30">Android • Latest</span>
+            </div>
           </div>
 
           <div class="space-y-1.5">
-            <h2 class="text-xl sm:text-2xl font-heading font-black text-white">Desktop Client</h2>
-            <p class="text-xs text-zinc-400 leading-relaxed">
-              Dedicated Windows desktop app featuring integrated ad and popup shielding, instant playback, keyboard controls, and borderless fullscreen.
+            <h2 class="text-2xl sm:text-3xl font-heading font-black text-white">Wonder Watch Client</h2>
+            <p class="text-xs sm:text-sm text-zinc-400 leading-relaxed">
+              The official WonderWatch app for Windows and Android. Opens straight into your library with integrated ad and popup blocking, smooth playback, and fullscreen immersion.
             </p>
           </div>
 
-          <!-- Feature badges -->
-          <div class="space-y-2 pt-2">
-            <div class="flex items-center gap-2 text-xs text-zinc-300">
-              <i class="fa-solid fa-shield-halved text-brand-400 text-[11px]"></i>
-              <span>Built-in ad &amp; popup shielding (ready out of the box)</span>
+          <!-- Feature badges (mobile features) -->
+          <div class="space-y-2.5 pt-2">
+            <div class="flex items-center gap-2.5 text-xs sm:text-sm text-zinc-300">
+              <i class="fa-solid fa-shield-halved text-brand-400 text-xs"></i>
+              <span>Built-in ad &amp; popup blocker for uninterrupted playback</span>
             </div>
-            <div class="flex items-center gap-2 text-xs text-zinc-300">
-              <i class="fa-solid fa-check text-brand-400 text-[11px]"></i>
-              <span>Deep dark mode immersion &amp; window position memory</span>
+            <div class="flex items-center gap-2.5 text-xs sm:text-sm text-zinc-300">
+              <i class="fa-solid fa-wand-magic-sparkles text-brand-400 text-xs"></i>
+              <span>AI Upscaled crisp 4k hardware-accelerated playback for supported devices</span>
             </div>
-            <div class="flex items-center gap-2 text-xs text-zinc-300">
-              <i class="fa-solid fa-check text-brand-400 text-[11px]"></i>
-              <span>F11 borderless fullscreen &amp; hotkey navigation</span>
+            <div class="flex items-center gap-2.5 text-xs sm:text-sm text-zinc-300">
+              <i class="fa-solid fa-cloud text-brand-400 text-xs"></i>
+              <span>Easy to use &amp; convenient account syncing</span>
             </div>
           </div>
         </div>
 
-        <div class="space-y-3 pt-4 border-t border-zinc-800/80">
-          <a href="./desktopclient/WonderWatch-Setup-win-x64.exe" download="WonderWatch-Setup-win-x64.exe" onclick="handleDownload('desktop', 'windows')" class="w-full bg-brand-500 hover:bg-brand-400 text-black font-heading font-bold py-3.5 px-6 rounded-2xl text-xs sm:text-sm transition shadow-lg shadow-brand-500/25 flex items-center justify-center gap-2 group-hover:shadow-brand-500/40">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-5 border-t border-zinc-800/80">
+          <a href="./desktopclient/WonderWatch-Setup-win-x64.exe" download="WonderWatch-Setup-win-x64.exe" onclick="handleDownload('desktop', 'windows')" class="w-full bg-brand-500 hover:bg-brand-400 text-black font-heading font-bold py-3.5 px-5 rounded-2xl text-xs sm:text-sm transition shadow-lg shadow-brand-500/25 flex items-center justify-center gap-2">
             <i class="fa-brands fa-windows text-base"></i>
-            <span>Download Installer for Windows (x64)</span>
+            <span>Download for Windows</span>
           </a>
-          <div class="flex items-center justify-center gap-4 text-[11px] text-zinc-500">
-            <button onclick="handleDownload('desktop', 'mac')" class="hover:text-brand-400 transition flex items-center gap-1"><i class="fa-brands fa-apple"></i> macOS (Soon)</button>
-            <span>•</span>
-            <button onclick="handleDownload('desktop', 'linux')" class="hover:text-brand-400 transition flex items-center gap-1"><i class="fa-brands fa-linux"></i> Linux (Soon)</button>
-          </div>
+          <a href="./androidclient/WonderWatch-Android.apk" download="WonderWatch-Android.apk" onclick="handleDownload('android', 'apk')" class="w-full bg-surface-800 hover:bg-surface-750 text-white border border-zinc-700/80 hover:border-brand-500/60 font-heading font-bold py-3.5 px-5 rounded-2xl text-xs sm:text-sm transition flex items-center justify-center gap-2">
+            <i class="fa-brands fa-android text-base text-brand-400"></i>
+            <span>Download for Android</span>
+          </a>
         </div>
       </div>
-
-      <!-- Android Client Card (APK / Mobile) -->
-      <div class="relative bg-surface-900/90 border border-zinc-800/90 hover:border-brand-500/50 rounded-3xl p-6 sm:p-8 space-y-6 transition-all duration-300 shadow-2xl flex flex-col justify-between group">
-        <div class="space-y-4">
-          <div class="flex items-center justify-between">
-            <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-brand-500 to-brand-300 flex items-center justify-center text-black text-2xl shadow-lg shadow-brand-500/20 group-hover:scale-105 transition">
-              <i class="fa-brands fa-android"></i>
-            </div>
-            <span id="androidVersionBadge" class="text-[10px] uppercase font-black px-2.5 py-1 rounded-full bg-brand-500/15 text-brand-400 border border-brand-500/30">v2.4.1 • Latest</span>
-          </div>
-
-          <div class="space-y-1.5">
-            <h2 class="text-xl sm:text-2xl font-heading font-black text-white">Android Application</h2>
-            <p class="text-xs text-zinc-400 leading-relaxed">
-              Dedicated Android app for phones and tablets. Opens straight into your library with integrated ad and popup shielding, smooth startup animation, and fullscreen playback.
-            </p>
-          </div>
-
-          <!-- Feature badges -->
-          <div class="space-y-2 pt-2">
-            <div class="flex items-center gap-2 text-xs text-zinc-300">
-              <i class="fa-solid fa-shield-halved text-brand-400 text-[11px]"></i>
-              <span>Built-in ad &amp; popup shielding active from launch</span>
-            </div>
-            <div class="flex items-center gap-2 text-xs text-zinc-300">
-              <i class="fa-solid fa-check text-brand-400 text-[11px]"></i>
-              <span>Fast dark loading splash &amp; hardware-accelerated playback</span>
-            </div>
-            <div class="flex items-center gap-2 text-xs text-zinc-300">
-              <i class="fa-solid fa-check text-brand-400 text-[11px]"></i>
-              <span>Automatic landscape fullscreen video &amp; account sync</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="space-y-3 pt-4 border-t border-zinc-800/80">
-          <a href="./androidclient/WonderWatch-Android.apk" download="WonderWatch-Android.apk" onclick="handleDownload('android', 'apk')" class="w-full bg-brand-500 hover:bg-brand-400 text-black font-heading font-bold py-3.5 px-6 rounded-2xl text-xs sm:text-sm transition shadow-lg shadow-brand-500/25 flex items-center justify-center gap-2 group-hover:shadow-brand-500/40">
-            <i class="fa-brands fa-android text-base"></i>
-            <span>Download Android Package (.APK)</span>
-          </a>
-          <div class="flex items-center justify-center gap-4 text-[11px] text-zinc-500">
-            <span>Requires Android 8.0 or newer</span>
-            <span>•</span>
-            <span class="text-zinc-400">~1.4 MB</span>
-          </div>
-        </div>
-      </div>
-
     </div>
 
     <!-- PWA / Web App Quick Install Tip -->
@@ -298,7 +251,7 @@
         </div>
         <div class="space-y-0.5">
           <h3 class="text-base sm:text-lg font-heading font-bold text-white">Prefer to install directly from your browser?</h3>
-          <p class="text-xs text-zinc-400">WonderWatch works as a Progressive Web App (PWA). Use your browser's install option to add it to your home screen.<br>AD BLOCKER RECOMMENDED</p>
+          <p class="text-xs text-zinc-400">WonderWatch works as a Progressive Web App (PWA). Use your browser's install option to add it to your home screen.<br>[AD BLOCKER RECOMMENDED]</p>
         </div>
       </div>
       <a href="index.html" onclick="playSoundCue('nav')" class="px-5 py-2.5 rounded-xl bg-surface-800 hover:bg-surface-750 text-zinc-200 hover:text-white border border-zinc-700/60 text-xs font-semibold whitespace-nowrap transition">

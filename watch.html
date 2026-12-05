@@ -14,6 +14,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="./theme.js"></script>
   <!-- FontAwesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
@@ -277,15 +278,12 @@
       </a>
       
       <div class="flex items-center gap-1.5 sm:gap-3 flex-shrink-0">
-        <a href="index.html" onclick="playSoundCue('nav')" class="w-8 h-8 sm:w-auto p-0 sm:px-4 sm:py-2 text-xs bg-surface-900 border border-zinc-800 hover:border-brand-500/50 rounded-xl text-zinc-300 hover:text-white transition flex items-center justify-center sm:justify-start gap-1.5 font-medium whitespace-nowrap" title="Back to Browse">
-          <i class="fa-solid fa-arrow-left text-xs"></i> <span class="hidden sm:inline">Back to Browse</span>
-        </a>
-        <a href="settings.html" onclick="playSoundCue('nav')" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-surface-900 border border-zinc-800 hover:border-brand-500/50 text-zinc-400 hover:text-white flex items-center justify-center text-xs transition flex-shrink-0" title="Settings">
-          <i class="fa-solid fa-gear"></i>
-        </a>
+        <button type="button" onclick="goBackSafely()" class="w-8 h-8 sm:w-auto p-0 sm:px-4 sm:py-2 text-xs bg-surface-900 border border-zinc-800 hover:border-brand-500/50 rounded-xl text-zinc-300 hover:text-white transition flex items-center justify-center sm:justify-start gap-1.5 font-medium whitespace-nowrap" title="Back">
+          <i class="fa-solid fa-arrow-left text-xs"></i> <span class="hidden sm:inline">Back</span>
+        </button>
 
-        <!-- User Profile / Log In state in Header -->
-        <div id="authGuestSection">
+        <!-- User Profile / Log In state in Header (hidden until auth resolves to prevent flash) -->
+        <div id="authGuestSection" class="hidden">
           <button onclick="openAuthModal('login')" class="w-8 h-8 sm:w-auto p-0 sm:px-3.5 sm:py-2 inline-flex items-center justify-center sm:justify-start gap-1.5 text-xs font-heading font-bold text-black bg-brand-500 hover:bg-brand-400 rounded-xl transition shadow-lg shadow-brand-500/20 whitespace-nowrap" title="Log In">
             <i class="fa-solid fa-user text-xs"></i> <span class="hidden sm:inline">Log In</span>
           </button>
@@ -389,7 +387,7 @@
                   <span>Stream 2</span>
                   <i class="fa-solid fa-check text-[10px] opacity-0"></i>
                 </button>
-                <button type="button" onclick="selectStreamSource('vidlink', 'Stream 3')" data-server="vidlink" class="ww-dd-opt w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition text-zinc-300 hover:bg-surface-800 hover:text-white">
+                <button type="button" onclick="selectStreamSource('megaplay', 'Stream 3')" data-server="megaplay" class="ww-dd-opt w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition text-zinc-300 hover:bg-surface-800 hover:text-white">
                   <span>Stream 3</span>
                   <i class="fa-solid fa-check text-[10px] opacity-0"></i>
                 </button>
@@ -397,11 +395,11 @@
                   <span>Stream 4</span>
                   <i class="fa-solid fa-check text-[10px] opacity-0"></i>
                 </button>
-                <button type="button" onclick="selectStreamSource('vidsrc_icu', 'Stream 5')" data-server="vidsrc_icu" class="ww-dd-opt w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition text-zinc-300 hover:bg-surface-800 hover:text-white">
+                <button type="button" onclick="selectStreamSource('vidplus_to', 'Stream 5')" data-server="vidplus_to" class="ww-dd-opt w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition text-zinc-300 hover:bg-surface-800 hover:text-white">
                   <span>Stream 5</span>
                   <i class="fa-solid fa-check text-[10px] opacity-0"></i>
                 </button>
-                <button type="button" onclick="selectStreamSource('vidsrc_cc', 'Stream 6')" data-server="vidsrc_cc" class="ww-dd-opt w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition text-zinc-300 hover:bg-surface-800 hover:text-white">
+                <button type="button" onclick="selectStreamSource('vidlink', 'Stream 6')" data-server="vidlink" class="ww-dd-opt w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition text-zinc-300 hover:bg-surface-800 hover:text-white">
                   <span>Stream 6</span>
                   <i class="fa-solid fa-check text-[10px] opacity-0"></i>
                 </button>
@@ -647,6 +645,19 @@
         </div>
       </div>
 
+      <details class="rounded-xl bg-surface-950/80 border border-zinc-800/80 px-3 py-2 text-[11px] text-zinc-400">
+        <summary class="cursor-pointer font-semibold text-zinc-300 hover:text-white select-none flex items-center justify-between">
+          <span><i class="fa-solid fa-circle-question text-brand-400 mr-1.5"></i>Which preset should I use?</span>
+          <i class="fa-solid fa-chevron-down text-[9px] text-zinc-500"></i>
+        </summary>
+        <div class="pt-2 mt-2 border-t border-zinc-800/80 space-y-1.5 leading-snug">
+          <p><strong class="text-white">Mode A / A+A:</strong> Best for most modern 1080p anime &amp; heavily compressed streams. Strongest line sharpening &amp; restoration.</p>
+          <p><strong class="text-white">Mode B / B+B:</strong> Best for softer 720p/older anime or shows with fine film grain. Restores without over-sharpening.</p>
+          <p><strong class="text-white">Mode C / C+A:</strong> Best for already-clean 1080p/Blu-ray sources. Pure upscaling with minimal alteration.</p>
+          <p class="text-[10px] text-zinc-500 pt-0.5">Use <strong class="text-zinc-300">Fast</strong> on laptops/phones or battery; use <strong class="text-purple-300">HQ (4K)</strong> on strong GPUs for maximum clarity.</p>
+        </div>
+      </details>
+
       <p id="a4kStatusFooter" class="text-[11px] text-zinc-500 text-center truncate">Auto-pauses if GPU slows down.</p>
     </div>
   </div>
@@ -862,6 +873,15 @@
     ['pointerdown', 'touchstart', 'mousedown', 'keydown'].forEach(evt => {
       window.addEventListener(evt, primeAudio, { once: true, passive: true });
     });
+
+    function goBackSafely() {
+      playSoundCue('nav');
+      if (document.referrer && document.referrer.indexOf(location.host) !== -1 && history.length > 1) {
+        history.back();
+      } else {
+        window.location.href = 'index.html';
+      }
+    }
 
     function getUserSettings() {
       try {
@@ -1609,10 +1629,10 @@
     const _VALID_STREAMS = {
       aniembed_se: 'Stream 1',
       animeembed: 'Stream 2',
-      vidlink: 'Stream 3',
+      megaplay: 'Stream 3',
       vidnest: 'Stream 4',
-      vidsrc_icu: 'Stream 5',
-      vidsrc_cc: 'Stream 6'
+      vidplus_to: 'Stream 5',
+      vidlink: 'Stream 6'
     };
     let currentType = _wwInitSettings.defaultAudio === 'dub' ? 'dub' : 'sub';
     let currentServer = _VALID_STREAMS[_wwInitSettings.defaultStream] ? _wwInitSettings.defaultStream : 'aniembed_se';
@@ -2053,7 +2073,7 @@
     }
     playerFrame.addEventListener('load', hidePlayerSkeleton);
 
-    const EXTERNAL_AUDIO_SERVERS = new Set(['vidlink', 'vidnest', 'vidsrc_icu', 'vidsrc_cc']);
+    const EXTERNAL_AUDIO_SERVERS = new Set(['megaplay', 'vidnest', 'vidlink']);
 
     function syncAudioControlVisibility() {
       const wrap = document.getElementById('audioDropdownWrap');
@@ -2278,14 +2298,14 @@
         src = `https://aniembed.se/e/${animeId}/${currentEpisode}?autoplay=1&t=${resumeSec}`;
       } else if (currentServer === 'animeembed') {
         src = `https://animeembed.com/embed/ani/${animeId}/${currentEpisode}?autoPlay=1&start=${resumeSec}&accent=3BFF53`;
-      } else if (currentServer === 'vidlink') {
-        src = `https://vidlink.pro/anime/${resolvedMal}/${currentEpisode}/${currentType}?fallback=true&autoplay=true&primaryColor=3BFF53`;
+      } else if (currentServer === 'megaplay') {
+        src = `https://megaplay.buzz/embed/${animeId}/${currentEpisode}/${currentType}`;
       } else if (currentServer === 'vidnest') {
         src = `https://vidnest.fun/anime/${animeId}/${currentEpisode}/${currentType}`;
-      } else if (currentServer === 'vidsrc_icu') {
-        src = `https://vidsrc.icu/embed/anime/${animeId}/${currentEpisode}/${currentType === 'dub' ? 1 : 0}`;
-      } else if (currentServer === 'vidsrc_cc') {
-        src = `https://vidsrc.cc/v2/embed/anime/ani${animeId}/${currentEpisode}/${currentType}`;
+      } else if (currentServer === 'vidplus_to') {
+        src = `https://vidplus.to/embed/anime/${animeId}/${currentEpisode}`;
+      } else if (currentServer === 'vidlink') {
+        src = `https://vidlink.pro/anime/${animeId}/${currentEpisode}/${currentType}?fallback=true&autoplay=true`;
       } else {
         currentServer = 'aniembed_se';
         src = `https://aniembed.se/e/${animeId}/${currentEpisode}?autoplay=1&t=${resumeSec}`;
@@ -2517,12 +2537,13 @@
       'https://animeembed.com',
       'https://www.animeembed.com',
       'https://vidlink.pro',
+      'https://megaplay.buzz',
+      'https://www.megaplay.buzz',
       'https://vidnest.fun',
       'https://www.vidnest.fun',
-      'https://vidsrc.icu',
-      'https://www.vidsrc.icu',
-      'https://vidsrc.cc',
-      'https://www.vidsrc.cc'
+      'https://vidplus.to',
+      'https://www.vidplus.to',
+      'https://vidlink.pro'
     ]);
 
     window.addEventListener('message', (event) => {

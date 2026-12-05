@@ -14,6 +14,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="./theme.js"></script>
   <!-- FontAwesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <!-- Firebase SDK (compat) -->
@@ -197,13 +198,10 @@
       </a>
 
       <div class="flex items-center gap-2 flex-shrink-0">
-        <a href="settings.html" onclick="playSoundCue('nav')" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-surface-900 hover:bg-surface-800 border border-zinc-800 hover:border-brand-500/50 text-zinc-400 hover:text-white flex items-center justify-center text-xs transition" title="Settings">
-          <i class="fa-solid fa-gear"></i>
-        </a>
-        <a href="index.html" onclick="playSoundCue('nav')" class="w-8 h-8 sm:w-auto p-0 sm:px-3.5 sm:py-2 inline-flex items-center justify-center sm:justify-start gap-2 bg-surface-900 hover:bg-surface-800 border border-zinc-800 hover:border-brand-500/50 text-zinc-200 hover:text-white rounded-xl text-xs font-semibold transition whitespace-nowrap" title="Back to Browse">
+        <button type="button" onclick="goBackSafely()" class="w-8 h-8 sm:w-auto p-0 sm:px-3.5 sm:py-2 inline-flex items-center justify-center sm:justify-start gap-2 bg-surface-900 hover:bg-surface-800 border border-zinc-800 hover:border-brand-500/50 text-zinc-200 hover:text-white rounded-xl text-xs font-semibold transition whitespace-nowrap" title="Back">
           <i class="fa-solid fa-arrow-left text-xs sm:text-[11px]"></i>
-          <span class="hidden sm:inline">Back to Browse</span>
-        </a>
+          <span class="hidden sm:inline">Back</span>
+        </button>
       </div>
     </div>
   </header>
@@ -293,6 +291,14 @@
   </footer>
 
   <script>
+    function goBackSafely() {
+      if (typeof playSoundCue === 'function') playSoundCue('nav');
+      if (document.referrer && document.referrer.indexOf(location.host) !== -1 && history.length > 1) {
+        history.back();
+      } else {
+        window.location.href = 'index.html';
+      }
+    }
     // ============================================================
     //  FIREBASE INITIALIZATION
     // ============================================================
