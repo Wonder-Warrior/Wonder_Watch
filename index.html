@@ -335,6 +335,11 @@
           <i class="fa-solid fa-magnifying-glass"></i>
         </button>
 
+        <!-- Settings Button -->
+        <a href="settings.html" onclick="playSoundCue('nav')" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-surface-900 border border-zinc-800 hover:border-brand-500/50 text-zinc-400 hover:text-white flex items-center justify-center text-xs transition" title="Settings">
+          <i class="fa-solid fa-gear"></i>
+        </a>
+
         <!-- Guest State: Log In Button -->
         <div id="authGuestSection">
           <button onclick="openAuthModal('login')" class="w-8 h-8 sm:w-auto inline-flex items-center justify-center sm:justify-start gap-1.5 text-xs sm:text-sm font-heading font-bold text-black bg-brand-500 hover:bg-brand-400 p-0 sm:px-4 sm:py-2 rounded-xl transition shadow-lg shadow-brand-500/20" title="Log In">
@@ -372,6 +377,9 @@
               <button type="button" onclick="goToSection('favoritesSection', 'No favourites yet. Tap the heart on an anime to save it.')" class="w-full text-left px-4 py-2 text-xs font-medium text-zinc-300 hover:text-white hover:bg-surface-800 transition flex items-center gap-2">
                 <i class="fa-solid fa-heart text-red-500 text-xs"></i> My Favourites
               </button>
+              <a href="settings.html" onclick="playSoundCue('nav')" class="w-full text-left px-4 py-2 text-xs font-medium text-zinc-300 hover:text-white hover:bg-surface-800 transition flex items-center gap-2">
+                <i class="fa-solid fa-gear text-zinc-400 text-xs"></i> Settings
+              </a>
               <button type="button" id="checkUpdatesBtn" onclick="handleCheckForUpdates()" class="hidden w-full text-left px-4 py-2 text-xs font-medium text-brand-400 hover:text-brand-300 hover:bg-surface-800 transition flex items-center gap-2">
                 <i class="fa-solid fa-arrows-rotate text-xs"></i> Check for Updates
               </button>
@@ -419,6 +427,9 @@
       <button type="button" data-cat="genresSection" onclick="smoothScrollToCategory('genresSection'); closeMobileNav();" class="ww-drawer-item w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-zinc-300 hover:text-white hover:bg-surface-900 text-xs font-medium transition text-left">
         <i class="fa-solid fa-shapes text-zinc-400 text-xs w-4"></i> Browse Genres
       </button>
+      <a href="settings.html" onclick="playSoundCue('nav')" class="ww-drawer-item w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-zinc-300 hover:text-white hover:bg-surface-900 text-xs font-medium transition text-left">
+        <i class="fa-solid fa-gear text-zinc-400 text-xs w-4"></i> Settings
+      </a>
       <a id="mobileNavAppsLink" href="downloads.html" onclick="playSoundCue('nav')" class="ww-drawer-item w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-brand-400 hover:text-brand-300 hover:bg-surface-900 text-xs font-semibold transition text-left">
         <i class="fa-solid fa-download text-brand-400 text-xs w-4"></i> Download Apps
       </a>

@@ -880,7 +880,7 @@ namespace WonderWatchDesktop
 
         private void ApplyAnime4kToAllFrames(string mode)
         {
-            string safeMode = (mode == "fast" || mode == "hq") ? mode : "off";
+            string safeMode = Anime4kEngine.NormalizeMode(mode);
             anime4kMode = safeMode;
             CoreWebView2Frame[] frames;
             lock (childFrames)

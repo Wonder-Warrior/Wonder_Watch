@@ -635,7 +635,7 @@ public final class MainActivity extends Activity {
 
         @android.webkit.JavascriptInterface
         public void setAnime4kMode(String mode) {
-            anime4kMode = ("fast".equals(mode) || "hq".equals(mode)) ? mode : "off";
+            anime4kMode = Anime4kEngine.normalizeMode(mode);
         }
 
         @android.webkit.JavascriptInterface

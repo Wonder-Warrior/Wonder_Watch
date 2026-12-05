@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <link rel="icon" type="image/x-icon" href="./favicon.ico">
+  <link rel="icon" type="image/png" sizes="128x128" href="./favicon.png">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='100%25' x2='100%25' y2='0%25'%3E%3Cstop offset='0%25' stop-color='%2322cc37'/%3E%3Cstop offset='55%25' stop-color='%233BFF53'/%3E%3Cstop offset='100%25' stop-color='%239effab'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='2' y='2' width='96' height='96' rx='26' fill='url(%23g)'/%3E%3Cpath d='M38 30 L72 50 L38 70 Z' fill='%23080a0c' stroke='%23080a0c' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" href="./favicon.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Settings | WonderWatch</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            heading: ['"Outfit"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              300: '#9effab',
+              400: '#6aff7f',
+              500: '#3BFF53',
+              600: '#22cc37',
+            },
+            surface: {
+              750: '#20222a',
+              800: '#171821',
+              850: '#111218',
+              900: '#0b0c10',
+              950: '#050608',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    *, *::before, *::after {
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+    html {
+      background-color: #050608;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: contain;
+    }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #050608;
+      touch-action: manipulation;
+    }
+    .ww-sticky-header {
+      background: rgba(5, 6, 8, 0.96);
+      box-shadow: 0 -240px 0 0 rgba(5, 6, 8, 0.98);
+      transform: translateZ(0);
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #050608; }
+    ::-webkit-scrollbar-thumb { background: #1c1d27; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3BFF53; }
+
+    .ww-toast {
+      position: fixed;
+      bottom: max(1.25rem, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%) translateY(120%) scale(0.95);
+      background: rgba(17, 18, 24, 0.96);
+      border: 1px solid rgba(59, 255, 83, 0.32);
+      color: #f4f4f5;
+      padding: 0.7rem 1.2rem;
+      border-radius: 9999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(18px);
+      z-index: 120;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      max-width: calc(100vw - 2rem);
+    }
+    .ww-toast.show {
+      transform: translateX(-50%) translateY(0) scale(1);
+      opacity: 1;
+    }
+
+    /* Toggle Switch */
+    .ww-switch {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      border-radius: 9999px;
+      background: #20222a;
+      border: 1px solid #2e313d;
+      transition: background 0.2s ease, border-color 0.2s ease;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .ww-switch::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: #a1a1aa;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease;
+    }
+    .ww-switch[aria-checked="true"] {
+      background: rgba(59, 255, 83, 0.22);
+      border-color: rgba(59, 255, 83, 0.65);
+    }
+    .ww-switch[aria-checked="true"]::after {
+      transform: translateX(20px);
+      background: #3BFF53;
+    }
+
+    @keyframes wwFadeUp {
+      from { opacity: 0; transform: translate3d(0, 10px, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    .ww-fade-in {
+      animation: wwFadeUp 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+  </style>
+</head>
+<body class="bg-surface-950 text-zinc-100 min-h-screen flex flex-col font-sans selection:bg-brand-500 selection:text-black">
+
+  <!-- Toast -->
+  <div id="toastNotif" class="ww-toast"></div>
+
+  <!-- Header -->
+  <header class="ww-sticky-header border-b border-zinc-900/90 backdrop-blur-md sticky top-0 z-50 px-3 sm:px-8 py-2.5 sm:py-3 w-full">
+    <div class="max-w-4xl mx-auto flex items-center justify-between gap-3 w-full">
+      <a href="index.html" onclick="event.preventDefault(); playSoundCue('logo'); setTimeout(() => { window.location.href = 'index.html'; }, 180);" class="flex items-center gap-2 group flex-shrink-0 min-w-0">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-brand-500 to-brand-300 flex items-center justify-center text-black font-black text-xs shadow-lg shadow-brand-500/25 group-hover:scale-105 transition flex-shrink-0">
+          <i class="fa-solid fa-play text-[10px] ml-0.5"></i>
+        </div>
+        <span class="text-base sm:text-xl font-heading font-black tracking-wider text-white truncate">WONDER<span class="text-brand-400">WATCH</span></span>
+      </a>
+
+      <button type="button" onclick="goBackSafely()" class="px-3.5 py-2 inline-flex items-center gap-2 bg-surface-900 hover:bg-surface-800 border border-zinc-800 hover:border-brand-500/50 text-zinc-200 hover:text-white rounded-xl text-xs font-semibold transition whitespace-nowrap">
+        <i class="fa-solid fa-arrow-left text-[11px]"></i>
+        <span>Back</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-3.5 sm:px-6 py-6 sm:py-9 space-y-6 ww-fade-in">
+
+    <!-- Page Title -->
+    <div class="flex items-center justify-between gap-4 pb-4 border-b border-zinc-900">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-brand-500/15 border border-brand-500/35 text-brand-400 flex items-center justify-center text-base flex-shrink-0">
+          <i class="fa-solid fa-sliders"></i>
+        </div>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-heading font-black text-white tracking-tight">Settings</h1>
+          <p class="text-xs text-zinc-400">Customize streams, playback, interface, and app updates</p>
+        </div>
+      </div>
+      <span id="envBadge" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-heading font-extrabold uppercase tracking-wider bg-surface-900 border border-zinc-800 text-zinc-400">
+        <i class="fa-solid fa-globe text-[9px]"></i> Web
+      </span>
+    </div>
+
+    <!-- 1. Default Stream Provider -->
+    <section class="bg-surface-900 border border-zinc-800/80 rounded-3xl p-4 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm sm:text-base font-heading font-black text-white flex items-center gap-2">
+            <i class="fa-solid fa-server text-brand-400 text-xs"></i> Default Stream
+          </h2>
+          <p class="text-xs text-zinc-400 mt-0.5">Choose which stream provider loads first when you start an episode.</p>
+        </div>
+      </div>
+
+      <div id="defaultStreamGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- 2. Playback Quality of Life -->
+    <section class="bg-surface-900 border border-zinc-800/80 rounded-3xl p-4 sm:p-6 space-y-1 divide-y divide-zinc-800/70">
+      <div class="pb-3">
+        <h2 class="text-sm sm:text-base font-heading font-black text-white flex items-center gap-2">
+          <i class="fa-solid fa-circle-play text-brand-400 text-xs"></i> Playback
+        </h2>
+      </div>
+
+      <!-- Default Audio (Sub / Dub) -->
+      <div class="py-3.5 flex items-center justify-between gap-4">
+        <div class="min-w-0">
+          <div class="text-xs sm:text-sm font-bold text-white">Default Audio Track</div>
+          <div class="text-[11px] text-zinc-400">Preferred audio for streams with Sub/Dub selection (Streams 3–6)</div>
+        </div>
+        <div class="inline-flex bg-surface-950 border border-zinc-800 p-1 rounded-xl flex-shrink-0">
+          <button type="button" data-seg="defaultAudio" data-val="sub" onclick="setSetting('defaultAudio', 'sub')" class="px-3 py-1 rounded-lg text-xs font-bold transition">Sub</button>
+          <button type="button" data-seg="defaultAudio" data-val="dub" onclick="setSetting('defaultAudio', 'dub')" class="px-3 py-1 rounded-lg text-xs font-bold transition">Dub</button>
+        </div>
+      </div>
+
+      <!-- Auto-Next Episode -->
+      <div class="py-3.5 flex items-center justify-between gap-4">
+        <div class="min-w-0">
+          <div class="text-xs sm:text-sm font-bold text-white">Auto-Next Episode</div>
+          <div class="text-[11px] text-zinc-400">Automatically play the next episode when the current one ends</div>
+        </div>
+        <button type="button" role="switch" data-toggle="autoNext" onclick="toggleSetting('autoNext')" class="ww-switch" aria-checked="true" aria-label="Auto-Next Episode"></button>
+      </div>
+
+      <!-- Auto-Resume Playback -->
+      <div class="py-3.5 flex items-center justify-between gap-4">
+        <div class="min-w-0">
+          <div class="text-xs sm:text-sm font-bold text-white">Auto-Resume Timestamp</div>
+          <div class="text-[11px] text-zinc-400">Automatically jump back to where you left off</div>
+        </div>
+        <button type="button" role="switch" data-toggle="autoResume" onclick="toggleSetting('autoResume')" class="ww-switch" aria-checked="true" aria-label="Auto-Resume Timestamp"></button>
+      </div>
+
+      <!-- Keep Fullscreen Across Episodes -->
+      <div class="py-3.5 flex items-center justify-between gap-4">
+        <div class="min-w-0">
+          <div class="text-xs sm:text-sm font-bold text-white">Keep Fullscreen on Next Episode</div>
+          <div class="text-[11px] text-zinc-400">Stay in fullscreen automatically when switching episodes (App clients)</div>
+        </div>
+        <button type="button" role="switch" data-toggle="autoFullscreen" onclick="toggleSetting('autoFullscreen')" class="ww-switch" aria-checked="true" aria-label="Keep Fullscreen on Next Episode"></button>
+      </div>
+
+      <!-- Show Filler & Recap Badges -->
+      <div class="py-3.5 flex items-center justify-between gap-4">
+        <div class="min-w-0">
+          <div class="text-xs sm:text-sm font-bold text-white">Filler &amp; Recap Badges</div>
+          <div class="text-[11px] text-zinc-400">Highlight filler and recap episodes in the episode list</div>
+        </div>
+        <button type="button" role="switch" data-toggle="showFillerBadges" onclick="toggleSetting('showFillerBadges')" class="ww-switch" aria-checked="true" aria-label="Filler and Recap Badges"></button>
+      </div>
+    </section>
+
+    <!-- 3. Interface & Experience -->
+    <section class="bg-surface-900 border border-zinc-800/80 rounded-3xl p-4 sm:p-6 space-y-1 divide-y divide-zinc-800/70">
+      <div class="pb-3">
+        <h2 class="text-sm sm:text-base font-heading font-black text-white flex items-center gap-2">
+          <i class="fa-solid fa-sparkles text-brand-400 text-xs"></i> Interface &amp; Experience
+        </h2>
+      </div>
+
+      <!-- Title Language -->
+      <div class="py-3.5 flex items-center justify-between gap-4">
+        <div class="min-w-0">
+          <div class="text-xs sm:text-sm font-bold text-white">Title Language</div>
+          <div class="text-[11px] text-zinc-400">Display English or Japanese Romaji anime titles</div>
+        </div>
+        <div class="inline-flex bg-surface-950 border border-zinc-800 p-1 rounded-xl flex-shrink-0">
+          <button type="button" data-seg="titleLanguage" data-val="english" onclick="setSetting('titleLanguage', 'english')" class="px-3 py-1 rounded-lg text-xs font-bold transition">English</button>
+          <button type="button" data-seg="titleLanguage" data-val="romaji" onclick="setSetting('titleLanguage', 'romaji')" class="px-3 py-1 rounded-lg text-xs font-bold transition">Romaji</button>
+        </div>
+      </div>
+
+      <!-- UI Sound Effects -->
+      <div class="py-3.5 flex items-center justify-between gap-4">
+        <div class="min-w-0">
+          <div class="text-xs sm:text-sm font-bold text-white">UI Sound Effects</div>
+          <div class="text-[11px] text-zinc-400">Play subtle audio cues on clicks, favourites, and navigation</div>
+        </div>
+        <button type="button" role="switch" data-toggle="soundCues" onclick="toggleSetting('soundCues')" class="ww-switch" aria-checked="true" aria-label="UI Sound Effects"></button>
+      </div>
+
+      <!-- Typing Sounds -->
+      <div class="py-3.5 flex items-center justify-between gap-4">
+        <div class="min-w-0">
+          <div class="text-xs sm:text-sm font-bold text-white">Typing Sound Feedback</div>
+          <div class="text-[11px] text-zinc-400">Play soft mechanical key taps when typing in search boxes</div>
+        </div>
+        <button type="button" role="switch" data-toggle="typingSounds" onclick="toggleSetting('typingSounds')" class="ww-switch" aria-checked="true" aria-label="Typing Sound Feedback"></button>
+      </div>
+
+      <!-- Spotlight Auto-Rotate -->
+      <div class="py-3.5 flex items-center justify-between gap-4">
+        <div class="min-w-0">
+          <div class="text-xs sm:text-sm font-bold text-white">Auto-Rotate Spotlight Banner</div>
+          <div class="text-[11px] text-zinc-400">Automatically cycle featured anime on the home page</div>
+        </div>
+        <button type="button" role="switch" data-toggle="spotlightAutoRotate" onclick="toggleSetting('spotlightAutoRotate')" class="ww-switch" aria-checked="true" aria-label="Auto-Rotate Spotlight Banner"></button>
+      </div>
+
+      <!-- Reduced Motion -->
+      <div class="py-3.5 flex items-center justify-between gap-4">
+        <div class="min-w-0">
+          <div class="text-xs sm:text-sm font-bold text-white">Reduced Motion</div>
+          <div class="text-[11px] text-zinc-400">Minimize animations for a snappier, lower-power experience</div>
+        </div>
+        <button type="button" role="switch" data-toggle="reducedMotion" onclick="toggleSetting('reducedMotion')" class="ww-switch" aria-checked="false" aria-label="Reduced Motion"></button>
+      </div>
+    </section>
+
+    <!-- 4. App Updates -->
+    <section class="bg-surface-900 border border-zinc-800/80 rounded-3xl p-4 sm:p-6 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-sm sm:text-base font-heading font-black text-white flex items-center gap-2">
+            <i class="fa-solid fa-arrows-rotate text-brand-400 text-xs"></i> App &amp; Updates
+          </h2>
+          <p id="updateSubtitle" class="text-xs text-zinc-400 mt-0.5">Check for the latest WonderWatch Desktop &amp; Android releases.</p>
+        </div>
+        <button type="button" id="settingsCheckUpdatesBtn" onclick="triggerUpdateCheck()" class="px-4 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-400 text-black font-heading font-bold text-xs transition shadow-lg shadow-brand-500/20 inline-flex items-center justify-center gap-2 flex-shrink-0">
+          <i id="settingsUpdateIcon" class="fa-solid fa-arrows-rotate"></i>
+          <span id="settingsUpdateBtnText">Check for Updates</span>
+        </button>
+      </div>
+
+      <!-- Dynamic Update Status Panel -->
+      <div id="updateStatusBox" class="hidden rounded-2xl bg-surface-950 border border-zinc-800 p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <span id="updateStatusTitle" class="text-xs font-heading font-bold text-white">Checking for updates...</span>
+          <span id="updateVersionPill" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-surface-800 text-zinc-300 border border-zinc-700"></span>
+        </div>
+        <p id="updateStatusDesc" class="text-[11px] text-zinc-400"></p>
+        <div id="updateProgWrap" class="hidden space-y-1.5">
+          <div class="w-full h-1.5 rounded-full bg-surface-800 overflow-hidden">
+            <div id="updateProgBar" class="h-full bg-gradient-to-r from-brand-600 via-brand-500 to-brand-300 rounded-full transition-all duration-150" style="width: 0%"></div>
+          </div>
+          <p id="updateProgText" class="text-[10px] text-zinc-400">0%</p>
+        </div>
+        <div id="updateActionRow" class="hidden flex items-center gap-2 pt-1">
+          <button type="button" id="updateInstallBtn" onclick="startNativeUpdate()" class="px-4 py-2 rounded-xl bg-brand-500 hover:bg-brand-400 text-black font-heading font-bold text-xs transition">
+            Download &amp; Install
+          </button>
+          <a id="updateDownloadsLink" href="downloads.html" class="hidden px-4 py-2 rounded-xl bg-surface-800 hover:bg-surface-750 text-zinc-200 font-semibold text-xs border border-zinc-700 transition">
+            Open Downloads Page
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Data & Maintenance -->
+    <section class="bg-surface-900 border border-zinc-800/80 rounded-3xl p-4 sm:p-6 space-y-3">
+      <h2 class="text-sm sm:text-base font-heading font-black text-white flex items-center gap-2">
+        <i class="fa-solid fa-database text-brand-400 text-xs"></i> Data &amp; Maintenance
+      </h2>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+        <button type="button" onclick="clearCatalogCache()" class="p-3.5 rounded-2xl bg-surface-950 hover:bg-surface-850 border border-zinc-800 hover:border-zinc-700 text-left transition space-y-1">
+          <div class="text-xs font-bold text-white flex items-center gap-2">
+            <i class="fa-solid fa-broom text-amber-400"></i> Clear Catalog Cache
+          </div>
+          <div class="text-[11px] text-zinc-400">Refresh stuck or outdated anime lists</div>
+        </button>
+
+        <button type="button" onclick="exportLocalBackup()" class="p-3.5 rounded-2xl bg-surface-950 hover:bg-surface-850 border border-zinc-800 hover:border-zinc-700 text-left transition space-y-1">
+          <div class="text-xs font-bold text-white flex items-center gap-2">
+            <i class="fa-solid fa-file-export text-sky-400"></i> Export Backup
+          </div>
+          <div class="text-[11px] text-zinc-400">Save settings &amp; local library as JSON</div>
+        </button>
+
+        <button type="button" onclick="resetAllSettings()" class="p-3.5 rounded-2xl bg-surface-950 hover:bg-red-500/10 border border-zinc-800 hover:border-red-500/40 text-left transition space-y-1">
+          <div class="text-xs font-bold text-red-400 flex items-center gap-2">
+            <i class="fa-solid fa-rotate-left"></i> Reset Settings
+          </div>
+          <div class="text-[11px] text-zinc-400">Restore defaults (keeps library)</div>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const LS_SETTINGS = 'ww_settings_v1';
+    const DEFAULT_SETTINGS = {
+      defaultStream: 'aniembed_se',
+      defaultAudio: 'sub',
+      autoNext: true,
+      autoResume: true,
+      autoFullscreen: true,
+      showFillerBadges: true,
+      titleLanguage: 'english',
+      soundCues: true,
+      typingSounds: true,
+      spotlightAutoRotate: true,
+      reducedMotion: false
+    };
+
+    const STREAM_PROVIDERS = [
+      { id: 'aniembed_se', slot: 'Stream 1', name: 'AniEmbed',   host: 'aniembed.se',    tag: 'Recommended' },
+      { id: 'animeembed',  slot: 'Stream 2', name: 'AnimeEmbed', host: 'animeembed.com', tag: 'Fast' },
+      { id: 'vidlink',     slot: 'Stream 3', name: 'VidLink',    host: 'vidlink.pro',    tag: 'Sub/Dub' },
+      { id: 'vidnest',     slot: 'Stream 4', name: 'VidNest',    host: 'vidnest.fun',    tag: 'Sub/Dub' },
+      { id: 'vidsrc_icu',  slot: 'Stream 5', name: 'VidSrc ICU', host: 'vidsrc.icu',     tag: 'Sub/Dub' },
+      { id: 'vidsrc_cc',   slot: 'Stream 6', name: 'VidSrc CC',  host: 'vidsrc.cc',      tag: 'Sub/Dub' }
+    ];
+
+    function loadSettings() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(LS_SETTINGS) || '{}');
+        return { ...DEFAULT_SETTINGS, ...(raw && typeof raw === 'object' ? raw : {}) };
+      } catch (_) {
+        return { ...DEFAULT_SETTINGS };
+      }
+    }
+
+    let settings = loadSettings();
+
+    function saveSettings() {
+      try { localStorage.setItem(LS_SETTINGS, JSON.stringify(settings)); } catch (_) {}
+    }
+
+    // Sound cues
+    let audioCtx = null;
+    function playSoundCue(type = 'click') {
+      if (!settings.soundCues) return;
+      try {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (!audioCtx) return;
+        if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.type = type === 'logo' ? 'sine' : 'triangle';
+        osc.frequency.setValueAtTime(type === 'logo' ? 620 : 520, now);
+        osc.frequency.exponentialRampToValueAtTime(type === 'logo' ? 1080 : 680, now + 0.06);
+        gain.gain.setValueAtTime(0.06, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+        osc.start(now);
+        osc.stop(now + 0.08);
+      } catch (_) {}
+    }
+
+    let toastTimer = null;
+    function showToast(html) {
+      const el = document.getElementById('toastNotif');
+      if (!el) return;
+      el.innerHTML = html;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    function goBackSafely() {
+      playSoundCue('click');
+      if (document.referrer && document.referrer.indexOf(location.host) !== -1) {
+        history.back();
+      } else {
+        window.location.href = 'index.html';
+      }
+    }
+
+    function renderStreamProviders() {
+      const grid = document.getElementById('defaultStreamGrid');
+      if (!grid) return;
+      grid.innerHTML = STREAM_PROVIDERS.map(p => {
+        const active = settings.defaultStream === p.id;
+        return `
+          <button type="button" onclick="setSetting('defaultStream', '${p.id}')" class="p-3.5 rounded-2xl border text-left transition flex flex-col justify-between gap-2 ${
+            active
+              ? 'bg-brand-500/12 border-brand-500/60 shadow-lg shadow-brand-500/10'
+              : 'bg-surface-950 hover:bg-surface-850 border-zinc-800 hover:border-zinc-700'
+          }">
+            <div class="flex items-center justify-between gap-2 w-full">
+              <span class="text-[10px] font-heading font-extrabold uppercase tracking-wider ${active ? 'text-brand-400' : 'text-zinc-500'}">${p.slot}</span>
+              ${active
+                ? '<i class="fa-solid fa-circle-check text-brand-400 text-xs"></i>'
+                : `<span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-surface-800 text-zinc-400">${p.tag}</span>`
+              }
+            </div>
+            <div>
+              <div class="text-sm font-heading font-black text-white">${p.name}</div>
+              <div class="text-[11px] text-zinc-400 truncate">${p.host}</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderControls() {
+      renderStreamProviders();
+
+      document.querySelectorAll('[data-toggle]').forEach(btn => {
+        const key = btn.getAttribute('data-toggle');
+        btn.setAttribute('aria-checked', settings[key] ? 'true' : 'false');
+      });
+
+      document.querySelectorAll('[data-seg]').forEach(btn => {
+        const key = btn.getAttribute('data-seg');
+        const val = btn.getAttribute('data-val');
+        const active = settings[key] === val;
+        btn.className = active
+          ? 'px-3 py-1 rounded-lg text-xs font-bold transition bg-brand-500 text-black'
+          : 'px-3 py-1 rounded-lg text-xs font-bold transition text-zinc-400 hover:text-white';
+      });
+    }
+
+    function setSetting(key, val) {
+      settings[key] = val;
+      saveSettings();
+      playSoundCue('click');
+      renderControls();
+      if (key === 'defaultStream') {
+        const p = STREAM_PROVIDERS.find(x => x.id === val);
+        showToast(`<i class="fa-solid fa-server text-brand-400"></i> Default stream set to ${p ? p.name : val}`);
+      } else {
+        showToast('<i class="fa-solid fa-check text-brand-400"></i> Preference saved');
+      }
+    }
+
+    function toggleSetting(key) {
+      settings[key] = !settings[key];
+      saveSettings();
+      playSoundCue('click');
+      renderControls();
+      showToast('<i class="fa-solid fa-check text-brand-400"></i> Preference saved');
+    }
+
+    // Native & Web Update Checker
+    const isDesktopClient = Boolean(window.chrome && window.chrome.webview && typeof window.chrome.webview.postMessage === 'function');
+    const isAndroidClient = Boolean(window.WonderWatchAndroid && typeof window.WonderWatchAndroid.checkForUpdates === 'function');
+
+    (function initEnvBadge() {
+      const badge = document.getElementById('envBadge');
+      if (!badge) return;
+      if (isDesktopClient) {
+        badge.innerHTML = '<i class="fa-brands fa-windows text-brand-400 text-[10px]"></i> Desktop Client';
+      } else if (isAndroidClient) {
+        badge.innerHTML = '<i class="fa-brands fa-android text-brand-400 text-[10px]"></i> Android Client';
+      }
+    })();
+
+    window.__wwOnUpdateStatus = function(payload) {
+      if (!payload) return;
+      const box = document.getElementById('updateStatusBox');
+      const title = document.getElementById('updateStatusTitle');
+      const desc = document.getElementById('updateStatusDesc');
+      const pill = document.getElementById('updateVersionPill');
+      const progWrap = document.getElementById('updateProgWrap');
+      const progBar = document.getElementById('updateProgBar');
+      const progText = document.getElementById('updateProgText');
+      const actionRow = document.getElementById('updateActionRow');
+      const installBtn = document.getElementById('updateInstallBtn');
+      const dlLink = document.getElementById('updateDownloadsLink');
+      const icon = document.getElementById('settingsUpdateIcon');
+
+      box.classList.remove('hidden');
+      const curVer = payload.currentVersion ? `v${String(payload.currentVersion).replace(/^v/i, '')}` : '';
+      const latVer = payload.latestVersion ? `v${String(payload.latestVersion).replace(/^v/i, '')}` : '';
+      pill.innerText = latVer ? (curVer ? `${curVer} → ${latVer}` : latVer) : (curVer || 'Checking');
+
+      const st = payload.state || 'checking';
+      if (icon) icon.className = st === 'checking' ? 'fa-solid fa-arrows-rotate fa-spin' : 'fa-solid fa-arrows-rotate';
+
+      progWrap.classList.add('hidden');
+      actionRow.classList.add('hidden');
+      installBtn.classList.remove('hidden');
+      dlLink.classList.add('hidden');
+
+      if (st === 'checking') {
+        title.innerText = 'Checking for updates...';
+        desc.innerText = 'Contacting WonderWatch release server...';
+      } else if (st === 'available') {
+        title.innerText = `Update Available (${latVer})`;
+        desc.innerText = payload.message || 'A newer version of WonderWatch is ready to install.';
+        actionRow.classList.remove('hidden');
+      } else if (st === 'uptodate') {
+        title.innerText = "You're up to date!";
+        desc.innerText = payload.message || `WonderWatch ${curVer} is the latest version.`;
+      } else if (st === 'downloading') {
+        const pct = Math.max(0, Math.min(100, Math.round(Number(payload.progress) || 0)));
+        title.innerText = 'Downloading update...';
+        desc.innerText = 'Please keep the app open while the update downloads.';
+        progWrap.classList.remove('hidden');
+        progBar.style.width = `${pct}%`;
+        progText.innerText = `${pct}%`;
+      } else if (st === 'installing') {
+        title.innerText = 'Installing update...';
+        desc.innerText = 'Applying update and restarting...';
+        progWrap.classList.remove('hidden');
+        progBar.style.width = '100%';
+        progText.innerText = '100%';
+      } else {
+        title.innerText = 'Update Check Failed';
+        desc.innerText = payload.message || 'Could not reach the update server. Try again later.';
+      }
+    };
+
+    function startNativeUpdate() {
+      playSoundCue('click');
+      if (isDesktopClient) {
+        window.__wwOnUpdateStatus({ state: 'downloading', progress: 0 });
+        window.chrome.webview.postMessage('ww:start_update');
+      } else if (isAndroidClient && typeof window.WonderWatchAndroid.startUpdate === 'function') {
+        window.__wwOnUpdateStatus({ state: 'downloading', progress: 0 });
+        window.WonderWatchAndroid.startUpdate();
+      }
+    }
+
+    async function triggerUpdateCheck() {
+      playSoundCue('click');
+      if (isDesktopClient) {
+        window.__wwOnUpdateStatus({ state: 'checking' });
+        window.chrome.webview.postMessage('ww:check_updates');
+        return;
+      }
+      if (isAndroidClient) {
+        window.__wwOnUpdateStatus({ state: 'checking' });
+        window.WonderWatchAndroid.checkForUpdates();
+        return;
+      }
+
+      // Web browser: fetch version.json and show latest client releases
+      const box = document.getElementById('updateStatusBox');
+      const title = document.getElementById('updateStatusTitle');
+      const desc = document.getElementById('updateStatusDesc');
+      const pill = document.getElementById('updateVersionPill');
+      const actionRow = document.getElementById('updateActionRow');
+      const installBtn = document.getElementById('updateInstallBtn');
+      const dlLink = document.getElementById('updateDownloadsLink');
+      const icon = document.getElementById('settingsUpdateIcon');
+
+      box.classList.remove('hidden');
+      if (icon) icon.className = 'fa-solid fa-arrows-rotate fa-spin';
+      title.innerText = 'Checking latest versions...';
+      desc.innerText = 'Fetching WonderWatch release info...';
+      pill.innerText = 'Web';
+      actionRow.classList.add('hidden');
+
+      try {
+        const res = await fetch('./version.json?t=' + Date.now());
+        const data = await res.json();
+        const dVer = data?.desktop?.version ? `v${data.desktop.version}` : '—';
+        const aVer = data?.android?.version ? `v${data.android.version}` : '—';
+        title.innerText = 'Web App is Always Up to Date';
+        desc.innerText = `Latest Desktop App: ${dVer} • Latest Android App: ${aVer}`;
+        pill.innerText = `Desktop ${dVer}`;
+        installBtn.classList.add('hidden');
+        dlLink.classList.remove('hidden');
+        actionRow.classList.remove('hidden');
+      } catch (_) {
+        title.innerText = 'Could Not Check Versions';
+        desc.innerText = 'Unable to load version.json right now.';
+      } finally {
+        if (icon) icon.className = 'fa-solid fa-arrows-rotate';
+      }
+    }
+
+    function clearCatalogCache() {
+      playSoundCue('click');
+      let count = 0;
+      try {
+        for (let i = localStorage.length - 1; i >= 0; i--) {
+          const k = localStorage.key(i);
+          if (k && k.startsWith('ww_cache_')) {
+            localStorage.removeItem(k);
+            count++;
+          }
+        }
+      } catch (_) {}
+      showToast(`<i class="fa-solid fa-broom text-brand-400"></i> Cleared ${count} cached catalog ${count === 1 ? 'entry' : 'entries'}`);
+    }
+
+    function exportLocalBackup() {
+      playSoundCue('click');
+      try {
+        const payload = {
+          exportedAt: new Date().toISOString(),
+          settings,
+          history: JSON.parse(localStorage.getItem('ww_watch_history') || '[]'),
+          favorites: JSON.parse(localStorage.getItem('ww_favorites') || '[]'),
+          watchLater: JSON.parse(localStorage.getItem('ww_watch_later') || '[]')
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `wonderwatch-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('<i class="fa-solid fa-file-export text-brand-400"></i> Backup downloaded');
+      } catch (_) {
+        showToast('<i class="fa-solid fa-triangle-exclamation text-amber-400"></i> Could not export backup');
+      }
+    }
+
+    function resetAllSettings() {
+      settings = { ...DEFAULT_SETTINGS };
+      saveSettings();
+      playSoundCue('click');
+      renderControls();
+      showToast('<i class="fa-solid fa-rotate-left text-brand-400"></i> Settings restored to defaults');
+    }
+
+    renderControls();
+  </script>
+</body>
+</html>
