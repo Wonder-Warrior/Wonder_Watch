@@ -2253,10 +2253,10 @@
         const fallbackDur = (animeMetadata?.duration && animeMetadata.duration > 0) ? Math.floor(animeMetadata.duration * 60) : 1440;
         const durSec = rpcDurationSec > 30 ? Math.floor(rpcDurationSec) : fallbackDur;
 
-        // Detect real user seek (drift > 5s from expected local playback) instead of spamming periodic updates!
+        // Detect real user seek (only when curSec actually changed & drifted >= 5s from expected playback)
         const elapsedSinceSync = lastRpcSyncAt > 0 ? (now - lastRpcSyncAt) / 1000 : 0;
         const expectedSec = (lastRpcSec >= 0 && !lastRpcPaused) ? (lastRpcSec + elapsedSinceSync) : lastRpcSec;
-        const seeked = lastRpcSec >= 0 && Math.abs(curSec - expectedSec) >= 5;
+        const seeked = lastRpcSec >= 0 && curSec !== lastRpcSec && Math.abs(curSec - expectedSec) >= 5;
         const pauseChanged = lastRpcPaused !== null && lastRpcPaused !== rpcPaused;
         const durResolved = lastRpcDur !== durSec && rpcDurationSec > 30;
         const firstSend = lastRpcSyncAt === 0;
@@ -2274,7 +2274,7 @@
 
     async function loadPlayer(restoreFullscreen = false) {
       rpcDurationSec = 0;
-      rpcPaused = false;
+      rpcPaused = true;
       lastRpcSyncAt = 0;
       lastRpcSec = -1;
       lastRpcPaused = null;
@@ -2685,6 +2685,7 @@
             syncDiscordRpc(true);
           }
           if (typeof d.currentTime === 'number' && d.currentTime > 0) {
+            if (d.currentTime !== lastSavedTime) rpcPaused = false;
             savedResumeTime = Math.floor(d.currentTime);
             syncDiscordRpc(false);
             if (Math.abs(d.currentTime - lastSavedTime) >= 2) {
@@ -2737,6 +2738,7 @@
         }
 
         if (currentTime !== null && currentTime > 0) {
+          if (currentTime !== lastSavedTime) rpcPaused = false;
           savedResumeTime = Math.floor(currentTime);
           syncDiscordRpc(false);
           if (Math.abs(currentTime - lastSavedTime) >= 2) {

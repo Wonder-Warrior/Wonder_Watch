@@ -1545,7 +1545,7 @@ namespace WonderWatchDesktop
                     }
                     else if (!string.IsNullOrEmpty(activeRpcThumbUrl))
                     {
-                        discordRpc.UpdatePresence("Watching " + animeName, epLabel, activeRpcThumbUrl, animeName, 3);
+                        discordRpc.UpdatePresence("Watching " + animeName, epLabel, activeRpcThumbUrl, animeName, 3, 0, 0, true);
                     }
                 }
                 else
@@ -1553,7 +1553,7 @@ namespace WonderWatchDesktop
                     activeRpcAnimeId = null;
                     activeRpcThumbUrl = null;
                     activeRpcTitle = null;
-                    discordRpc.UpdatePresence("Browsing Anime", "on Wonder Watch", null, "Wonder Watch", 3);
+                    discordRpc.UpdatePresence("Browsing Anime", "on Wonder Watch", null, "Wonder Watch", 3, 0, 0, true);
                 }
             }
             catch
@@ -1581,7 +1581,7 @@ namespace WonderWatchDesktop
                                     string.Equals(activeRpcAnimeId, anilistId, StringComparison.OrdinalIgnoreCase))
                                 {
                                     activeRpcThumbUrl = raw;
-                                    discordRpc.UpdatePresence("Watching " + fallbackTitle, epLabel, raw, fallbackTitle, 3);
+                                    discordRpc.UpdatePresence("Watching " + fallbackTitle, epLabel, raw, fallbackTitle, 3, 0, 0, true);
                                 }
                             }
                             catch { }
@@ -1617,7 +1617,7 @@ namespace WonderWatchDesktop
                         {
                             activeRpcThumbUrl = coverUrl;
                             activeRpcTitle = resolvedTitle;
-                            discordRpc.UpdatePresence("Watching " + resolvedTitle, epLabel, coverUrl, resolvedTitle, 3);
+                            discordRpc.UpdatePresence("Watching " + resolvedTitle, epLabel, coverUrl, resolvedTitle, 3, 0, 0, true);
                         }
                     }
                 }
