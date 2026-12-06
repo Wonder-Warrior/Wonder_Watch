@@ -4,6 +4,7 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.IO;
 using System.IO.Pipes;
+using System.Net;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -112,6 +113,9 @@ namespace WonderWatchDesktop
         private string pendingStartupUpdateJson = null;
         private bool isDownloadingUpdate = false;
         private string anime4kMode = "off";
+        private string activeRpcAnimeId = null;
+        private string activeRpcThumbUrl = null;
+        private string activeRpcTitle = null;
 
         private static string SanitizeStartUrl(string initialUrl)
         {
@@ -1173,16 +1177,22 @@ namespace WonderWatchDesktop
                         int idx = rawRpc.IndexOf("ww:discord_rpc|", StringComparison.OrdinalIgnoreCase);
                         if (idx >= 0)
                         {
-                            string payload = rawRpc.Substring(idx + "ww:discord_rpc|".Length);
+                            string payload = rawRpc.Substring(idx + "ww:discord_rpc|".Length).Replace("\\/", "/");
                             string[] parts = payload.Split('|');
                             string titlePart = parts.Length > 0 ? parts[0].Trim() : "Anime";
                             string epPart = parts.Length > 1 ? parts[1].Trim() : "";
                             string thumbPart = parts.Length > 2 ? parts[2].Trim() : "";
                             if (string.IsNullOrEmpty(titlePart)) titlePart = "Anime";
+                            if (!string.IsNullOrEmpty(thumbPart))
+                            {
+                                activeRpcThumbUrl = thumbPart;
+                            }
+                            activeRpcTitle = titlePart;
+                            string useThumb = !string.IsNullOrEmpty(thumbPart) ? thumbPart : activeRpcThumbUrl;
                             string stateLine = !string.IsNullOrEmpty(epPart)
                                 ? "Episode " + epPart + " on Wonder Watch"
                                 : "on Wonder Watch";
-                            discordRpc.UpdatePresence("Watching " + titlePart, stateLine, thumbPart, titlePart, 3);
+                            discordRpc.UpdatePresence("Watching " + titlePart, stateLine, useThumb, titlePart, 3);
                         }
                     }
                 }
@@ -1458,20 +1468,91 @@ namespace WonderWatchDesktop
                 if (source.IndexOf("watch.html", StringComparison.OrdinalIgnoreCase) >= 0)
                 {
                     Uri parsed = new Uri(source);
+                    string rawId = ExtractQueryParam(parsed.Query, "id");
                     string rawTitle = ExtractQueryParam(parsed.Query, "title");
                     string rawEp = ExtractQueryParam(parsed.Query, "ep");
-                    string animeName = !string.IsNullOrEmpty(rawTitle) ? Uri.UnescapeDataString(rawTitle.Replace('+', ' ')) : "Anime";
+                    if (!string.Equals(activeRpcAnimeId, rawId, StringComparison.OrdinalIgnoreCase))
+                    {
+                        activeRpcAnimeId = rawId;
+                        activeRpcThumbUrl = null;
+                        activeRpcTitle = null;
+                    }
+                    string animeName = !string.IsNullOrEmpty(activeRpcTitle)
+                        ? activeRpcTitle
+                        : (!string.IsNullOrEmpty(rawTitle) ? Uri.UnescapeDataString(rawTitle.Replace('+', ' ')) : "Anime");
                     string epLabel = !string.IsNullOrEmpty(rawEp) ? "Episode " + rawEp + " on Wonder Watch" : "on Wonder Watch";
-                    discordRpc.UpdatePresence("Watching " + animeName, epLabel, null, animeName, 3);
+                    discordRpc.UpdatePresence("Watching " + animeName, epLabel, activeRpcThumbUrl, animeName, 3);
+
+                    if (string.IsNullOrEmpty(activeRpcThumbUrl) && !string.IsNullOrEmpty(rawId))
+                    {
+                        FetchAnimeThumbnailForRpcAsync(rawId, animeName, epLabel);
+                    }
                 }
                 else
                 {
+                    activeRpcAnimeId = null;
+                    activeRpcThumbUrl = null;
+                    activeRpcTitle = null;
                     discordRpc.UpdatePresence("Browsing Anime", "on Wonder Watch", null, "Wonder Watch", 3);
                 }
             }
             catch
             {
             }
+        }
+
+        private void FetchAnimeThumbnailForRpcAsync(string anilistId, string fallbackTitle, string epLabel)
+        {
+            int numericId;
+            if (!int.TryParse(anilistId, out numericId) || numericId <= 0) return;
+
+            ThreadPool.QueueUserWorkItem(delegate
+            {
+                try
+                {
+                    ServicePointManager.SecurityProtocol = (SecurityProtocolType)3072 | SecurityProtocolType.Tls12;
+                    using (WebClient wc = new WebClient())
+                    {
+                        wc.Encoding = Encoding.UTF8;
+                        wc.Headers[HttpRequestHeader.ContentType] = "application/json";
+                        wc.Headers[HttpRequestHeader.Accept] = "application/json";
+                        string body = "{\"query\":\"query($id:Int){Media(id:$id,type:ANIME){title{english romaji}coverImage{large extraLarge}}}\",\"variables\":{\"id\":" + numericId + "}}";
+                        string resp = wc.UploadString("https://graphql.anilist.co", "POST", body);
+                        if (string.IsNullOrEmpty(resp)) return;
+
+                        string coverUrl = ExtractJsonStringValue(resp, "large");
+                        if (string.IsNullOrEmpty(coverUrl)) coverUrl = ExtractJsonStringValue(resp, "extraLarge");
+                        string engTitle = ExtractJsonStringValue(resp, "english");
+                        string romTitle = ExtractJsonStringValue(resp, "romaji");
+                        string resolvedTitle = !string.IsNullOrEmpty(engTitle) ? engTitle : (!string.IsNullOrEmpty(romTitle) ? romTitle : fallbackTitle);
+
+                        if (!string.IsNullOrEmpty(coverUrl) && string.Equals(activeRpcAnimeId, anilistId, StringComparison.OrdinalIgnoreCase))
+                        {
+                            activeRpcThumbUrl = coverUrl;
+                            activeRpcTitle = resolvedTitle;
+                            discordRpc.UpdatePresence("Watching " + resolvedTitle, epLabel, coverUrl, resolvedTitle, 3);
+                        }
+                    }
+                }
+                catch { }
+            });
+        }
+
+        private static string ExtractJsonStringValue(string json, string key)
+        {
+            if (string.IsNullOrEmpty(json) || string.IsNullOrEmpty(key)) return null;
+            string token = "\"" + key + "\":\"";
+            int idx = json.IndexOf(token, StringComparison.Ordinal);
+            if (idx < 0) return null;
+            int start = idx + token.Length;
+            int end = start;
+            while (end < json.Length)
+            {
+                if (json[end] == '"' && json[end - 1] != '\\') break;
+                end++;
+            }
+            if (end <= start) return null;
+            return json.Substring(start, end - start).Replace("\\/", "/").Replace("\\\"", "\"");
         }
 
         private static string ExtractQueryParam(string query, string key)
