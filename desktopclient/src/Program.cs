@@ -1166,6 +1166,25 @@ namespace WonderWatchDesktop
                             BeginInvoke((Action)(() => SeekAllFrames(sec)));
                         }
                     }
+                    else if ((msg != null && msg.StartsWith("ww:discord_rpc|", StringComparison.OrdinalIgnoreCase)) ||
+                             json.IndexOf("ww:discord_rpc|", StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        string rawRpc = !string.IsNullOrEmpty(msg) ? msg : json.Trim().Trim('"');
+                        int idx = rawRpc.IndexOf("ww:discord_rpc|", StringComparison.OrdinalIgnoreCase);
+                        if (idx >= 0)
+                        {
+                            string payload = rawRpc.Substring(idx + "ww:discord_rpc|".Length);
+                            string[] parts = payload.Split('|');
+                            string titlePart = parts.Length > 0 ? parts[0].Trim() : "Anime";
+                            string epPart = parts.Length > 1 ? parts[1].Trim() : "";
+                            string thumbPart = parts.Length > 2 ? parts[2].Trim() : "";
+                            if (string.IsNullOrEmpty(titlePart)) titlePart = "Anime";
+                            string stateLine = !string.IsNullOrEmpty(epPart)
+                                ? "Episode " + epPart + " on Wonder Watch"
+                                : "on Wonder Watch";
+                            discordRpc.UpdatePresence("Watching " + titlePart, stateLine, thumbPart, titlePart, 3);
+                        }
+                    }
                 }
                 catch { }
             };
@@ -1442,12 +1461,12 @@ namespace WonderWatchDesktop
                     string rawTitle = ExtractQueryParam(parsed.Query, "title");
                     string rawEp = ExtractQueryParam(parsed.Query, "ep");
                     string animeName = !string.IsNullOrEmpty(rawTitle) ? Uri.UnescapeDataString(rawTitle.Replace('+', ' ')) : "Anime";
-                    string epLabel = !string.IsNullOrEmpty(rawEp) ? "Episode " + rawEp : "Streaming HD";
-                    discordRpc.UpdatePresence("Watching " + animeName, epLabel);
+                    string epLabel = !string.IsNullOrEmpty(rawEp) ? "Episode " + rawEp + " on Wonder Watch" : "on Wonder Watch";
+                    discordRpc.UpdatePresence("Watching " + animeName, epLabel, null, animeName, 3);
                 }
                 else
                 {
-                    discordRpc.UpdatePresence("Browsing Anime Catalog", "WonderWatch Desktop");
+                    discordRpc.UpdatePresence("Browsing Anime", "on Wonder Watch", null, "Wonder Watch", 3);
                 }
             }
             catch
@@ -2087,7 +2106,14 @@ namespace WonderWatchDesktop
             clientId = string.IsNullOrWhiteSpace(customId) ? DefaultClientId : customId.Trim();
         }
 
+        private const string WonderWatchIconUrl = "https://wonder-warrior.github.io/Wonder_Watch/favicon.png";
+
         public void UpdatePresence(string details, string state)
+        {
+            UpdatePresence(details, state, null, "Wonder Watch", 3);
+        }
+
+        public void UpdatePresence(string details, string state, string largeImageUrl, string largeImageText, int activityType)
         {
             if (disposed) return;
             ThreadPool.QueueUserWorkItem(delegate
@@ -2099,11 +2125,30 @@ namespace WonderWatchDesktop
                     {
                         if (!EnsureConnected()) return;
                         int pid = Process.GetCurrentProcess().Id;
+                        string imgUrl = (!string.IsNullOrWhiteSpace(largeImageUrl) &&
+                            (largeImageUrl.StartsWith("https://", StringComparison.OrdinalIgnoreCase) ||
+                             largeImageUrl.StartsWith("http://", StringComparison.OrdinalIgnoreCase)))
+                            ? largeImageUrl.Trim()
+                            : WonderWatchIconUrl;
+                        string imgText = !string.IsNullOrWhiteSpace(largeImageText) ? largeImageText.Trim() : "Wonder Watch";
+                        string assetsJson = string.Equals(imgUrl, WonderWatchIconUrl, StringComparison.OrdinalIgnoreCase)
+                            ? string.Format(
+                                "\"assets\":{{\"large_image\":\"{0}\",\"large_text\":\"{1}\"}}",
+                                EscapeJson(imgUrl),
+                                EscapeJson(imgText))
+                            : string.Format(
+                                "\"assets\":{{\"large_image\":\"{0}\",\"large_text\":\"{1}\",\"small_image\":\"{2}\",\"small_text\":\"Wonder Watch\"}}",
+                                EscapeJson(imgUrl),
+                                EscapeJson(imgText),
+                                EscapeJson(WonderWatchIconUrl));
+
                         string json = string.Format(
-                            "{{\"cmd\":\"SET_ACTIVITY\",\"args\":{{\"pid\":{0},\"activity\":{{\"details\":\"{1}\",\"state\":\"{2}\",\"timestamps\":{{\"start\":{3}}}}}}},\"nonce\":\"{4}\"}}",
+                            "{{\"cmd\":\"SET_ACTIVITY\",\"args\":{{\"pid\":{0},\"activity\":{{\"type\":{1},\"details\":\"{2}\",\"state\":\"{3}\",{4},\"timestamps\":{{\"start\":{5}}}}}}},\"nonce\":\"{6}\"}}",
                             pid,
+                            activityType,
                             EscapeJson(details),
                             EscapeJson(state),
+                            assetsJson,
                             sessionStartEpoch,
                             Guid.NewGuid().ToString("N")
                         );

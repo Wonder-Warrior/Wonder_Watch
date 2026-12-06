@@ -2234,7 +2234,18 @@
       }
     });
 
+    function syncDiscordRpc() {
+      try {
+        if (window.chrome && window.chrome.webview && typeof window.chrome.webview.postMessage === 'function') {
+          const cleanTitle = String(animeTitle || 'Anime').replace(/\|/g, ' ').trim();
+          const coverUrl = animeMetadata?.coverImage?.large || animeMetadata?.coverImage?.extraLarge || animeMetadata?.coverImage?.medium || '';
+          window.chrome.webview.postMessage(`ww:discord_rpc|${cleanTitle}|${currentEpisode}|${coverUrl}`);
+        }
+      } catch (_) {}
+    }
+
     async function loadPlayer(restoreFullscreen = false) {
+      syncDiscordRpc();
       const currentFsEl = getActiveFullscreenEl();
       const isDesktopClient = Boolean(window.chrome && window.chrome.webview && typeof window.chrome.webview.postMessage === 'function');
       const isAndroidClient = Boolean(window.WonderWatchAndroid && typeof window.WonderWatchAndroid.simulatePlayerFullscreen === 'function');
@@ -3037,6 +3048,7 @@
             animeTitle = realTitle;
             document.getElementById('animeTitle').innerText = animeTitle;
           }
+          syncDiscordRpc();
 
           // Index AniList streamingEpisodes by episode number so thumbnails/titles align accurately
           indexStreamingEpisodes(media.streamingEpisodes);
