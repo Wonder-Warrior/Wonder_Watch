@@ -2234,18 +2234,36 @@
       }
     });
 
-    function syncDiscordRpc() {
+    let rpcDurationSec = 0;
+    let rpcPaused = false;
+    let lastRpcSyncAt = 0;
+    let lastRpcSec = -1;
+    let lastRpcPaused = null;
+
+    function syncDiscordRpc(force = false) {
       try {
-        if (window.chrome && window.chrome.webview && typeof window.chrome.webview.postMessage === 'function') {
-          const cleanTitle = String(animeTitle || 'Anime').replace(/\|/g, ' ').trim();
-          const coverUrl = animeMetadata?.coverImage?.large || animeMetadata?.coverImage?.extraLarge || animeMetadata?.coverImage?.medium || '';
-          window.chrome.webview.postMessage(`ww:discord_rpc|${cleanTitle}|${currentEpisode}|${coverUrl}`);
-        }
+        if (!window.chrome || !window.chrome.webview || typeof window.chrome.webview.postMessage !== 'function') return;
+        const now = Date.now();
+        const curSec = Math.max(0, Math.floor(Number(savedResumeTime) || 0));
+        const fallbackDur = (animeMetadata?.duration && animeMetadata.duration > 0) ? Math.floor(animeMetadata.duration * 60) : 1440;
+        const durSec = rpcDurationSec > 30 ? Math.floor(rpcDurationSec) : fallbackDur;
+        const jumped = lastRpcSec >= 0 && Math.abs(curSec - lastRpcSec) >= 6;
+        const pauseChanged = lastRpcPaused !== null && lastRpcPaused !== rpcPaused;
+        if (!force && !jumped && !pauseChanged && (now - lastRpcSyncAt) < 15000) return;
+
+        lastRpcSyncAt = now;
+        lastRpcSec = curSec;
+        lastRpcPaused = rpcPaused;
+        const cleanTitle = String(animeTitle || 'Anime').replace(/\|/g, ' ').trim();
+        const coverUrl = animeMetadata?.coverImage?.large || animeMetadata?.coverImage?.extraLarge || animeMetadata?.coverImage?.medium || '';
+        window.chrome.webview.postMessage(`ww:discord_rpc|${cleanTitle}|${currentEpisode}|${coverUrl}|${curSec}|${durSec}|${rpcPaused ? 1 : 0}`);
       } catch (_) {}
     }
 
     async function loadPlayer(restoreFullscreen = false) {
-      syncDiscordRpc();
+      rpcDurationSec = 0;
+      rpcPaused = false;
+      syncDiscordRpc(true);
       const currentFsEl = getActiveFullscreenEl();
       const isDesktopClient = Boolean(window.chrome && window.chrome.webview && typeof window.chrome.webview.postMessage === 'function');
       const isAndroidClient = Boolean(window.WonderWatchAndroid && typeof window.WonderWatchAndroid.simulatePlayerFullscreen === 'function');
@@ -2613,8 +2631,15 @@
 
         // Handle universal video timestamp sync & episode-end events from native injected player helper (e.g. VidNest / VidLink)
         if (data.source === 'wonderwatch_time' && isAnime4kSupportedClient() && event.source && event.source !== window) {
+          if (typeof data.duration === 'number' && data.duration > 30) {
+            rpcDurationSec = Math.floor(data.duration);
+          }
+          if (typeof data.paused === 'boolean') {
+            rpcPaused = data.paused;
+          }
           if (typeof data.currentTime === 'number' && data.currentTime > 0) {
             savedResumeTime = Math.floor(data.currentTime);
+            syncDiscordRpc(false);
             if (Math.abs(data.currentTime - lastSavedTime) >= 2) {
               lastSavedTime = data.currentTime;
               autoSaveProgress(savedResumeTime);
@@ -2633,8 +2658,19 @@
         // Handle AniEmbed v1 official bridge events
         if (data.source === 'aniembed' && data.type === 'event') {
           const d = data.data || {};
+          if (typeof d.duration === 'number' && d.duration > 30) {
+            rpcDurationSec = Math.floor(d.duration);
+          }
+          if (data.name === 'pause') {
+            rpcPaused = true;
+            syncDiscordRpc(true);
+          } else if (data.name === 'play' || data.name === 'playing') {
+            rpcPaused = false;
+            syncDiscordRpc(true);
+          }
           if (typeof d.currentTime === 'number' && d.currentTime > 0) {
             savedResumeTime = Math.floor(d.currentTime);
+            syncDiscordRpc(false);
             if (Math.abs(d.currentTime - lastSavedTime) >= 2) {
               lastSavedTime = d.currentTime;
               autoSaveProgress(savedResumeTime);
@@ -2672,8 +2708,21 @@
           currentTime = data.seconds;
         }
 
+        const evDur = data.duration || data.data?.duration || data.payload?.duration || data.progress?.duration || 0;
+        if (typeof evDur === 'number' && evDur > 30) {
+          rpcDurationSec = Math.floor(evDur);
+        }
+        if (eventType === 'pause' || eventType === 'paused' || eventType === 'aniembed:pause') {
+          rpcPaused = true;
+          syncDiscordRpc(true);
+        } else if (eventType === 'play' || eventType === 'playing' || eventType === 'aniembed:play') {
+          rpcPaused = false;
+          syncDiscordRpc(true);
+        }
+
         if (currentTime !== null && currentTime > 0) {
           savedResumeTime = Math.floor(currentTime);
+          syncDiscordRpc(false);
           if (Math.abs(currentTime - lastSavedTime) >= 2) {
             lastSavedTime = currentTime;
             autoSaveProgress(savedResumeTime);
@@ -3048,7 +3097,7 @@
             animeTitle = realTitle;
             document.getElementById('animeTitle').innerText = animeTitle;
           }
-          syncDiscordRpc();
+          syncDiscordRpc(true);
 
           // Index AniList streamingEpisodes by episode number so thumbnails/titles align accurately
           indexStreamingEpisodes(media.streamingEpisodes);

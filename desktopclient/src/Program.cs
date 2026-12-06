@@ -1182,6 +1182,12 @@ namespace WonderWatchDesktop
                             string titlePart = parts.Length > 0 ? parts[0].Trim() : "Anime";
                             string epPart = parts.Length > 1 ? parts[1].Trim() : "";
                             string thumbPart = parts.Length > 2 ? parts[2].Trim() : "";
+                            int curSec = 0;
+                            int durSec = 0;
+                            if (parts.Length > 3) int.TryParse(parts[3].Trim(), out curSec);
+                            if (parts.Length > 4) int.TryParse(parts[4].Trim(), out durSec);
+                            bool isPaused = parts.Length > 5 && (parts[5].Trim() == "1" || parts[5].Trim().Equals("true", StringComparison.OrdinalIgnoreCase));
+
                             if (string.IsNullOrEmpty(titlePart)) titlePart = "Anime";
                             if (!string.IsNullOrEmpty(thumbPart))
                             {
@@ -1189,10 +1195,34 @@ namespace WonderWatchDesktop
                             }
                             activeRpcTitle = titlePart;
                             string useThumb = !string.IsNullOrEmpty(thumbPart) ? thumbPart : activeRpcThumbUrl;
-                            string stateLine = !string.IsNullOrEmpty(epPart)
-                                ? "Episode " + epPart + " on Wonder Watch"
-                                : "on Wonder Watch";
-                            discordRpc.UpdatePresence("Watching " + titlePart, stateLine, useThumb, titlePart, 3);
+
+                            long nowEpoch = (long)(DateTime.UtcNow - new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalSeconds;
+                            long startEp = 0;
+                            long endEp = 0;
+                            string stateLine;
+                            if (isPaused && curSec > 0)
+                            {
+                                string tsStr = FormatRpcTimestamp(curSec);
+                                stateLine = !string.IsNullOrEmpty(epPart)
+                                    ? "Episode " + epPart + " • Paused at " + tsStr
+                                    : "Paused at " + tsStr + " on Wonder Watch";
+                            }
+                            else
+                            {
+                                stateLine = !string.IsNullOrEmpty(epPart)
+                                    ? "Episode " + epPart + " on Wonder Watch"
+                                    : "on Wonder Watch";
+                                if (durSec > 10 && curSec >= 0 && curSec <= durSec)
+                                {
+                                    startEp = nowEpoch - curSec;
+                                    endEp = startEp + durSec;
+                                }
+                                else if (curSec > 0)
+                                {
+                                    startEp = nowEpoch - curSec;
+                                }
+                            }
+                            discordRpc.UpdatePresence("Watching " + titlePart, stateLine, useThumb, titlePart, 3, startEp, endEp, isPaused);
                         }
                     }
                 }
@@ -1563,6 +1593,17 @@ namespace WonderWatchDesktop
                 }
                 catch { }
             });
+        }
+
+        private static string FormatRpcTimestamp(int totalSec)
+        {
+            if (totalSec < 0) totalSec = 0;
+            int h = totalSec / 3600;
+            int m = (totalSec % 3600) / 60;
+            int s = totalSec % 60;
+            return h > 0
+                ? string.Format("{0}:{1:D2}:{2:D2}", h, m, s)
+                : string.Format("{0:D2}:{1:D2}", m, s);
         }
 
         private static string ExtractJsonStringValue(string json, string key)
@@ -2218,10 +2259,15 @@ namespace WonderWatchDesktop
 
         public void UpdatePresence(string details, string state)
         {
-            UpdatePresence(details, state, null, "Wonder Watch", 3);
+            UpdatePresence(details, state, null, "Wonder Watch", 3, 0, 0, false);
         }
 
         public void UpdatePresence(string details, string state, string largeImageUrl, string largeImageText, int activityType)
+        {
+            UpdatePresence(details, state, largeImageUrl, largeImageText, activityType, 0, 0, false);
+        }
+
+        public void UpdatePresence(string details, string state, string largeImageUrl, string largeImageText, int activityType, long startEpoch, long endEpoch, bool omitTimestamps)
         {
             if (disposed) return;
             ThreadPool.QueueUserWorkItem(delegate
@@ -2250,14 +2296,28 @@ namespace WonderWatchDesktop
                                 EscapeJson(imgText),
                                 EscapeJson(WonderWatchIconUrl));
 
+                        string tsJson = "";
+                        if (!omitTimestamps)
+                        {
+                            if (startEpoch > 0 && endEpoch > startEpoch)
+                            {
+                                tsJson = string.Format(",\"timestamps\":{{\"start\":{0},\"end\":{1}}}", startEpoch, endEpoch);
+                            }
+                            else
+                            {
+                                long useStart = startEpoch > 0 ? startEpoch : sessionStartEpoch;
+                                tsJson = string.Format(",\"timestamps\":{{\"start\":{0}}}", useStart);
+                            }
+                        }
+
                         string json = string.Format(
-                            "{{\"cmd\":\"SET_ACTIVITY\",\"args\":{{\"pid\":{0},\"activity\":{{\"type\":{1},\"details\":\"{2}\",\"state\":\"{3}\",{4},\"timestamps\":{{\"start\":{5}}}}}}},\"nonce\":\"{6}\"}}",
+                            "{{\"cmd\":\"SET_ACTIVITY\",\"args\":{{\"pid\":{0},\"activity\":{{\"type\":{1},\"details\":\"{2}\",\"state\":\"{3}\",{4}{5}}}}},\"nonce\":\"{6}\"}}",
                             pid,
                             activityType,
                             EscapeJson(details),
                             EscapeJson(state),
                             assetsJson,
-                            sessionStartEpoch,
+                            tsJson,
                             Guid.NewGuid().ToString("N")
                         );
                         WriteFrame(1, json);
