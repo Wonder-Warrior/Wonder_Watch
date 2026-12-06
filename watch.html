@@ -2239,23 +2239,35 @@
     let lastRpcSyncAt = 0;
     let lastRpcSec = -1;
     let lastRpcPaused = null;
+    let lastRpcDur = 0;
 
     function syncDiscordRpc(force = false) {
       try {
         if (!window.chrome || !window.chrome.webview || typeof window.chrome.webview.postMessage !== 'function') return;
+        const coverUrl = animeMetadata?.coverImage?.large || animeMetadata?.coverImage?.extraLarge || animeMetadata?.coverImage?.medium || '';
+        // Wait until cover thumbnail is available so the first Discord update is never broken
+        if (!coverUrl) return;
+
         const now = Date.now();
         const curSec = Math.max(0, Math.floor(Number(savedResumeTime) || 0));
         const fallbackDur = (animeMetadata?.duration && animeMetadata.duration > 0) ? Math.floor(animeMetadata.duration * 60) : 1440;
         const durSec = rpcDurationSec > 30 ? Math.floor(rpcDurationSec) : fallbackDur;
-        const jumped = lastRpcSec >= 0 && Math.abs(curSec - lastRpcSec) >= 6;
+
+        // Detect real user seek (drift > 5s from expected local playback) instead of spamming periodic updates!
+        const elapsedSinceSync = lastRpcSyncAt > 0 ? (now - lastRpcSyncAt) / 1000 : 0;
+        const expectedSec = (lastRpcSec >= 0 && !lastRpcPaused) ? (lastRpcSec + elapsedSinceSync) : lastRpcSec;
+        const seeked = lastRpcSec >= 0 && Math.abs(curSec - expectedSec) >= 5;
         const pauseChanged = lastRpcPaused !== null && lastRpcPaused !== rpcPaused;
-        if (!force && !jumped && !pauseChanged && (now - lastRpcSyncAt) < 15000) return;
+        const durResolved = lastRpcDur !== durSec && rpcDurationSec > 30;
+        const firstSend = lastRpcSyncAt === 0;
+
+        if (!force && !firstSend && !seeked && !pauseChanged && !durResolved) return;
 
         lastRpcSyncAt = now;
         lastRpcSec = curSec;
         lastRpcPaused = rpcPaused;
+        lastRpcDur = durSec;
         const cleanTitle = String(animeTitle || 'Anime').replace(/\|/g, ' ').trim();
-        const coverUrl = animeMetadata?.coverImage?.large || animeMetadata?.coverImage?.extraLarge || animeMetadata?.coverImage?.medium || '';
         window.chrome.webview.postMessage(`ww:discord_rpc|${cleanTitle}|${currentEpisode}|${coverUrl}|${curSec}|${durSec}|${rpcPaused ? 1 : 0}`);
       } catch (_) {}
     }
@@ -2263,7 +2275,11 @@
     async function loadPlayer(restoreFullscreen = false) {
       rpcDurationSec = 0;
       rpcPaused = false;
-      syncDiscordRpc(true);
+      lastRpcSyncAt = 0;
+      lastRpcSec = -1;
+      lastRpcPaused = null;
+      lastRpcDur = 0;
+      if (animeMetadata) syncDiscordRpc(true);
       const currentFsEl = getActiveFullscreenEl();
       const isDesktopClient = Boolean(window.chrome && window.chrome.webview && typeof window.chrome.webview.postMessage === 'function');
       const isAndroidClient = Boolean(window.WonderWatchAndroid && typeof window.WonderWatchAndroid.simulatePlayerFullscreen === 'function');

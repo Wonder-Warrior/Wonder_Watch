@@ -1537,11 +1537,15 @@ namespace WonderWatchDesktop
                         ? activeRpcTitle
                         : (!string.IsNullOrEmpty(rawTitle) ? Uri.UnescapeDataString(rawTitle.Replace('+', ' ')) : "Anime");
                     string epLabel = !string.IsNullOrEmpty(rawEp) ? "Episode " + rawEp + " on Wonder Watch" : "on Wonder Watch";
-                    discordRpc.UpdatePresence("Watching " + animeName, epLabel, activeRpcThumbUrl, animeName, 3);
 
+                    // Don't burn Discord's rate limit with a premature null-thumbnail update; fetch the cover first!
                     if (string.IsNullOrEmpty(activeRpcThumbUrl) && !string.IsNullOrEmpty(rawId))
                     {
                         FetchAnimeThumbnailForRpcAsync(rawId, animeName, epLabel);
+                    }
+                    else if (!string.IsNullOrEmpty(activeRpcThumbUrl))
+                    {
+                        discordRpc.UpdatePresence("Watching " + animeName, epLabel, activeRpcThumbUrl, animeName, 3);
                     }
                 }
                 else
