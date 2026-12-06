@@ -23,24 +23,19 @@
         '<linearGradient id="wwGold" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#ffe57f"/><stop offset="100%" stop-color="#ffb703"/></linearGradient>' +
         '<filter id="wwGlow"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>' +
       '</defs>' +
-      /* Magic Reins */
       '<path d="M74 34 Q118 42 162 28" stroke="#ffd166" stroke-width="1.3" stroke-dasharray="3 2" opacity="0.85"/>' +
-      /* Gift Sack */
       '<ellipse cx="32" cy="27" rx="11" ry="12" fill="#2d6a4f" stroke="#52b788" stroke-width="1.2"/>' +
       '<rect x="24" y="16" width="7" height="7" rx="1.5" fill="#ffd166" transform="rotate(-14 24 16)"/>' +
       '<rect x="33" y="15" width="6" height="6" rx="1.2" fill="#4cc9f0" transform="rotate(12 33 15)"/>' +
-      /* Santa */
       '<circle cx="52" cy="22" r="6" fill="#ffddd2"/>' +
       '<path d="M46 21 Q52 10 60 19 Z" fill="#ff3b5c"/>' +
       '<circle cx="61" cy="18" r="2.3" fill="#ffffff"/>' +
       '<path d="M46 24 Q52 33 58 24 Q55 28 52 28 Q49 28 46 24 Z" fill="#ffffff"/>' +
       '<path d="M44 36 Q52 26 60 36 Z" fill="#e63946"/>' +
-      /* Sleigh Body & Gold Runners */
       '<path d="M16 32 Q20 48 42 48 L68 48 Q78 48 80 35 L72 34 Q68 40 58 40 L30 40 Q24 40 22 32 Z" fill="url(#wwSleighRed)" stroke="#ffd166" stroke-width="1.4"/>' +
       '<path d="M14 54 Q46 56 80 53 Q88 52 90 45" stroke="url(#wwGold)" stroke-width="2.6" stroke-linecap="round"/>' +
       '<line x1="30" y1="48" x2="28" y2="54" stroke="#ffd166" stroke-width="2"/>' +
       '<line x1="62" y1="48" x2="64" y2="53" stroke="#ffd166" stroke-width="2"/>' +
-      /* Back Reindeer */
       '<g class="ww-deer-back" transform="translate(108, 18)">' +
         '<ellipse cx="18" cy="16" rx="11" ry="6" fill="#8d5524"/>' +
         '<path d="M26 14 L33 6 L37 9 L31 18 Z" fill="#8d5524"/>' +
@@ -48,7 +43,6 @@
         '<path d="M33 3 L31 -3 M34 3 L37 -2" stroke="#d4a373" stroke-width="1.3" stroke-linecap="round"/>' +
         '<path d="M11 20 L6 30 M16 21 L18 31 M24 20 L31 29" stroke="#6f3f18" stroke-width="2.2" stroke-linecap="round"/>' +
       '</g>' +
-      /* Lead Reindeer (Rudolph!) */
       '<g class="ww-deer-front" transform="translate(152, 12)">' +
         '<ellipse cx="19" cy="17" rx="12" ry="6.5" fill="#a46434"/>' +
         '<path d="M27 15 L35 6 L39 9 L33 19 Z" fill="#a46434"/>' +
@@ -59,15 +53,22 @@
       '</g>' +
     '</svg>';
 
-  function playFestiveChime(freq, dur) {
+  function getAudioCtx() {
     try {
       var s = JSON.parse(localStorage.getItem('ww_settings_v1') || '{}');
-      if (s && s.soundCues === false) return;
+      if (s && s.soundCues === false) return null;
       var Ctx = window.AudioContext || window.webkitAudioContext;
-      if (!Ctx) return;
+      if (!Ctx || !xmasState) return null;
       if (!xmasState._actx) xmasState._actx = new Ctx();
-      var ctx = xmasState._actx;
-      if (ctx.state === 'suspended') ctx.resume().catch(function() {});
+      if (xmasState._actx.state === 'suspended') xmasState._actx.resume().catch(function() {});
+      return xmasState._actx;
+    } catch (_) { return null; }
+  }
+
+  function playFestiveChime(freq, dur) {
+    try {
+      var ctx = getAudioCtx();
+      if (!ctx) return;
       var now = ctx.currentTime;
       var osc = ctx.createOscillator();
       var osc2 = ctx.createOscillator();
@@ -85,6 +86,61 @@
       osc2.start(now);
       osc.stop(now + (dur || 0.35));
       osc2.stop(now + (dur || 0.35));
+    } catch (_) {}
+  }
+
+  function playSnowBrushSound(intensity) {
+    try {
+      if (!xmasState) return;
+      var nowMs = performance.now();
+      if (nowMs - (xmasState._lastBrushSnd || 0) < 95) return;
+      xmasState._lastBrushSnd = nowMs;
+      var ctx = getAudioCtx();
+      if (!ctx) return;
+      var dur = 0.11;
+      var sampleCount = Math.floor(ctx.sampleRate * dur);
+      var buf = ctx.createBuffer(1, sampleCount, ctx.sampleRate);
+      var ch = buf.getChannelData(0);
+      for (var i = 0; i < sampleCount; i++) {
+        ch[i] = (Math.random() * 2 - 1) * (1 - i / sampleCount);
+      }
+      var src = ctx.createBufferSource();
+      src.buffer = buf;
+      var filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(1800 + Math.random() * 1200, ctx.currentTime);
+      filter.Q.setValueAtTime(1.1, ctx.currentTime);
+      var gain = ctx.createGain();
+      var vol = Math.min(0.11, 0.045 + (intensity || 0.5) * 0.06);
+      gain.gain.setValueAtTime(vol, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      src.start();
+    } catch (_) {}
+  }
+
+  function playIceBreakSound() {
+    try {
+      var ctx = getAudioCtx();
+      if (!ctx) return;
+      var now = ctx.currentTime;
+      // Crisp snap + glassy crystal tinkle
+      var freqs = [2450 + Math.random() * 450, 3600 + Math.random() * 600, 1750 + Math.random() * 300];
+      freqs.forEach(function(f, idx) {
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = idx === 0 ? 'triangle' : 'sine';
+        osc.frequency.setValueAtTime(f, now + idx * 0.018);
+        osc.frequency.exponentialRampToValueAtTime(f * 0.72, now + 0.14 + idx * 0.03);
+        gain.gain.setValueAtTime(idx === 0 ? 0.09 : 0.055, now + idx * 0.018);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.16 + idx * 0.04);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + idx * 0.018);
+        osc.stop(now + 0.18 + idx * 0.04);
+      });
     } catch (_) {}
   }
 
@@ -112,7 +168,9 @@
       'ww-xmas-css',
       'ww-xmas-aurora',
       'ww-xmas-hero-frost',
-      'ww-xmas-logo-hat'
+      'ww-xmas-logo-hat',
+      'ww-xmas-roof-hitbox',
+      'ww-xmas-fireplace'
     ].forEach(function(id) {
       var el = document.getElementById(id);
       if (el) el.remove();
@@ -141,10 +199,10 @@
     var depth = Math.random();
     return {
       x: Math.random() * w,
-      y: startTop ? (-10 - Math.random() * 120) : (Math.random() * h),
-      r: isBlizzardExtra ? (2.0 + depth * 4.6) : (1.8 + depth * 4.0),
-      vy: isBlizzardExtra ? (2.4 + depth * 3.8) : (0.7 + depth * 1.45),
-      vx: isBlizzardExtra ? (2.2 + Math.random() * 2.8) : ((Math.random() - 0.5) * 0.5),
+      y: startTop ? (-10 - Math.random() * 140) : (Math.random() * h),
+      r: isBlizzardExtra ? (2.0 + depth * 4.8) : (1.8 + depth * 4.0),
+      vy: isBlizzardExtra ? (2.5 + depth * 4.0) : (0.7 + depth * 1.45),
+      vx: isBlizzardExtra ? (2.4 + Math.random() * 3.0) : ((Math.random() - 0.5) * 0.5),
       pushX: 0,
       pushY: 0,
       wobble: Math.random() * Math.PI * 2,
@@ -168,12 +226,13 @@
     var isWatch = Boolean(document.getElementById('playerFrame'));
     var isMobile = window.innerWidth < 768;
 
-    var ROOF_BINS = 72;
+    var ROOF_BINS = 80;
     var roofHeights = new Float32Array(ROOF_BINS);
-    // Start with a subtle natural dusting on the player roof so it looks cozy right away
+    // Start with a cozy, full-width sculpted snow cap all the way across the player
     for (var rb = 0; rb < ROOF_BINS; rb++) {
-      var edgeFade = Math.sin((rb / (ROOF_BINS - 1)) * Math.PI);
-      roofHeights[rb] = edgeFade * (3.5 + Math.sin(rb * 0.45) * 1.2);
+      var t = rb / (ROOF_BINS - 1);
+      var softEnd = Math.min(1, Math.min(t * 14, (1 - t) * 14));
+      roofHeights[rb] = softEnd * (7.5 + Math.sin(t * Math.PI * 3.5) * 2.5 + Math.cos(t * Math.PI * 7) * 1.2);
     }
 
     var state = {
@@ -195,16 +254,22 @@
       embers: [],
       roofHeights: roofHeights,
       roofIcicles: [],
+      fallingIcicles: [],
+      _lastBrushSnd: 0,
       _actx: null
     };
     xmasState = state;
 
-    for (var ic = 0; ic < 14; ic++) {
+    // Bigger, breakable crystal icicles spanning the full player width
+    for (var ic = 0; ic < 16; ic++) {
+      var uPos = 0.03 + (ic / 15) * 0.94 + (Math.random() - 0.5) * 0.025;
+      var maxL = 22 + Math.random() * 20;
       state.roofIcicles.push({
-        u: 0.04 + (ic / 13) * 0.92 + (Math.random() - 0.5) * 0.03,
-        maxLen: 8 + Math.random() * 14,
-        len: 4 + Math.random() * 5,
-        w: 2.2 + Math.random() * 2.2
+        u: Math.max(0.02, Math.min(0.98, uPos)),
+        maxLen: maxL,
+        len: maxL * (0.55 + Math.random() * 0.35),
+        w: 3.4 + Math.random() * 2.8,
+        broken: false
       });
     }
 
@@ -222,21 +287,24 @@
       '#ww-xmas-santa{position:fixed;top:54px;left:-220px;z-index:9992;cursor:pointer;user-select:none;filter:drop-shadow(0 0 14px rgba(255,215,90,0.75)) drop-shadow(0 0 26px rgba(255,59,92,0.4));transition:filter 0.2s ease;}' +
       '#ww-xmas-santa:hover{filter:drop-shadow(0 0 22px rgba(255,225,120,0.95)) drop-shadow(0 0 36px rgba(255,59,92,0.7));}' +
       '#ww-xmas-santa .ww-deer-front{animation:wwGallop 0.55s ease-in-out infinite alternate;transform-origin:170px 28px;}' +
-      '#ww-xmas-santa .ww-deer-back{animation:wwGallop 0.55s ease-in-out 0.2s infinite alternate;transform-origin:125px 30px;}' +
+      '#ww-xmas-santa .ww-deer-back{animation:wwGallopBack 0.55s ease-in-out 0.2s infinite alternate;transform-origin:125px 30px;}' +
       '@keyframes wwGallop{0%{transform:translate(152px,12px) rotate(-4deg);}100%{transform:translate(152px,8px) rotate(5deg);}}' +
-      '#ww-xmas-santa .ww-deer-back{animation-name:wwGallopBack;}' +
       '@keyframes wwGallopBack{0%{transform:translate(108px,18px) rotate(-3deg);}100%{transform:translate(108px,14px) rotate(4deg);}}' +
-      /* Index: Northern Lights Aurora */
       '#ww-xmas-aurora{position:fixed;top:0;left:0;right:0;height:420px;pointer-events:none;z-index:0;opacity:0.44;background:radial-gradient(ellipse 65% 50% at 20% 10%,rgba(46,230,118,0.28),transparent 70%),radial-gradient(ellipse 55% 45% at 78% 15%,rgba(255,59,92,0.25),transparent 70%),radial-gradient(ellipse 50% 40% at 50% 0%,rgba(92,225,255,0.22),transparent 65%);animation:wwAuroraShift 12s ease-in-out infinite alternate;}' +
       '@keyframes wwAuroraShift{0%{transform:translateX(-3%) scaleY(1);opacity:0.35;}100%{transform:translateX(3%) scaleY(1.12);opacity:0.54;}}' +
       '#ww-xmas-hero-frost{position:absolute;top:0;left:0;right:0;height:14px;pointer-events:none;z-index:20;background:linear-gradient(180deg,rgba(240,250,255,0.24) 0%,rgba(200,235,255,0.06) 65%,transparent 100%);border-top:2px solid rgba(255,255,255,0.35);border-radius:1.5rem 1.5rem 0 0;}' +
       '.group:hover{border-color:rgba(255,215,120,0.45) !important;}' +
-      /* Watch: Cozy Fireside Theater Glow */
       '.ww-player-shell{box-shadow:0 0 48px -8px rgba(255,95,55,0.35),0 0 90px -20px rgba(255,59,92,0.28),0 24px 60px rgba(0,0,0,0.85) !important;border-color:rgba(255,140,90,0.35) !important;animation:wwFiresideGlow 4.5s ease-in-out infinite alternate;}' +
-      '@keyframes wwFiresideGlow{0%{box-shadow:0 0 42px -8px rgba(255,95,55,0.28),0 0 80px -20px rgba(255,59,92,0.22),0 24px 60px rgba(0,0,0,0.85);}100%{box-shadow:0 0 58px -6px rgba(255,140,65,0.44),0 0 105px -16px rgba(255,59,92,0.34),0 24px 60px rgba(0,0,0,0.85);}}';
+      '@keyframes wwFiresideGlow{0%{box-shadow:0 0 42px -8px rgba(255,95,55,0.28),0 0 80px -20px rgba(255,59,92,0.22),0 24px 60px rgba(0,0,0,0.85);}100%{box-shadow:0 0 58px -6px rgba(255,140,65,0.44),0 0 105px -16px rgba(255,59,92,0.34),0 24px 60px rgba(0,0,0,0.85);}}' +
+      '#ww-xmas-roof-hitbox{position:fixed;z-index:9991;pointer-events:auto;cursor:grab;background:transparent;}' +
+      '#ww-xmas-fireplace{position:relative;max-width:460px;margin:28px auto 12px;padding:0 16px;text-align:center;user-select:none;cursor:pointer;z-index:20;}' +
+      '#ww-xmas-fireplace .ww-flame{transform-origin:50% 100%;animation:wwFlameFlicker 0.65s ease-in-out infinite alternate;}' +
+      '#ww-xmas-fireplace .ww-flame-2{transform-origin:50% 100%;animation:wwFlameFlicker 0.52s ease-in-out 0.15s infinite alternate;}' +
+      '#ww-xmas-fireplace .ww-flame-3{transform-origin:50% 100%;animation:wwFlameFlicker 0.78s ease-in-out 0.3s infinite alternate;}' +
+      '@keyframes wwFlameFlicker{0%{transform:scaleY(0.92) scaleX(1.03) skewX(-2deg);opacity:0.9;}100%{transform:scaleY(1.12) scaleX(0.95) skewX(2.5deg);opacity:1;}}';
     document.head.appendChild(css);
 
-    // 2. Snowfall + Roof + Embers Canvas
+    // 2. Snowfall + Roof + Icicles + Embers Canvas
     var canvas = document.createElement('canvas');
     canvas.id = 'ww-xmas-canvas';
     document.body.appendChild(canvas);
@@ -256,13 +324,84 @@
     }
 
     if (isWatch) {
-      for (var em = 0; em < (isMobile ? 12 : 24); em++) {
+      // Interactive roof hitbox strip spanning both above AND slightly below the player's top snowline
+      // so the iframe doesn't swallow mouse movement when brushing snow or snapping icicles!
+      var roofHitbox = document.createElement('div');
+      roofHitbox.id = 'ww-xmas-roof-hitbox';
+      roofHitbox.title = 'Swipe to brush snow or snap icicles!';
+      document.body.appendChild(roofHitbox);
+
+      // Cozy Animated Fireplace at the bottom of the watch page (real source of rising embers!)
+      var fp = document.createElement('div');
+      fp.id = 'ww-xmas-fireplace';
+      fp.title = 'Click to stoke the fire!';
+      fp.innerHTML =
+        '<div style="position:relative;display:inline-block;width:100%;max-width:380px;filter:drop-shadow(0 -8px 28px rgba(255,105,35,0.35));">' +
+          '<svg viewBox="0 0 360 155" width="100%" height="auto" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+            '<defs>' +
+              '<radialGradient id="wwFireGlow" cx="50%" cy="75%" r="55%"><stop offset="0%" stop-color="#ffae34" stop-opacity="0.72"/><stop offset="55%" stop-color="#ff4d1a" stop-opacity="0.28"/><stop offset="100%" stop-color="#ff4d1a" stop-opacity="0"/></radialGradient>' +
+              '<linearGradient id="wwMantel" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#5c3420"/><stop offset="100%" stop-color="#331a0e"/></linearGradient>' +
+              '<linearGradient id="wwBrick" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#4a1f1b"/><stop offset="100%" stop-color="#27100e"/></linearGradient>' +
+            '</defs>' +
+            /* Ambient glow behind flames */
+            '<ellipse cx="180" cy="112" rx="115" ry="62" fill="url(#wwFireGlow)"/>' +
+            /* Brick Chimney & Sides */
+            '<rect x="44" y="34" width="272" height="118" rx="8" fill="url(#wwBrick)" stroke="#692f29" stroke-width="1.5"/>' +
+            /* Brick texture lines */
+            '<path d="M44 58 H316 M44 82 H102 M258 82 H316 M44 106 H102 M258 106 H316 M44 130 H102 M258 130 H316" stroke="#220c0a" stroke-width="1.5" opacity="0.6"/>' +
+            /* Wooden Mantelpiece + Snow Garland */
+            '<rect x="26" y="20" width="308" height="18" rx="6" fill="url(#wwMantel)" stroke="#824d31" stroke-width="1.5"/>' +
+            '<path d="M36 22 Q90 30 140 21 Q185 29 235 21 Q285 29 324 22" stroke="#2d6a4f" stroke-width="5" stroke-linecap="round"/>' +
+            '<circle cx="92" cy="25" r="3" fill="#ff3b5c"/><circle cx="180" cy="25" r="3" fill="#ffd166"/><circle cx="268" cy="25" r="3" fill="#ff3b5c"/>' +
+            /* Hanging Stockings */
+            '<path d="M72 34 L72 52 Q72 58 65 59 Q60 59 61 54 Q62 50 67 49 L67 34 Z" fill="#e63946"/><rect x="65" y="32" width="9" height="4" rx="1.5" fill="#fff"/>' +
+            '<path d="M288 34 L288 52 Q288 58 295 59 Q300 59 299 54 Q298 50 293 49 L293 34 Z" fill="#2d9d5e"/><rect x="286" y="32" width="9" height="4" rx="1.5" fill="#fff"/>' +
+            /* Dark Firebox Opening */
+            '<path d="M104 152 L104 78 Q104 58 124 58 L236 58 Q256 58 256 78 L256 152 Z" fill="#0d0605" stroke="#1e0d0b" stroke-width="2"/>' +
+            '<ellipse cx="180" cy="126" rx="64" ry="34" fill="url(#wwFireGlow)"/>' +
+            /* Glowing Firewood Logs */
+            '<rect x="128" y="132" width="104" height="12" rx="6" fill="#4a2511" transform="rotate(-5 180 138)"/>' +
+            '<rect x="132" y="134" width="96" height="11" rx="5.5" fill="#3a1b0c" transform="rotate(6 180 139)"/>' +
+            '<ellipse cx="180" cy="140" rx="44" ry="6" fill="#ff6b1a" opacity="0.55"/>' +
+            /* Animated Flickering Flames */
+            '<path class="ww-flame" d="M180 74 C198 96 212 114 204 136 C198 145 162 145 156 136 C148 114 162 96 180 74 Z" fill="#ff5400"/>' +
+            '<path class="ww-flame-2" d="M156 96 C168 110 174 124 168 138 C162 144 146 142 143 134 C139 122 146 108 156 96 Z" fill="#ff7b00"/>' +
+            '<path class="ww-flame-3" d="M204 94 C216 108 220 122 214 136 C209 144 193 142 190 134 C187 122 194 108 204 94 Z" fill="#ff6d00"/>' +
+            '<path class="ww-flame-2" d="M180 92 C192 108 197 122 192 136 C188 142 172 142 168 136 C163 122 168 108 180 92 Z" fill="#ffbe0b"/>' +
+            '<path class="ww-flame" d="M180 108 C186 118 188 128 185 136 C182 139 178 139 175 136 C172 128 174 118 180 108 Z" fill="#fff3b0"/>' +
+            /* Stone Hearth Base */
+            '<rect x="30" y="146" width="300" height="9" rx="4" fill="#2c2a30" stroke="#44414a" stroke-width="1"/>' +
+          '</svg>' +
+        '</div>';
+      fp.addEventListener('click', function(e) {
+        e.stopPropagation();
+        playSnowBrushSound(0.8);
+        var r = fp.getBoundingClientRect();
+        var cx = r.left + r.width * 0.5;
+        var cy = r.top + r.height * 0.72;
+        spawnBurst(cx, cy, 26, ['#FFB347', '#FF5400', '#FFD764', '#FFF3B0']);
+        for (var k = 0; k < 12; k++) {
+          state.embers.push({
+            x: cx + (Math.random() - 0.5) * 90,
+            y: cy + (Math.random() - 0.5) * 16,
+            r: 1.4 + Math.random() * 2.4,
+            vy: -(1.2 + Math.random() * 1.8),
+            vx: (Math.random() - 0.5) * 1.2,
+            life: 0.9 + Math.random() * 0.3,
+            extra: true
+          });
+        }
+      });
+      var watchMain = document.querySelector('main') || document.body;
+      watchMain.appendChild(fp);
+
+      for (var em = 0; em < (isMobile ? 16 : 28); em++) {
         state.embers.push({
-          x: Math.random() < 0.5 ? Math.random() * 240 : canvas.width - Math.random() * 240,
-          y: canvas.height - Math.random() * 220,
-          r: 1.2 + Math.random() * 2.2,
-          vy: -(0.4 + Math.random() * 0.9),
-          vx: (Math.random() - 0.5) * 0.4,
+          x: canvas.width * 0.5 + (Math.random() - 0.5) * 110,
+          y: canvas.height - Math.random() * 200,
+          r: 1.2 + Math.random() * 2.3,
+          vy: -(0.55 + Math.random() * 1.15),
+          vx: (Math.random() - 0.5) * 0.55,
           life: Math.random()
         });
       }
@@ -286,14 +425,31 @@
       }
     }
 
+    function breakIcicleAt(icl, ix, baseY, swipeVX) {
+      if (icl.len < 8) return;
+      playIceBreakSound();
+      state.fallingIcicles.push({
+        x: ix,
+        y: baseY,
+        w: icl.w,
+        len: icl.len,
+        vx: (swipeVX ? swipeVX * 0.18 : (Math.random() - 0.5) * 2.2),
+        vy: 1.2 + Math.random() * 1.6,
+        rot: 0,
+        vrot: (Math.random() - 0.5) * 0.24,
+        alpha: 1
+      });
+      spawnBurst(ix, baseY + icl.len * 0.4, 14, ['#FFFFFF', '#C8EEFF', '#8EE3FF']);
+      icl.len = 2; // Slowly regrows from 2px!
+    }
+
     function triggerSantaBlizzard(originX, originY) {
       playJingleBellsPhrase();
       spawnBurst(originX, originY, 55);
-      state.rings.push({ x: originX, y: originY, r: 12, maxR: 180, life: 1 });
+      state.rings.push({ x: originX, y: originY, r: 12, maxR: 190, life: 1 });
       state.blizzard = true;
 
-      // Spawn a massive wave of extra blizzard snowflakes!
-      var extraCount = isMobile ? 110 : 220;
+      var extraCount = isMobile ? 120 : 240;
       for (var n = 0; n < extraCount; n++) {
         if (state.flakes.length < baseFlakeCount + extraCount + 40) {
           state.flakes.push(makeFlake(canvas.width, canvas.height, true, true));
@@ -303,14 +459,24 @@
       clearTimeout(state.blizzardTimer);
       state.blizzardTimer = setTimeout(function() {
         if (xmasState) xmasState.blizzard = false;
-      }, 7200);
+      }, 7500);
+    }
+
+    function getShellRect() {
+      if (!isWatch) return null;
+      if (document.fullscreenElement || document.webkitFullscreenElement) return null;
+      var shellEl = document.querySelector('.ww-player-shell');
+      if (!shellEl) return null;
+      var sr = shellEl.getBoundingClientRect();
+      if (sr.width > 120 && sr.bottom > 0 && sr.top < canvas.height) return sr;
+      return null;
     }
 
     state.onMove = function(e) {
       state.mouseActive = true;
       if (state.prevMouseX > -9000) {
-        state.mouseVX = Math.max(-30, Math.min(30, e.clientX - state.prevMouseX));
-        state.mouseVY = Math.max(-30, Math.min(30, e.clientY - state.prevMouseY));
+        state.mouseVX = Math.max(-36, Math.min(36, e.clientX - state.prevMouseX));
+        state.mouseVY = Math.max(-36, Math.min(36, e.clientY - state.prevMouseY));
       }
       state.prevMouseX = e.clientX;
       state.prevMouseY = e.clientY;
@@ -318,17 +484,33 @@
       state.mouseY = e.clientY;
 
       var speed = Math.abs(state.mouseVX) + Math.abs(state.mouseVY);
-      if (speed > 4 && Math.random() < 0.55) {
+      if (speed > 4 && Math.random() < (state.blizzard ? 0.8 : 0.55)) {
         state.sparks.push({
-          x: e.clientX + (Math.random() - 0.5) * 14,
-          y: e.clientY + (Math.random() - 0.5) * 14,
-          vx: state.mouseVX * 0.14 + (Math.random() - 0.5) * 0.8,
-          vy: state.mouseVY * 0.14 + (Math.random() - 0.5) * 0.8,
-          r: 1.6 + Math.random() * 2.0,
+          x: e.clientX + (Math.random() - 0.5) * 16,
+          y: e.clientY + (Math.random() - 0.5) * 16,
+          vx: state.mouseVX * 0.18 + (Math.random() - 0.5) * 0.9,
+          vy: state.mouseVY * 0.18 + (Math.random() - 0.5) * 0.9,
+          r: 1.6 + Math.random() * 2.2,
           color: Math.random() < 0.35 ? '#FFD764' : '#D8F3FF',
-          life: 0.85,
-          decay: 0.032
+          life: 0.9,
+          decay: 0.03
         });
+      }
+
+      // Fast swipe snaps icicles!
+      if (isWatch && speed > 10) {
+        var sr = getShellRect();
+        if (sr && e.clientY >= sr.top - 6 && e.clientY <= sr.top + 46) {
+          var leftX = sr.left + 4;
+          var spanW = Math.max(10, sr.width - 8);
+          for (var i = 0; i < state.roofIcicles.length; i++) {
+            var icl = state.roofIcicles[i];
+            var ix = leftX + icl.u * spanW;
+            if (icl.len > 10 && Math.abs(e.clientX - ix) < 16 && e.clientY <= sr.top + icl.len + 10) {
+              breakIcicleAt(icl, ix, sr.top + 3, state.mouseVX);
+            }
+          }
+        }
       }
     };
     state.onLeave = function() {
@@ -337,15 +519,33 @@
       state.mouseY = -9999;
     };
     state.onClick = function(e) {
+      // Check if clicking an icicle to snap it off!
+      if (isWatch) {
+        var sr = getShellRect();
+        if (sr && e.clientY >= sr.top - 8 && e.clientY <= sr.top + 48) {
+          var leftX = sr.left + 4;
+          var spanW = Math.max(10, sr.width - 8);
+          for (var icIdx = 0; icIdx < state.roofIcicles.length; icIdx++) {
+            var icl = state.roofIcicles[icIdx];
+            var ix = leftX + icl.u * spanW;
+            if (icl.len > 8 && Math.abs(e.clientX - ix) < 18 && e.clientY <= sr.top + icl.len + 14) {
+              breakIcicleAt(icl, ix, sr.top + 3, 0);
+            }
+          }
+        }
+      }
+
       spawnBurst(e.clientX, e.clientY, 18);
-      state.rings.push({ x: e.clientX, y: e.clientY, r: 8, maxR: 110, life: 1 });
+      state.rings.push({ x: e.clientX, y: e.clientY, r: 8, maxR: state.blizzard ? 160 : 110, life: 1 });
+      var blastRad = state.blizzard ? 300 : 210;
+      var blastPow = state.blizzard ? 20 : 12;
       for (var i = 0; i < state.flakes.length; i++) {
         var f = state.flakes[i];
         var dx = f.x - e.clientX;
         var dy = f.y - e.clientY;
         var d = Math.sqrt(dx * dx + dy * dy);
-        if (d < 210 && d > 1) {
-          var impulse = ((210 - d) / 210) * 12;
+        if (d < blastRad && d > 1) {
+          var impulse = ((blastRad - d) / blastRad) * blastPow;
           f.pushX += (dx / d) * impulse;
           f.pushY += (dy / d) * impulse;
         }
@@ -456,40 +656,35 @@
       var targetBlizz = state.blizzard ? 1 : 0;
       state.blizzardAlpha += (targetBlizz - state.blizzardAlpha) * 0.04;
       if (state.blizzardAlpha > 0.01) {
-        var vig = ctx.createRadialGradient(canvas.width / 2, canvas.height / 2, canvas.width * 0.28, canvas.width / 2, canvas.height / 2, canvas.width * 0.75);
+        var vig = ctx.createRadialGradient(canvas.width / 2, canvas.height / 2, canvas.width * 0.25, canvas.width / 2, canvas.height / 2, canvas.width * 0.75);
         vig.addColorStop(0, 'rgba(200, 238, 255, 0)');
-        vig.addColorStop(1, 'rgba(185, 232, 255, ' + (state.blizzardAlpha * 0.16).toFixed(3) + ')');
+        vig.addColorStop(1, 'rgba(185, 232, 255, ' + (state.blizzardAlpha * 0.18).toFixed(3) + ')');
         ctx.fillStyle = vig;
         ctx.fillRect(0, 0, canvas.width, canvas.height);
       }
 
-      // Glowing frost aura around active cursor
+      // Glowing frost aura around active cursor (stronger & larger during blizzard!)
       if (state.mouseActive && state.mouseX > -9000) {
-        var grad = ctx.createRadialGradient(state.mouseX, state.mouseY, 4, state.mouseX, state.mouseY, 150);
-        grad.addColorStop(0, 'rgba(210, 245, 255, 0.15)');
-        grad.addColorStop(0.5, 'rgba(140, 220, 255, 0.05)');
+        var auraR = state.blizzard ? 230 : 150;
+        var auraA = state.blizzard ? 0.22 : 0.14;
+        var grad = ctx.createRadialGradient(state.mouseX, state.mouseY, 4, state.mouseX, state.mouseY, auraR);
+        grad.addColorStop(0, 'rgba(215, 248, 255, ' + auraA + ')');
+        grad.addColorStop(0.5, 'rgba(140, 220, 255, ' + (auraA * 0.35).toFixed(3) + ')');
         grad.addColorStop(1, 'rgba(140, 220, 255, 0)');
         ctx.fillStyle = grad;
         ctx.beginPath();
-        ctx.arc(state.mouseX, state.mouseY, 150, 0, Math.PI * 2);
+        ctx.arc(state.mouseX, state.mouseY, auraR, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      // Compute player shell rect on watch.html for the Snow Roof (hide if fullscreen)
-      var shellRect = null;
-      var inFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
-      if (isWatch && !inFs) {
-        var shellEl = document.querySelector('.ww-player-shell');
-        if (shellEl) {
-          var sr = shellEl.getBoundingClientRect();
-          if (sr.width > 120 && sr.bottom > 0 && sr.top < canvas.height) {
-            shellRect = sr;
-          }
-        }
-      }
-
+      var shellRect = getShellRect();
       var speedMul = state.blizzard ? 2.4 : 1.0;
       var windX = state.blizzard ? 3.8 : 0.25;
+
+      // Cursor interaction gets MUCH stronger during Blizzard!
+      var cursorRad = state.blizzard ? 290 : 185;
+      var cursorRadSq = cursorRad * cursorRad;
+      var pushMul = state.blizzard ? 2.25 : 1.0;
 
       // Update & draw snowflakes
       for (var i = state.flakes.length - 1; i >= 0; i--) {
@@ -497,43 +692,41 @@
         f.wobble += f.wobbleSpeed * speedMul;
         f.rot += f.rotSpeed;
 
-        // Cursor swirl + sweep physics (185px interactive radius)
         var dx = f.x - state.mouseX;
         var dy = f.y - state.mouseY;
         var distSq = dx * dx + dy * dy;
-        if (distSq < 34225 && distSq > 1) {
+        if (distSq < cursorRadSq && distSq > 1) {
           var dist = Math.sqrt(distSq);
-          var falloff = (185 - dist) / 185;
+          var falloff = (cursorRad - dist) / cursorRad;
           var nx = dx / dist;
           var ny = dy / dist;
-          f.pushX += (nx * 1.25 - ny * 0.6) * falloff + state.mouseVX * falloff * 0.2;
-          f.pushY += (ny * 1.25 + nx * 0.6) * falloff + state.mouseVY * falloff * 0.2;
+          f.pushX += ((nx * 1.3 - ny * 0.75) * falloff * pushMul) + state.mouseVX * falloff * (state.blizzard ? 0.38 : 0.2);
+          f.pushY += ((ny * 1.3 + nx * 0.75) * falloff * pushMul) + state.mouseVY * falloff * (state.blizzard ? 0.38 : 0.2);
         }
 
-        f.pushX *= 0.92;
-        f.pushY *= 0.92;
+        f.pushX *= state.blizzard ? 0.94 : 0.92;
+        f.pushY *= state.blizzard ? 0.94 : 0.92;
 
         f.x += f.vx + Math.sin(f.wobble) * 0.75 + windX + f.pushX;
         f.y += f.vy * speedMul + f.pushY;
 
-        // Snow lands and builds up on top of the video player like a roof!
-        if (shellRect && f.x >= shellRect.left + 14 && f.x <= shellRect.right - 14) {
-          var u = (f.x - shellRect.left) / shellRect.width;
+        // Snow lands and builds up ALL THE WAY across the top of the video player!
+        if (shellRect && f.x >= shellRect.left + 4 && f.x <= shellRect.right - 4) {
+          var u = (f.x - (shellRect.left + 4)) / Math.max(10, shellRect.width - 8);
           var bin = Math.max(0, Math.min(ROOF_BINS - 1, Math.floor(u * ROOF_BINS)));
           var roofTopY = shellRect.top + 3 - state.roofHeights[bin];
-          if (f.y >= roofTopY && f.y <= shellRect.top + 22 && f.vy > 0) {
-            // Accumulate snow on the roof (with smooth neighbor spreading)
-            var maxPile = state.blizzard ? 26 : 19;
-            var add = (state.blizzard ? 0.55 : 0.28) * (f.r * 0.35);
-            for (var nb = -2; nb <= 2; nb++) {
+          if (f.y >= roofTopY && f.y <= shellRect.top + 26 && f.vy > 0) {
+            var maxPile = state.blizzard ? 42 : 30;
+            var add = (state.blizzard ? 0.75 : 0.38) * (f.r * 0.38);
+            for (var nb = -3; nb <= 3; nb++) {
               var bi = bin + nb;
               if (bi >= 0 && bi < ROOF_BINS) {
-                var wgt = nb === 0 ? 1 : (Math.abs(nb) === 1 ? 0.65 : 0.3);
-                var edge = Math.sin((bi / (ROOF_BINS - 1)) * Math.PI);
-                state.roofHeights[bi] = Math.min(maxPile * (0.35 + 0.65 * edge), state.roofHeights[bi] + add * wgt);
+                var wgt = Math.max(0.15, 1 - Math.abs(nb) * 0.26);
+                var tNorm = bi / (ROOF_BINS - 1);
+                var softCap = Math.min(1, Math.min(tNorm * 16, (1 - tNorm) * 16));
+                state.roofHeights[bi] = Math.min(maxPile * (0.25 + 0.75 * softCap), state.roofHeights[bi] + add * wgt);
               }
             }
-            // Recycle flake back to top (or remove extra blizzard flakes once blizzard ends)
             if (f.extra && !state.blizzard) {
               state.flakes.splice(i, 1);
               continue;
@@ -560,7 +753,6 @@
         if (f.x > canvas.width + 16) f.x = -14;
         if (f.x < -16) f.x = canvas.width + 14;
 
-        // Keep video interior crystal-clear so users can watch comfortably without fullscreening
         var alpha = f.alpha;
         if (shellRect && f.x > shellRect.left && f.x < shellRect.right && f.y > shellRect.top && f.y < shellRect.bottom) {
           alpha *= 0.14;
@@ -583,92 +775,196 @@
         ctx.restore();
       }
 
-      // Render the accumulated Snow Roof + Icicles on top of .ww-player-shell!
+      // Render the full-width 3D Snow Roof + Large Breakable Icicles on top of .ww-player-shell!
+      var roofHitboxEl = document.getElementById('ww-xmas-roof-hitbox');
       if (shellRect) {
-        // Cursor can brush/scoop snow right off the player roof!
-        if (state.mouseActive && state.mouseX >= shellRect.left && state.mouseX <= shellRect.right && Math.abs(state.mouseY - shellRect.top) < 34) {
-          var mu = (state.mouseX - shellRect.left) / shellRect.width;
+        var leftX = shellRect.left + 4;
+        var rightX = shellRect.right - 4;
+        var spanW = Math.max(10, rightX - leftX);
+        var baseY = shellRect.top + 4;
+
+        // Position transparent brush hitbox from 36px ABOVE the top border to 30px BELOW it
+        // so brushing works effortlessly from both top AND bottom without the iframe stealing pointermove!
+        if (roofHitboxEl) {
+          roofHitboxEl.style.display = 'block';
+          roofHitboxEl.style.left = leftX + 'px';
+          roofHitboxEl.style.top = (shellRect.top - 36) + 'px';
+          roofHitboxEl.style.width = spanW + 'px';
+          roofHitboxEl.style.height = '66px';
+        }
+
+        // Brush snow off from above OR below + play snow-brush sound + fling snow clumps!
+        if (state.mouseActive && state.mouseX >= leftX && state.mouseX <= rightX && state.mouseY >= (baseY - 46) && state.mouseY <= (baseY + 34)) {
+          var mu = (state.mouseX - leftX) / spanW;
           var mBin = Math.floor(mu * ROOF_BINS);
-          for (var kb = -3; kb <= 3; kb++) {
+          var brushedAmount = 0;
+          for (var kb = -4; kb <= 4; kb++) {
             var idxB = mBin + kb;
-            if (idxB >= 0 && idxB < ROOF_BINS && state.roofHeights[idxB] > 2.5) {
-              var cut = (1 - Math.abs(kb) / 4) * 1.6;
-              state.roofHeights[idxB] = Math.max(2, state.roofHeights[idxB] - cut);
-              if (kb === 0 && Math.random() < 0.5) {
-                spawnBurst(state.mouseX, shellRect.top - state.roofHeights[idxB], 3, ['#FFFFFF', '#D8F3FF']);
-              }
+            if (idxB >= 0 && idxB < ROOF_BINS && state.roofHeights[idxB] > 2.2) {
+              var cut = (1 - Math.abs(kb) / 5) * 2.1;
+              state.roofHeights[idxB] = Math.max(1.8, state.roofHeights[idxB] - cut);
+              brushedAmount += cut;
+            }
+          }
+          if (brushedAmount > 0.6) {
+            playSnowBrushSound(Math.min(1, brushedAmount / 8));
+            for (var sp = 0; sp < 4; sp++) {
+              state.sparks.push({
+                x: state.mouseX + (Math.random() - 0.5) * 22,
+                y: baseY - (state.roofHeights[Math.max(0, Math.min(ROOF_BINS - 1, mBin))] || 4),
+                vx: state.mouseVX * 0.25 + (Math.random() - 0.5) * 3.2,
+                vy: -1.5 - Math.random() * 2.8,
+                r: 2.2 + Math.random() * 2.6,
+                color: sp % 2 === 0 ? '#FFFFFF' : '#D9F2FF',
+                life: 0.95,
+                decay: 0.025
+              });
             }
           }
         }
 
-        // Gentle smoothing pass so the snowdrift looks natural and pillowy
+        // Smooth diffusion for natural, pillowy snowdrifts
         for (var sm = 1; sm < ROOF_BINS - 1; sm++) {
-          state.roofHeights[sm] = state.roofHeights[sm] * 0.96 + (state.roofHeights[sm - 1] + state.roofHeights[sm + 1]) * 0.02;
+          state.roofHeights[sm] = state.roofHeights[sm] * 0.95 + (state.roofHeights[sm - 1] + state.roofHeights[sm + 1]) * 0.025;
         }
 
-        var leftX = shellRect.left + 16;
-        var rightX = shellRect.right - 16;
-        var spanW = Math.max(10, rightX - leftX);
-        var baseY = shellRect.top + 3;
-
-        // Draw sparkling icicles hanging delicately along the top edge
+        // Draw large, glossy crystal icicles hanging from the roof eaves
         ctx.save();
         for (var icIdx = 0; icIdx < state.roofIcicles.length; icIdx++) {
           var icl = state.roofIcicles[icIdx];
-          if (icl.len < icl.maxLen) icl.len += state.blizzard ? 0.04 : 0.008;
+          if (icl.len < icl.maxLen) icl.len += state.blizzard ? 0.09 : 0.015;
           var ix = leftX + icl.u * spanW;
-          var ig = ctx.createLinearGradient(ix, baseY, ix, baseY + icl.len);
-          ig.addColorStop(0, 'rgba(235, 248, 255, 0.85)');
-          ig.addColorStop(1, 'rgba(160, 225, 255, 0.15)');
+          var ig = ctx.createLinearGradient(ix - icl.w, baseY, ix + icl.w, baseY + icl.len);
+          ig.addColorStop(0, 'rgba(245, 252, 255, 0.94)');
+          ig.addColorStop(0.55, 'rgba(180, 232, 255, 0.78)');
+          ig.addColorStop(1, 'rgba(130, 210, 255, 0.28)');
           ctx.fillStyle = ig;
+          ctx.shadowColor = 'rgba(160, 225, 255, 0.45)';
+          ctx.shadowBlur = 5;
           ctx.beginPath();
-          ctx.moveTo(ix - icl.w, baseY);
-          ctx.lineTo(ix + icl.w, baseY);
+          ctx.moveTo(ix - icl.w, baseY - 1);
+          ctx.lineTo(ix + icl.w, baseY - 1);
+          ctx.lineTo(ix + icl.w * 0.18, baseY + icl.len * 0.65);
           ctx.lineTo(ix, baseY + icl.len);
+          ctx.lineTo(ix - icl.w * 0.22, baseY + icl.len * 0.65);
           ctx.closePath();
           ctx.fill();
+
+          // Specular highlight facet down the left side of the icicle
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(ix - icl.w * 0.45, baseY + 1);
+          ctx.lineTo(ix - icl.w * 0.08, baseY + icl.len * 0.78);
+          ctx.stroke();
         }
         ctx.restore();
 
-        // Draw the pillowy snowdrift roof mound
+        // Draw smooth, pillowy 3D snowdrift roof spanning ALL THE WAY across the player
         ctx.save();
-        var snowGrad = ctx.createLinearGradient(0, baseY - 26, 0, baseY + 5);
+        var snowGrad = ctx.createLinearGradient(0, baseY - 40, 0, baseY + 8);
         snowGrad.addColorStop(0, '#ffffff');
-        snowGrad.addColorStop(0.7, '#e6f4ff');
-        snowGrad.addColorStop(1, '#bddcf5');
+        snowGrad.addColorStop(0.62, '#eef7ff');
+        snowGrad.addColorStop(0.88, '#cde6fa');
+        snowGrad.addColorStop(1, '#9fc7e8');
         ctx.fillStyle = snowGrad;
-        ctx.shadowColor = 'rgba(180, 230, 255, 0.55)';
-        ctx.shadowBlur = 10;
+        ctx.shadowColor = 'rgba(170, 225, 255, 0.55)';
+        ctx.shadowBlur = 12;
+
         ctx.beginPath();
-        ctx.moveTo(leftX, baseY + 2);
-        for (var bi2 = 0; bi2 < ROOF_BINS; bi2++) {
-          var px = leftX + (bi2 / (ROOF_BINS - 1)) * spanW;
-          var py = baseY - state.roofHeights[bi2];
-          ctx.lineTo(px, py);
+        ctx.moveTo(leftX, baseY + 6);
+        ctx.quadraticCurveTo(leftX, baseY - 2, leftX + 6, baseY - state.roofHeights[0]);
+        for (var bi2 = 0; bi2 < ROOF_BINS - 1; bi2++) {
+          var x1 = leftX + (bi2 / (ROOF_BINS - 1)) * spanW;
+          var y1 = baseY - state.roofHeights[bi2];
+          var x2 = leftX + ((bi2 + 1) / (ROOF_BINS - 1)) * spanW;
+          var y2 = baseY - state.roofHeights[bi2 + 1];
+          ctx.quadraticCurveTo(x1, y1, (x1 + x2) * 0.5, (y1 + y2) * 0.5);
         }
-        ctx.lineTo(rightX, baseY + 2);
+        ctx.lineTo(rightX - 6, baseY - state.roofHeights[ROOF_BINS - 1]);
+        ctx.quadraticCurveTo(rightX, baseY - 2, rightX, baseY + 6);
+        // Gentle scalloped snow-overhang lip along the bottom edge of the snowcap
+        ctx.lineTo(rightX - 10, baseY + 4);
+        ctx.lineTo(leftX + 10, baseY + 4);
+        ctx.closePath();
+        ctx.fill();
+
+        // Crisp sunlit snow crest highlight along the top ridge
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        for (var bi3 = 0; bi3 < ROOF_BINS - 1; bi3++) {
+          var rx1 = leftX + (bi3 / (ROOF_BINS - 1)) * spanW;
+          var ry1 = baseY - state.roofHeights[bi3];
+          var rx2 = leftX + ((bi3 + 1) / (ROOF_BINS - 1)) * spanW;
+          var ry2 = baseY - state.roofHeights[bi3 + 1];
+          if (bi3 === 0) ctx.moveTo(rx1, ry1);
+          ctx.quadraticCurveTo(rx1, ry1, (rx1 + rx2) * 0.5, (ry1 + ry2) * 0.5);
+        }
+        ctx.stroke();
+        ctx.restore();
+      } else if (roofHitboxEl) {
+        roofHitboxEl.style.display = 'none';
+      }
+
+      // Render tumbling broken icicles!
+      for (var fi = state.fallingIcicles.length - 1; fi >= 0; fi--) {
+        var fic = state.fallingIcicles[fi];
+        fic.x += fic.vx;
+        fic.y += fic.vy;
+        fic.vy += 0.32;
+        fic.rot += fic.vrot;
+        fic.alpha -= 0.014;
+        if (fic.alpha <= 0 || fic.y > canvas.height + 50) {
+          state.fallingIcicles.splice(fi, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, fic.alpha);
+        ctx.translate(fic.x, fic.y);
+        ctx.rotate(fic.rot);
+        ctx.fillStyle = 'rgba(210, 242, 255, 0.92)';
+        ctx.beginPath();
+        ctx.moveTo(-fic.w, -fic.len * 0.4);
+        ctx.lineTo(fic.w, -fic.len * 0.4);
+        ctx.lineTo(0, fic.len * 0.6);
         ctx.closePath();
         ctx.fill();
         ctx.restore();
       }
 
-      // Watch-only rising cozy fireplace embers
+      // Watch-only rising cozy embers spawned directly from the bottom fireplace!
       if (isWatch && state.embers.length) {
-        for (var eIdx = 0; eIdx < state.embers.length; eIdx++) {
+        var fpEl = document.getElementById('ww-xmas-fireplace');
+        var fpRect = fpEl ? fpEl.getBoundingClientRect() : null;
+        var fpVisible = Boolean(fpRect && fpRect.width > 0 && fpRect.top < canvas.height + 60 && fpRect.bottom > -40);
+        for (var eIdx = state.embers.length - 1; eIdx >= 0; eIdx--) {
           var em = state.embers[eIdx];
-          em.x += em.vx + Math.sin(em.y * 0.03) * 0.3;
+          em.x += em.vx + Math.sin(em.y * 0.035) * 0.45;
           em.y += em.vy;
-          em.life -= 0.006;
-          if (em.life <= 0 || em.y < canvas.height - 320) {
-            em.x = Math.random() < 0.5 ? Math.random() * 240 : canvas.width - Math.random() * 240;
-            em.y = canvas.height + 6;
-            em.life = 0.7 + Math.random() * 0.3;
+          em.life -= 0.0065;
+          if (em.life <= 0) {
+            if (em.extra) {
+              state.embers.splice(eIdx, 1);
+              continue;
+            }
+            if (fpVisible) {
+              em.x = fpRect.left + fpRect.width * 0.5 + (Math.random() - 0.5) * 90;
+              em.y = fpRect.top + fpRect.height * 0.72 + (Math.random() - 0.5) * 14;
+              em.vy = -(0.6 + Math.random() * 1.2);
+              em.vx = (Math.random() - 0.5) * 0.55;
+              em.life = 0.75 + Math.random() * 0.35;
+            } else {
+              em.life = 0.01;
+              continue;
+            }
           }
+          if (!fpVisible && !em.extra) continue;
           ctx.save();
-          ctx.globalAlpha = Math.max(0, em.life * 0.75);
+          ctx.globalAlpha = Math.max(0, em.life * 0.85);
           ctx.fillStyle = em.life > 0.5 ? '#FFB347' : '#FF4E3A';
-          ctx.shadowColor = 'rgba(255, 110, 40, 0.8)';
-          ctx.shadowBlur = 8;
+          ctx.shadowColor = 'rgba(255, 110, 40, 0.85)';
+          ctx.shadowBlur = 9;
           ctx.beginPath();
           ctx.arc(em.x, em.y, em.r, 0, Math.PI * 2);
           ctx.fill();
