@@ -259,12 +259,15 @@
     if (xmasState.onResize) window.removeEventListener('resize', xmasState.onResize);
     if (xmasState.onScroll) window.removeEventListener('scroll', xmasState.onScroll);
     if (xmasState.onMove) window.removeEventListener('pointermove', xmasState.onMove);
+    if (xmasState.onTouchMove) window.removeEventListener('touchmove', xmasState.onTouchMove);
     if (xmasState.onUp) {
       window.removeEventListener('pointerup', xmasState.onUp);
       window.removeEventListener('pointercancel', xmasState.onUp);
+      window.removeEventListener('touchend', xmasState.onUp);
+      window.removeEventListener('touchcancel', xmasState.onUp);
     }
     if (xmasState.onLeave) window.removeEventListener('pointerleave', xmasState.onLeave);
-    if (xmasState.onClick) window.removeEventListener('pointerdown', xmasState.onClick);
+    if (xmasState.onClick) window.removeEventListener('click', xmasState.onClick);
     [
       'ww-xmas-canvas',
       'ww-xmas-lights',
@@ -611,46 +614,76 @@
       return null;
     }
 
-    state.onMove = function(e) {
+    function handleSlidePos(cx, cy, isTouchSlide) {
       state.mouseActive = true;
       if (state.prevMouseX > -9000) {
-        state.mouseVX = Math.max(-36, Math.min(36, e.clientX - state.prevMouseX));
-        state.mouseVY = Math.max(-36, Math.min(36, e.clientY - state.prevMouseY));
+        state.mouseVX = Math.max(-36, Math.min(36, cx - state.prevMouseX));
+        state.mouseVY = Math.max(-36, Math.min(36, cy - state.prevMouseY));
       }
-      state.prevMouseX = e.clientX;
-      state.prevMouseY = e.clientY;
-      state.mouseX = e.clientX;
-      state.mouseY = e.clientY;
+      state.prevMouseX = cx;
+      state.prevMouseY = cy;
+      state.mouseX = cx;
+      state.mouseY = cy;
 
       var speed = Math.abs(state.mouseVX) + Math.abs(state.mouseVY);
-      if (speed > 4 && Math.random() < (state.blizzard ? 0.8 : 0.55)) {
+      if (speed > 4 && Math.random() < (state.blizzard ? 0.65 : 0.4)) {
         state.sparks.push({
-          x: e.clientX + (Math.random() - 0.5) * 16,
-          y: e.clientY + (Math.random() - 0.5) * 16,
-          vx: state.mouseVX * 0.18 + (Math.random() - 0.5) * 0.9,
-          vy: state.mouseVY * 0.18 + (Math.random() - 0.5) * 0.9,
-          r: 1.6 + Math.random() * 2.2,
+          x: cx + (Math.random() - 0.5) * 14,
+          y: cy + (Math.random() - 0.5) * 14,
+          vx: state.mouseVX * 0.16 + (Math.random() - 0.5) * 0.8,
+          vy: state.mouseVY * 0.16 + (Math.random() - 0.5) * 0.8,
+          r: 1.4 + Math.random() * 1.8,
           color: Math.random() < 0.35 ? '#FFD764' : '#D8F3FF',
-          life: 0.9,
-          decay: 0.03
+          life: 0.8,
+          decay: 0.035
         });
+      }
+
+      // Slide-to-interact on touch: glide across top bulbs or hanging ornaments to trigger them!
+      if (isTouchSlide) {
+        var hit = document.elementFromPoint(cx, cy);
+        if (hit) {
+          var bulbWrap = hit.closest ? hit.closest('.ww-bulb-wrap') : null;
+          if (bulbWrap && bulbWrap !== state._lastSlideEl && typeof bulbWrap.__wwTrigger === 'function') {
+            state._lastSlideEl = bulbWrap;
+            bulbWrap.__wwTrigger();
+          } else {
+            var ornEl = hit.closest ? hit.closest('.ww-orn') : null;
+            if (ornEl && ornEl !== state._lastSlideEl && typeof ornEl.__wwTrigger === 'function') {
+              state._lastSlideEl = ornEl;
+              ornEl.__wwTrigger();
+            } else if (!bulbWrap && !ornEl) {
+              state._lastSlideEl = null;
+            }
+          }
+        }
       }
 
       // Fast swipe snaps icicles!
       if (isWatch && speed > 10) {
-        var sr = getShellRect();
-        if (sr && e.clientY >= sr.top - 6 && e.clientY <= sr.top + 46) {
+        var sr = state.cachedShellRect || getShellRect();
+        if (sr && cy >= sr.top - 6 && cy <= sr.top + 46) {
           var leftX = sr.left + 4;
           var spanW = Math.max(10, sr.width - 8);
           for (var i = 0; i < state.roofIcicles.length; i++) {
             var icl = state.roofIcicles[i];
             var ix = leftX + icl.u * spanW;
-            if (icl.len > 10 && Math.abs(e.clientX - ix) < 16 && e.clientY <= sr.top + icl.len + 10) {
+            if (icl.len > 10 && Math.abs(cx - ix) < 16 && cy <= sr.top + icl.len + 10) {
               breakIcicleAt(icl, ix, sr.top + 3, state.mouseVX);
             }
           }
         }
       }
+    }
+
+    state.onMove = function(e) {
+      if (e.pointerType === 'touch') return; // handled smoothly by passive touchmove
+      handleSlidePos(e.clientX, e.clientY, false);
+    };
+    state.onTouchMove = function(e) {
+      if (!e.touches || !e.touches.length) return;
+      var t0 = e.touches[0];
+      handleSlidePos(t0.clientX, t0.clientY, true);
     };
     state.onLeave = function() {
       state.mouseActive = false;
@@ -660,7 +693,7 @@
     state.onClick = function(e) {
       // Check if clicking an icicle to snap it off!
       if (isWatch) {
-        var sr = getShellRect();
+        var sr = state.cachedShellRect || getShellRect();
         if (sr && e.clientY >= sr.top - 8 && e.clientY <= sr.top + 48) {
           var leftX = sr.left + 4;
           var spanW = Math.max(10, sr.width - 8);
@@ -674,10 +707,11 @@
         }
       }
 
-      spawnBurst(e.clientX, e.clientY, 18);
-      state.rings.push({ x: e.clientX, y: e.clientY, r: 8, maxR: state.blizzard ? 160 : 110, life: 1 });
-      var blastRad = state.blizzard ? 300 : 210;
-      var blastPow = state.blizzard ? 20 : 12;
+      // Smaller, subtler click-only sparkle pop
+      spawnBurst(e.clientX, e.clientY, 8);
+      state.rings.push({ x: e.clientX, y: e.clientY, r: 5, maxR: 48, life: 0.72 });
+      var blastRad = state.blizzard ? 170 : 115;
+      var blastPow = state.blizzard ? 11 : 6;
       for (var i = 0; i < state.flakes.length; i++) {
         var f = state.flakes[i];
         var dx = f.x - e.clientX;
@@ -691,19 +725,23 @@
       }
     };
     state.onUp = function(e) {
-      if (e && e.pointerType === 'touch') {
+      if (!e || e.type === 'touchend' || e.type === 'touchcancel' || e.pointerType === 'touch') {
         state.mouseActive = false;
         state.mouseX = -9999;
         state.mouseY = -9999;
         state.prevMouseX = -9999;
         state.prevMouseY = -9999;
+        state._lastSlideEl = null;
       }
     };
     window.addEventListener('pointermove', state.onMove, { passive: true });
+    window.addEventListener('touchmove', state.onTouchMove, { passive: true });
     window.addEventListener('pointerup', state.onUp, { passive: true });
     window.addEventListener('pointercancel', state.onUp, { passive: true });
+    window.addEventListener('touchend', state.onUp, { passive: true });
+    window.addEventListener('touchcancel', state.onUp, { passive: true });
     window.addEventListener('pointerleave', state.onLeave, { passive: true });
-    window.addEventListener('pointerdown', state.onClick, { passive: true });
+    window.addEventListener('click', state.onClick, { passive: true });
 
     // 3. Lightable Top Christmas Lights — every click lights a bulb & plays the next note of Jingle Bells!
     var lights = document.createElement('div');
@@ -730,21 +768,21 @@
         bulb.style.animationDelay = (idx * 0.17) + 's';
         wrap.appendChild(cap);
         wrap.appendChild(bulb);
-        wrap.addEventListener('click', function(ev) {
-          ev.stopPropagation();
-          // Light up the bulb with vibrant glow (stays lit) & flash it!
+        var triggerBulb = function(ev) {
+          if (ev) ev.stopPropagation();
           bulb.classList.add('is-lit', 'is-flash');
           bulb.style.boxShadow = '0 0 14px ' + info.glow + ', 0 0 5px #fff';
           setTimeout(function() { bulb.classList.remove('is-flash'); }, 180);
 
-          // Play the next note of Jingle Bells so continuous clicking plays the whole song!
           var note = JINGLE_MELODY[state.jingleIdx % JINGLE_MELODY.length];
           state.jingleIdx = (state.jingleIdx + 1) % JINGLE_MELODY.length;
           playFestiveChime(note, 0.34);
 
           var rect = bulb.getBoundingClientRect();
-          spawnBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 14, [info.c, '#FFFFFF', '#FFD764']);
-        });
+          spawnBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 10, [info.c, '#FFFFFF', '#FFD764']);
+        };
+        wrap.__wwTrigger = triggerBulb;
+        wrap.addEventListener('click', triggerBulb);
         lights.appendChild(wrap);
       })(b);
     }
@@ -795,6 +833,7 @@
             var br = item.lastElementChild.getBoundingClientRect();
             spawnBurst(br.left + br.width / 2, br.top + br.height / 2, burst ? 20 : 8, ['#FFFFFF', '#FFD764', o.glow.replace('0.55', '1').replace('0.65', '1')]);
           };
+          item.__wwTrigger = function() { swingIt(null, false); };
           if (!isMobile) item.addEventListener('mouseenter', function(e) { swingIt(e, false); });
           item.addEventListener('click', function(e) { swingIt(e, true); });
           ornWrap.appendChild(item);
@@ -1173,12 +1212,12 @@
         }
       }
 
-      // Click shockwave rings
+      // Click shockwave rings (capped cleanly to maxR)
       for (var ri = state.rings.length - 1; ri >= 0; ri--) {
         var rg = state.rings[ri];
-        rg.r += 5.8;
-        rg.life -= 0.042;
-        if (rg.life <= 0) { state.rings.splice(ri, 1); continue; }
+        rg.r += 3.6;
+        rg.life -= 0.055;
+        if (rg.life <= 0 || rg.r >= rg.maxR) { state.rings.splice(ri, 1); continue; }
         ctx.save();
         ctx.globalAlpha = rg.life * 0.48;
         ctx.strokeStyle = rg.color || '#D8F3FF';
