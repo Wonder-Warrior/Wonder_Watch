@@ -2639,12 +2639,12 @@
           }
           if (typeof data.currentTime === 'number' && data.currentTime > 0) {
             savedResumeTime = Math.floor(data.currentTime);
-            syncDiscordRpc(false);
             if (Math.abs(data.currentTime - lastSavedTime) >= 2) {
               lastSavedTime = data.currentTime;
               autoSaveProgress(savedResumeTime);
             }
           }
+          syncDiscordRpc(false);
           if (data.ended) {
             handleNextEpisode(true);
           }

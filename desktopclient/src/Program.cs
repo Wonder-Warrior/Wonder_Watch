@@ -2290,6 +2290,7 @@ namespace WonderWatchDesktop
         }
 
         private const string WonderWatchIconUrl = "https://wonder-warrior.github.io/Wonder_Watch/favicon.png";
+        private const string WonderWatchSmallIconUrl = "https://wonder-warrior.github.io/Wonder_Watch/rpc-badge.png";
 
         public void UpdatePresence(string details, string state)
         {
@@ -2328,7 +2329,7 @@ namespace WonderWatchDesktop
                                 "\"assets\":{{\"large_image\":\"{0}\",\"large_text\":\"{1}\",\"small_image\":\"{2}\",\"small_text\":\"Wonder Watch\"}}",
                                 EscapeJson(imgUrl),
                                 EscapeJson(imgText),
-                                EscapeJson(WonderWatchIconUrl));
+                                EscapeJson(WonderWatchSmallIconUrl));
 
                         string tsJson = "";
                         if (!omitTimestamps)

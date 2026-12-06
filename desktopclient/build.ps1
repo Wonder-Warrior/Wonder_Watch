@@ -28,6 +28,28 @@ using System.Reflection;
 "@ -Encoding UTF8
 $manifestFile = Join-Path $scriptDir "src\App.manifest"
 $iconFile = Join-Path $repoRoot "favicon.ico"
+$rpcBadgePath = Join-Path $repoRoot "rpc-badge.png"
+try {
+    Add-Type -AssemblyName System.Drawing
+    $sz = 256
+    $bmp = New-Object System.Drawing.Bitmap $sz, $sz
+    $g = [System.Drawing.Graphics]::FromImage($bmp)
+    $g.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
+    $brush = New-Object System.Drawing.Drawing2D.LinearGradientBrush (New-Object System.Drawing.Point 0, $sz), (New-Object System.Drawing.Point $sz, 0), ([System.Drawing.Color]::FromArgb(255, 34, 204, 55)), ([System.Drawing.Color]::FromArgb(255, 158, 255, 171))
+    $g.FillRectangle($brush, 0, 0, $sz, $sz)
+    $pts = [System.Drawing.PointF[]]@(
+        (New-Object System.Drawing.PointF ([float]($sz * 0.37), [float]($sz * 0.28))),
+        (New-Object System.Drawing.PointF ([float]($sz * 0.72), [float]($sz * 0.50))),
+        (New-Object System.Drawing.PointF ([float]($sz * 0.37), [float]($sz * 0.72)))
+    )
+    $darkBrush = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(255, 8, 10, 12))
+    $darkPen = New-Object System.Drawing.Pen ([System.Drawing.Color]::FromArgb(255, 8, 10, 12)), 10
+    $darkPen.LineJoin = [System.Drawing.Drawing2D.LineJoin]::Round
+    $g.FillPolygon($darkBrush, $pts)
+    $g.DrawPolygon($darkPen, $pts)
+    $bmp.Save($rpcBadgePath, [System.Drawing.Imaging.ImageFormat]::Png)
+    $darkPen.Dispose(); $darkBrush.Dispose(); $brush.Dispose(); $g.Dispose(); $bmp.Dispose()
+} catch { Write-Warning "Could not generate rpc-badge.png: $_" }
 $libDir = Join-Path $scriptDir "lib"
 $a4kBundleFile = Join-Path $libDir "anime4k-webgpu.js"
 $extDir = Join-Path $scriptDir "extensions\ublock-origin"

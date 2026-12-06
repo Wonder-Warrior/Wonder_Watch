@@ -674,15 +674,25 @@ function bindVideoListeners(video){
   }
   if(!video.__wwA4kListeners){
     video.__wwA4kListeners=true;
-    video.addEventListener('loadedmetadata',function(){tryApplyPendingSeek(video);});
+    var postTimeState=function(){
+      try{
+        window.top.postMessage({
+          source:'wonderwatch_time',
+          currentTime:video.currentTime||0,
+          duration:(isFinite(video.duration)&&video.duration>0)?video.duration:0,
+          paused:!!video.paused
+        },'*');
+      }catch(_){}
+    };
+    video.addEventListener('loadedmetadata',function(){tryApplyPendingSeek(video);postTimeState();});
     video.addEventListener('loadeddata',function(){tryApplyPendingSeek(video);if(state.video===video){syncCanvasLayout();renderOneFrame();}});
     video.addEventListener('canplay',function(){tryApplyPendingSeek(video);if(state.video===video){syncCanvasLayout();renderOneFrame();}});
-    video.addEventListener('play',function(){tryApplyPendingSeek(video);if(state.video===video){syncCanvasLayout();renderOneFrame();}});
-    video.addEventListener('playing',function(){tryApplyPendingSeek(video);if(state.video===video){syncCanvasLayout();renderOneFrame();}});
-    video.addEventListener('pause',function(){if(state.video===video)renderOneFrame();});
-    video.addEventListener('seeked',function(){if(state.video===video)renderOneFrame();});
+    video.addEventListener('play',function(){tryApplyPendingSeek(video);postTimeState();if(state.video===video){syncCanvasLayout();renderOneFrame();}});
+    video.addEventListener('playing',function(){tryApplyPendingSeek(video);postTimeState();if(state.video===video){syncCanvasLayout();renderOneFrame();}});
+    video.addEventListener('pause',function(){postTimeState();if(state.video===video)renderOneFrame();});
+    video.addEventListener('seeked',function(){postTimeState();if(state.video===video)renderOneFrame();});
     video.addEventListener('ended',function(){
-      try{window.top.postMessage({source:'wonderwatch_time',ended:true,currentTime:video.currentTime||0},'*');}catch(_){}
+      try{window.top.postMessage({source:'wonderwatch_time',ended:true,paused:true,currentTime:video.currentTime||0},'*');}catch(_){}
     });
   }
   if(!window.__wwA4kWinListeners){
