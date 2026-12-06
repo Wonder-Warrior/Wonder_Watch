@@ -2269,6 +2269,9 @@ namespace WonderWatchDesktop
         private NamedPipeClientStream pipe;
         private bool handshaken;
         private bool disposed;
+        private DateTime lastSendUtc = DateTime.MinValue;
+        private string pendingJson = null;
+        private System.Threading.Timer flushTimer = null;
 
         public DiscordRpcClient()
         {
@@ -2351,8 +2354,24 @@ namespace WonderWatchDesktop
                             tsJson,
                             Guid.NewGuid().ToString("N")
                         );
+                        double sinceMs = (DateTime.UtcNow - lastSendUtc).TotalMilliseconds;
+                        if (sinceMs < 3500)
+                        {
+                            pendingJson = json;
+                            int waitMs = Math.Max(300, (int)(3600 - sinceMs));
+                            if (flushTimer == null)
+                            {
+                                flushTimer = new System.Threading.Timer(FlushPendingCallback, null, waitMs, Timeout.Infinite);
+                            }
+                            else
+                            {
+                                flushTimer.Change(waitMs, Timeout.Infinite);
+                            }
+                            return;
+                        }
+                        pendingJson = null;
+                        lastSendUtc = DateTime.UtcNow;
                         WriteFrame(1, json);
-                        // Read response or acknowledge frame
                         ReadFrameNonBlocking();
                     }
                     catch
@@ -2361,6 +2380,27 @@ namespace WonderWatchDesktop
                     }
                 }
             });
+        }
+
+        private void FlushPendingCallback(object state)
+        {
+            lock (syncLock)
+            {
+                if (disposed || string.IsNullOrEmpty(pendingJson)) return;
+                string toSend = pendingJson;
+                pendingJson = null;
+                try
+                {
+                    if (!EnsureConnected()) return;
+                    lastSendUtc = DateTime.UtcNow;
+                    WriteFrame(1, toSend);
+                    ReadFrameNonBlocking();
+                }
+                catch
+                {
+                    ResetPipe();
+                }
+            }
         }
 
         private bool EnsureConnected()
@@ -2473,6 +2513,12 @@ namespace WonderWatchDesktop
             lock (syncLock)
             {
                 disposed = true;
+                pendingJson = null;
+                if (flushTimer != null)
+                {
+                    try { flushTimer.Dispose(); } catch { }
+                    flushTimer = null;
+                }
                 ResetPipe();
             }
         }

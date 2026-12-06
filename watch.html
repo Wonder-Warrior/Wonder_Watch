@@ -2235,7 +2235,8 @@
     });
 
     let rpcDurationSec = 0;
-    let rpcPaused = false;
+    let rpcPaused = true;
+    let rpcPausedAtSec = -1;
     let lastRpcSyncAt = 0;
     let lastRpcSec = -1;
     let lastRpcPaused = null;
@@ -2275,6 +2276,7 @@
     async function loadPlayer(restoreFullscreen = false) {
       rpcDurationSec = 0;
       rpcPaused = true;
+      rpcPausedAtSec = -1;
       lastRpcSyncAt = 0;
       lastRpcSec = -1;
       lastRpcPaused = null;
@@ -2652,6 +2654,8 @@
           }
           if (typeof data.paused === 'boolean') {
             rpcPaused = data.paused;
+            if (rpcPaused) rpcPausedAtSec = typeof data.currentTime === 'number' ? data.currentTime : savedResumeTime;
+            else rpcPausedAtSec = -1;
           }
           if (typeof data.currentTime === 'number' && data.currentTime > 0) {
             savedResumeTime = Math.floor(data.currentTime);
@@ -2679,13 +2683,18 @@
           }
           if (data.name === 'pause') {
             rpcPaused = true;
+            rpcPausedAtSec = typeof d.currentTime === 'number' ? d.currentTime : savedResumeTime;
             syncDiscordRpc(true);
           } else if (data.name === 'play' || data.name === 'playing') {
             rpcPaused = false;
+            rpcPausedAtSec = -1;
             syncDiscordRpc(true);
           }
           if (typeof d.currentTime === 'number' && d.currentTime > 0) {
-            if (d.currentTime !== lastSavedTime) rpcPaused = false;
+            if (rpcPaused && rpcPausedAtSec >= 0 && (d.currentTime - rpcPausedAtSec) >= 1.5) {
+              rpcPaused = false;
+              rpcPausedAtSec = -1;
+            }
             savedResumeTime = Math.floor(d.currentTime);
             syncDiscordRpc(false);
             if (Math.abs(d.currentTime - lastSavedTime) >= 2) {
@@ -2731,14 +2740,19 @@
         }
         if (eventType === 'pause' || eventType === 'paused' || eventType === 'aniembed:pause') {
           rpcPaused = true;
+          rpcPausedAtSec = currentTime !== null ? currentTime : savedResumeTime;
           syncDiscordRpc(true);
         } else if (eventType === 'play' || eventType === 'playing' || eventType === 'aniembed:play') {
           rpcPaused = false;
+          rpcPausedAtSec = -1;
           syncDiscordRpc(true);
         }
 
         if (currentTime !== null && currentTime > 0) {
-          if (currentTime !== lastSavedTime) rpcPaused = false;
+          if (rpcPaused && rpcPausedAtSec >= 0 && (currentTime - rpcPausedAtSec) >= 1.5) {
+            rpcPaused = false;
+            rpcPausedAtSec = -1;
+          }
           savedResumeTime = Math.floor(currentTime);
           syncDiscordRpc(false);
           if (Math.abs(currentTime - lastSavedTime) >= 2) {
