@@ -1506,6 +1506,31 @@ namespace WonderWatchDesktop
             int numericId;
             if (!int.TryParse(anilistId, out numericId) || numericId <= 0) return;
 
+            // 1. Try grabbing coverImage directly from the already-loaded watch.html DOM/metadata
+            try
+            {
+                if (webView != null && webView.CoreWebView2 != null)
+                {
+                    webView.CoreWebView2.ExecuteScriptAsync("(function(){try{var c=(typeof animeMetadata!=='undefined'&&animeMetadata&&animeMetadata.coverImage)?(animeMetadata.coverImage.large||animeMetadata.coverImage.extraLarge||animeMetadata.coverImage.medium||''):'';if(!c){var bg=document.getElementById('watchBackdropImg');if(bg&&bg.style.backgroundImage){var m=bg.style.backgroundImage.match(/url\\([\"']?([^\"')]+)[\"']?\\)/);if(m)c=m[1];}}return c;}catch(e){return '';}})()")
+                        .ContinueWith(task =>
+                        {
+                            try
+                            {
+                                string raw = task.Result != null ? task.Result.Trim().Trim('"').Replace("\\/", "/") : "";
+                                if (!string.IsNullOrEmpty(raw) && raw.StartsWith("http", StringComparison.OrdinalIgnoreCase) &&
+                                    string.Equals(activeRpcAnimeId, anilistId, StringComparison.OrdinalIgnoreCase))
+                                {
+                                    activeRpcThumbUrl = raw;
+                                    discordRpc.UpdatePresence("Watching " + fallbackTitle, epLabel, raw, fallbackTitle, 3);
+                                }
+                            }
+                            catch { }
+                        });
+                }
+            }
+            catch { }
+
+            // 2. Also query AniList GraphQL with a proper User-Agent header (required by AniList/Cloudflare)
             ThreadPool.QueueUserWorkItem(delegate
             {
                 try
@@ -1514,14 +1539,16 @@ namespace WonderWatchDesktop
                     using (WebClient wc = new WebClient())
                     {
                         wc.Encoding = Encoding.UTF8;
+                        wc.Headers[HttpRequestHeader.UserAgent] = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36";
                         wc.Headers[HttpRequestHeader.ContentType] = "application/json";
                         wc.Headers[HttpRequestHeader.Accept] = "application/json";
-                        string body = "{\"query\":\"query($id:Int){Media(id:$id,type:ANIME){title{english romaji}coverImage{large extraLarge}}}\",\"variables\":{\"id\":" + numericId + "}}";
+                        string body = "{\"query\":\"query($id:Int){Media(id:$id,type:ANIME){title{english romaji}coverImage{large extraLarge medium}}}\",\"variables\":{\"id\":" + numericId + "}}";
                         string resp = wc.UploadString("https://graphql.anilist.co", "POST", body);
                         if (string.IsNullOrEmpty(resp)) return;
 
                         string coverUrl = ExtractJsonStringValue(resp, "large");
                         if (string.IsNullOrEmpty(coverUrl)) coverUrl = ExtractJsonStringValue(resp, "extraLarge");
+                        if (string.IsNullOrEmpty(coverUrl)) coverUrl = ExtractJsonStringValue(resp, "medium");
                         string engTitle = ExtractJsonStringValue(resp, "english");
                         string romTitle = ExtractJsonStringValue(resp, "romaji");
                         string resolvedTitle = !string.IsNullOrEmpty(engTitle) ? engTitle : (!string.IsNullOrEmpty(romTitle) ? romTitle : fallbackTitle);
