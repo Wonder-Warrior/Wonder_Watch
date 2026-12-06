@@ -886,10 +886,11 @@ function ensureObserver(){
     state.pollTimer=setInterval(function(){
       var v=findBestVideo();
       if(v){
+        if(!v.__wwA4kListeners)bindVideoListeners(v);
         tryApplyPendingSeek(v);
         if(!v.paused&&v.currentTime>1&&Math.abs(v.currentTime-state.lastReportedTime)>=2){
           state.lastReportedTime=v.currentTime;
-          try{window.top.postMessage({source:'wonderwatch_time',currentTime:v.currentTime,duration:v.duration||0},'*');}catch(_){}
+          try{window.top.postMessage({source:'wonderwatch_time',currentTime:v.currentTime,duration:(isFinite(v.duration)&&v.duration>0)?v.duration:0,paused:false},'*');}catch(_){}
         }
         if(state.mode!=='off'){
           if(v!==state.video||(!state.running&&!state.usingSvgFallback)){

@@ -1233,19 +1233,11 @@ namespace WonderWatchDesktop
                             long nowEpoch = (long)(DateTime.UtcNow - new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalSeconds;
                             long startEp = 0;
                             long endEp = 0;
-                            string stateLine;
-                            if (isPaused && curSec > 0)
+                            string stateLine = !string.IsNullOrEmpty(epPart)
+                                ? "Episode " + epPart + " on Wonder Watch"
+                                : "on Wonder Watch";
+                            if (!isPaused)
                             {
-                                string tsStr = FormatRpcTimestamp(curSec);
-                                stateLine = !string.IsNullOrEmpty(epPart)
-                                    ? "Episode " + epPart + " • Paused at " + tsStr
-                                    : "Paused at " + tsStr + " on Wonder Watch";
-                            }
-                            else
-                            {
-                                stateLine = !string.IsNullOrEmpty(epPart)
-                                    ? "Episode " + epPart + " on Wonder Watch"
-                                    : "on Wonder Watch";
                                 if (durSec > 10 && curSec >= 0 && curSec <= durSec)
                                 {
                                     startEp = nowEpoch - curSec;
