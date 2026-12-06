@@ -93,31 +93,40 @@
     try {
       if (!xmasState) return;
       var nowMs = performance.now();
-      if (nowMs - (xmasState._lastBrushSnd || 0) < 95) return;
+      if (nowMs - (xmasState._lastBrushSnd || 0) < 110) return;
       xmasState._lastBrushSnd = nowMs;
       var ctx = getAudioCtx();
       if (!ctx) return;
-      var dur = 0.11;
+      var now = ctx.currentTime;
+      var dur = 0.14;
       var sampleCount = Math.floor(ctx.sampleRate * dur);
       var buf = ctx.createBuffer(1, sampleCount, ctx.sampleRate);
       var ch = buf.getChannelData(0);
+      // Pink-ish powdery snow noise with soft attack/release envelope
+      var b0 = 0, b1 = 0, b2 = 0;
       for (var i = 0; i < sampleCount; i++) {
-        ch[i] = (Math.random() * 2 - 1) * (1 - i / sampleCount);
+        var white = Math.random() * 2 - 1;
+        b0 = 0.997 * b0 + white * 0.029;
+        b1 = 0.985 * b1 + white * 0.032;
+        b2 = 0.950 * b2 + white * 0.048;
+        var env = Math.sin((i / sampleCount) * Math.PI);
+        ch[i] = (b0 + b1 + b2 + white * 0.12) * env;
       }
       var src = ctx.createBufferSource();
       src.buffer = buf;
       var filter = ctx.createBiquadFilter();
       filter.type = 'bandpass';
-      filter.frequency.setValueAtTime(1800 + Math.random() * 1200, ctx.currentTime);
-      filter.Q.setValueAtTime(1.1, ctx.currentTime);
+      filter.frequency.setValueAtTime(620 + Math.random() * 180, now);
+      filter.frequency.exponentialRampToValueAtTime(1150, now + dur * 0.45);
+      filter.frequency.exponentialRampToValueAtTime(480, now + dur);
+      filter.Q.setValueAtTime(0.65, now);
       var gain = ctx.createGain();
-      var vol = Math.min(0.11, 0.045 + (intensity || 0.5) * 0.06);
-      gain.gain.setValueAtTime(vol, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+      var vol = Math.min(0.16, 0.07 + (intensity || 0.5) * 0.08);
+      gain.gain.setValueAtTime(vol, now);
       src.connect(filter);
       filter.connect(gain);
       gain.connect(ctx.destination);
-      src.start();
+      src.start(now);
     } catch (_) {}
   }
 
@@ -126,21 +135,96 @@
       var ctx = getAudioCtx();
       if (!ctx) return;
       var now = ctx.currentTime;
-      // Crisp snap + glassy crystal tinkle
-      var freqs = [2450 + Math.random() * 450, 3600 + Math.random() * 600, 1750 + Math.random() * 300];
-      freqs.forEach(function(f, idx) {
+      // Layer 1: Crisp 18ms glassy crack transient
+      var crackLen = Math.floor(ctx.sampleRate * 0.022);
+      var buf = ctx.createBuffer(1, crackLen, ctx.sampleRate);
+      var ch = buf.getChannelData(0);
+      for (var i = 0; i < crackLen; i++) {
+        ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / crackLen, 2.2);
+      }
+      var nSrc = ctx.createBufferSource();
+      nSrc.buffer = buf;
+      var hp = ctx.createBiquadFilter();
+      hp.type = 'highpass';
+      hp.frequency.setValueAtTime(3400, now);
+      var nGain = ctx.createGain();
+      nGain.gain.setValueAtTime(0.14, now);
+      nSrc.connect(hp);
+      hp.connect(nGain);
+      nGain.connect(ctx.destination);
+      nSrc.start(now);
+
+      // Layer 2: Delicate high crystal shard tinkles
+      var shards = [3150 + Math.random() * 350, 4450 + Math.random() * 450, 5650 + Math.random() * 550];
+      shards.forEach(function(f, idx) {
+        var t0 = now + idx * 0.028;
         var osc = ctx.createOscillator();
         var gain = ctx.createGain();
-        osc.type = idx === 0 ? 'triangle' : 'sine';
-        osc.frequency.setValueAtTime(f, now + idx * 0.018);
-        osc.frequency.exponentialRampToValueAtTime(f * 0.72, now + 0.14 + idx * 0.03);
-        gain.gain.setValueAtTime(idx === 0 ? 0.09 : 0.055, now + idx * 0.018);
-        gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.16 + idx * 0.04);
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(f, t0);
+        gain.gain.setValueAtTime(0.05 / (idx + 1), t0);
+        gain.gain.exponentialRampToValueAtTime(0.0005, t0 + 0.14);
         osc.connect(gain);
         gain.connect(ctx.destination);
-        osc.start(now + idx * 0.018);
-        osc.stop(now + 0.18 + idx * 0.04);
+        osc.start(t0);
+        osc.stop(t0 + 0.15);
       });
+    } catch (_) {}
+  }
+
+  function playFireStokeSound() {
+    try {
+      var ctx = getAudioCtx();
+      if (!ctx) return;
+      var now = ctx.currentTime;
+      // Layer 1: Warm low-end flame whoosh
+      var dur = 0.58;
+      var len = Math.floor(ctx.sampleRate * dur);
+      var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      var ch = buf.getChannelData(0);
+      var last = 0;
+      for (var i = 0; i < len; i++) {
+        var white = Math.random() * 2 - 1;
+        last = (last + 0.04 * white) / 1.04;
+        var env = Math.sin(Math.pow(i / len, 0.7) * Math.PI);
+        ch[i] = last * 3.8 * env;
+      }
+      var src = ctx.createBufferSource();
+      src.buffer = buf;
+      var lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(160, now);
+      lp.frequency.exponentialRampToValueAtTime(460, now + 0.18);
+      lp.frequency.exponentialRampToValueAtTime(140, now + dur);
+      var gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.24, now);
+      src.connect(lp);
+      lp.connect(gain);
+      gain.connect(ctx.destination);
+      src.start(now);
+
+      // Layer 2: Scattered cozy wood crackle pops
+      for (var p = 0; p < 6; p++) {
+        var pt = now + 0.03 + Math.random() * 0.42;
+        var pLen = Math.floor(ctx.sampleRate * 0.012);
+        var pBuf = ctx.createBuffer(1, pLen, ctx.sampleRate);
+        var pch = pBuf.getChannelData(0);
+        for (var k = 0; k < pLen; k++) {
+          pch[k] = (Math.random() * 2 - 1) * Math.pow(1 - k / pLen, 3);
+        }
+        var pSrc = ctx.createBufferSource();
+        pSrc.buffer = pBuf;
+        var bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(1500 + Math.random() * 1900, pt);
+        bp.Q.setValueAtTime(2.0, pt);
+        var pGain = ctx.createGain();
+        pGain.gain.setValueAtTime(0.08 + Math.random() * 0.07, pt);
+        pSrc.connect(bp);
+        bp.connect(pGain);
+        pGain.connect(ctx.destination);
+        pSrc.start(pt);
+      }
     } catch (_) {}
   }
 
@@ -170,7 +254,8 @@
       'ww-xmas-hero-frost',
       'ww-xmas-logo-hat',
       'ww-xmas-roof-hitbox',
-      'ww-xmas-fireplace'
+      'ww-xmas-fireplace',
+      'ww-xmas-ornaments'
     ].forEach(function(id) {
       var el = document.getElementById(id);
       if (el) el.remove();
@@ -277,14 +362,14 @@
     var css = document.createElement('style');
     css.id = 'ww-xmas-css';
     css.textContent =
-      '#ww-xmas-canvas{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9990;}' +
-      '#ww-xmas-lights{position:fixed;top:0;left:0;right:0;height:28px;pointer-events:none;z-index:9991;display:flex;justify-content:space-around;align-items:flex-start;overflow:hidden;padding:0 8px;}' +
+      '#ww-xmas-canvas{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:45;}' +
+      '#ww-xmas-lights{position:fixed;top:0;left:0;right:0;height:28px;pointer-events:none;z-index:55;display:flex;justify-content:space-around;align-items:flex-start;overflow:hidden;padding:0 8px;}' +
       '.ww-bulb-wrap{position:relative;display:flex;flex-direction:column;align-items:center;pointer-events:auto;cursor:pointer;padding:0 4px 6px;}' +
       '.ww-bulb-cap{width:6px;height:5px;background:#27272a;border-radius:2px 2px 0 0;}' +
       '.ww-bulb{width:10px;height:14px;border-radius:50% 50% 50% 50% / 40% 40% 60% 60%;transition:transform 0.18s ease,filter 0.18s ease;animation:wwBulbGlow 2.2s ease-in-out infinite alternate;}' +
       '.ww-bulb-wrap:hover .ww-bulb{transform:scale(1.5);filter:brightness(1.6);}' +
       '@keyframes wwBulbGlow{0%{opacity:0.65;filter:brightness(0.95);}100%{opacity:1;filter:brightness(1.4);}}' +
-      '#ww-xmas-santa{position:fixed;top:54px;left:-220px;z-index:9992;cursor:pointer;user-select:none;filter:drop-shadow(0 0 14px rgba(255,215,90,0.75)) drop-shadow(0 0 26px rgba(255,59,92,0.4));transition:filter 0.2s ease;}' +
+      '#ww-xmas-santa{position:fixed;top:64px;left:-220px;z-index:46;cursor:pointer;user-select:none;filter:drop-shadow(0 0 14px rgba(255,215,90,0.75)) drop-shadow(0 0 26px rgba(255,59,92,0.4));transition:filter 0.2s ease;}' +
       '#ww-xmas-santa:hover{filter:drop-shadow(0 0 22px rgba(255,225,120,0.95)) drop-shadow(0 0 36px rgba(255,59,92,0.7));}' +
       '#ww-xmas-santa .ww-deer-front{animation:wwGallop 0.55s ease-in-out infinite alternate;transform-origin:170px 28px;}' +
       '#ww-xmas-santa .ww-deer-back{animation:wwGallopBack 0.55s ease-in-out 0.2s infinite alternate;transform-origin:125px 30px;}' +
@@ -296,12 +381,23 @@
       '.group:hover{border-color:rgba(255,215,120,0.45) !important;}' +
       '.ww-player-shell{box-shadow:0 0 48px -8px rgba(255,95,55,0.35),0 0 90px -20px rgba(255,59,92,0.28),0 24px 60px rgba(0,0,0,0.85) !important;border-color:rgba(255,140,90,0.35) !important;animation:wwFiresideGlow 4.5s ease-in-out infinite alternate;}' +
       '@keyframes wwFiresideGlow{0%{box-shadow:0 0 42px -8px rgba(255,95,55,0.28),0 0 80px -20px rgba(255,59,92,0.22),0 24px 60px rgba(0,0,0,0.85);}100%{box-shadow:0 0 58px -6px rgba(255,140,65,0.44),0 0 105px -16px rgba(255,59,92,0.34),0 24px 60px rgba(0,0,0,0.85);}}' +
-      '#ww-xmas-roof-hitbox{position:fixed;z-index:9991;pointer-events:auto;cursor:grab;background:transparent;}' +
-      '#ww-xmas-fireplace{position:relative;max-width:460px;margin:28px auto 12px;padding:0 16px;text-align:center;user-select:none;cursor:pointer;z-index:20;}' +
+      '#ww-xmas-roof-hitbox{position:fixed;z-index:46;pointer-events:auto;cursor:grab;background:transparent;}' +
+      '#ww-xmas-fireplace{position:relative;max-width:460px;margin:28px auto 12px;padding:0 16px;text-align:center;user-select:none;cursor:pointer;z-index:20;transition:filter 0.3s ease;}' +
+      '#ww-xmas-fireplace.is-stoked svg{filter:brightness(1.38) drop-shadow(0 -14px 42px rgba(255,120,25,0.85));}' +
+      '#ww-xmas-fireplace.is-stoked .ww-flame,#ww-xmas-fireplace.is-stoked .ww-flame-2,#ww-xmas-fireplace.is-stoked .ww-flame-3{animation-duration:0.26s !important;}' +
       '#ww-xmas-fireplace .ww-flame{transform-origin:50% 100%;animation:wwFlameFlicker 0.65s ease-in-out infinite alternate;}' +
       '#ww-xmas-fireplace .ww-flame-2{transform-origin:50% 100%;animation:wwFlameFlicker 0.52s ease-in-out 0.15s infinite alternate;}' +
       '#ww-xmas-fireplace .ww-flame-3{transform-origin:50% 100%;animation:wwFlameFlicker 0.78s ease-in-out 0.3s infinite alternate;}' +
-      '@keyframes wwFlameFlicker{0%{transform:scaleY(0.92) scaleX(1.03) skewX(-2deg);opacity:0.9;}100%{transform:scaleY(1.12) scaleX(0.95) skewX(2.5deg);opacity:1;}}';
+      '@keyframes wwFlameFlicker{0%{transform:scaleY(0.92) scaleX(1.03) skewX(-2deg);opacity:0.9;}100%{transform:scaleY(1.12) scaleX(0.95) skewX(2.5deg);opacity:1;}}' +
+      /* Index: Interactive Hanging Christmas Baubles */
+      '#ww-xmas-ornaments{position:absolute;top:0;right:20px;z-index:25;display:flex;align-items:flex-start;gap:14px;pointer-events:none;}' +
+      '.ww-orn{pointer-events:auto;cursor:pointer;display:flex;flex-direction:column;align-items:center;transform-origin:top center;transition:filter 0.2s ease;}' +
+      '.ww-orn:hover{filter:brightness(1.35);}' +
+      '.ww-orn-str{width:1.5px;background:linear-gradient(180deg,rgba(255,215,100,0.8),rgba(255,215,100,0.35));}' +
+      '.ww-orn-cap{width:8px;height:5px;background:linear-gradient(90deg,#ffd166,#b8860b);border-radius:2px 2px 0 0;}' +
+      '.ww-orn-ball{border-radius:50%;position:relative;box-shadow:inset -4px -5px 10px rgba(0,0,0,0.45),inset 3px 3px 6px rgba(255,255,255,0.45),0 6px 18px rgba(0,0,0,0.45);}' +
+      '@keyframes wwOrnSwing{0%{transform:rotate(0deg);}20%{transform:rotate(18deg);}42%{transform:rotate(-14deg);}62%{transform:rotate(9deg);}80%{transform:rotate(-4deg);}100%{transform:rotate(0deg);}}' +
+      '.ww-orn.swinging{animation:wwOrnSwing 1.45s cubic-bezier(0.36,0.07,0.19,0.97);}';
     document.head.appendChild(css);
 
     // 2. Snowfall + Roof + Icicles + Embers Canvas
@@ -373,21 +469,27 @@
             '<rect x="30" y="146" width="300" height="9" rx="4" fill="#2c2a30" stroke="#44414a" stroke-width="1"/>' +
           '</svg>' +
         '</div>';
+      var stokeTimer = 0;
       fp.addEventListener('click', function(e) {
         e.stopPropagation();
-        playSnowBrushSound(0.8);
+        playFireStokeSound();
+        fp.classList.add('is-stoked');
+        clearTimeout(stokeTimer);
+        stokeTimer = setTimeout(function() { fp.classList.remove('is-stoked'); }, 1700);
         var r = fp.getBoundingClientRect();
         var cx = r.left + r.width * 0.5;
         var cy = r.top + r.height * 0.72;
-        spawnBurst(cx, cy, 26, ['#FFB347', '#FF5400', '#FFD764', '#FFF3B0']);
-        for (var k = 0; k < 12; k++) {
+        spawnBurst(cx, cy, 42, ['#FFF3B0', '#FFD764', '#FF9F1C', '#FF5400', '#FF3B5C']);
+        state.rings.push({ x: cx, y: cy, r: 14, maxR: 170, life: 1, color: '#FFB347' });
+        state.rings.push({ x: cx, y: cy, r: 6, maxR: 120, life: 0.9, color: '#FF5400' });
+        for (var k = 0; k < 68; k++) {
           state.embers.push({
-            x: cx + (Math.random() - 0.5) * 90,
-            y: cy + (Math.random() - 0.5) * 16,
-            r: 1.4 + Math.random() * 2.4,
-            vy: -(1.2 + Math.random() * 1.8),
-            vx: (Math.random() - 0.5) * 1.2,
-            life: 0.9 + Math.random() * 0.3,
+            x: cx + (Math.random() - 0.5) * 120,
+            y: cy + (Math.random() - 0.5) * 20,
+            r: 1.4 + Math.random() * 3.0,
+            vy: -(1.4 + Math.random() * 3.2),
+            vx: (Math.random() - 0.5) * 2.4,
+            life: 0.85 + Math.random() * 0.55,
             extra: true
           });
         }
@@ -605,7 +707,7 @@
       logoBox.appendChild(hat);
     }
 
-    // 5. INDEX-ONLY: Northern Lights Aurora + Hero Frost
+    // 5. INDEX-ONLY: Northern Lights Aurora + Hero Frost + Interactive Hanging Ornaments!
     if (isIndex) {
       var aurora = document.createElement('div');
       aurora.id = 'ww-xmas-aurora';
@@ -616,6 +718,40 @@
         var frost = document.createElement('div');
         frost.id = 'ww-xmas-hero-frost';
         heroCard.appendChild(frost);
+
+        var ornWrap = document.createElement('div');
+        ornWrap.id = 'ww-xmas-ornaments';
+        var ornList = [
+          { len: 34, size: 22, bg: 'radial-gradient(circle at 32% 28%,#ff8fa3,#ff3b5c 55%,#8f1027)', glow: 'rgba(255,59,92,0.55)', note: 587.33, auroraBg: 'radial-gradient(ellipse 70% 55% at 50% 10%,rgba(255,59,92,0.38),transparent 72%),radial-gradient(ellipse 50% 45% at 20% 15%,rgba(255,200,90,0.24),transparent 70%)' },
+          { len: 56, size: 26, bg: 'radial-gradient(circle at 32% 28%,#fff3b0,#ffd166 55%,#b87d0b)', glow: 'rgba(255,209,102,0.65)', note: 783.99, auroraBg: 'radial-gradient(ellipse 70% 55% at 50% 10%,rgba(255,215,90,0.38),transparent 72%),radial-gradient(ellipse 55% 45% at 80% 15%,rgba(46,230,118,0.26),transparent 70%)' },
+          { len: 26, size: 20, bg: 'radial-gradient(circle at 32% 28%,#9ef7c2,#2ee676 55%,#12733b)', glow: 'rgba(46,230,118,0.55)', note: 659.25, auroraBg: 'radial-gradient(ellipse 70% 55% at 50% 10%,rgba(46,230,118,0.40),transparent 72%),radial-gradient(ellipse 55% 45% at 25% 15%,rgba(92,225,255,0.28),transparent 70%)' },
+          { len: 46, size: 22, bg: 'radial-gradient(circle at 32% 28%,#caf0f8,#4cc9f0 55%,#145c82)', glow: 'rgba(76,201,240,0.55)', note: 880.00, auroraBg: 'radial-gradient(ellipse 70% 55% at 50% 10%,rgba(76,201,240,0.40),transparent 72%),radial-gradient(ellipse 55% 45% at 75% 15%,rgba(168,85,247,0.28),transparent 70%)' }
+        ];
+        ornList.forEach(function(o) {
+          var item = document.createElement('div');
+          item.className = 'ww-orn';
+          item.title = 'Tap to swing & shift the Northern Lights!';
+          item.innerHTML =
+            '<div class="ww-orn-str" style="height:' + o.len + 'px;"></div>' +
+            '<div class="ww-orn-cap"></div>' +
+            '<div class="ww-orn-ball" style="width:' + o.size + 'px;height:' + o.size + 'px;background:' + o.bg + ';box-shadow:inset -4px -5px 10px rgba(0,0,0,0.45),inset 3px 3px 6px rgba(255,255,255,0.45),0 0 18px ' + o.glow + ';"></div>';
+          var swingIt = function(ev, withTint) {
+            if (ev) ev.stopPropagation();
+            item.classList.remove('swinging');
+            void item.offsetWidth;
+            item.classList.add('swinging');
+            playFestiveChime(o.note, 0.45);
+            var br = item.lastElementChild.getBoundingClientRect();
+            spawnBurst(br.left + br.width / 2, br.top + br.height / 2, withTint ? 24 : 10, ['#FFFFFF', '#FFD764', o.glow.replace('0.55', '1').replace('0.65', '1')]);
+            if (withTint && aurora) {
+              aurora.style.background = o.auroraBg;
+            }
+          };
+          item.addEventListener('mouseenter', function(e) { swingIt(e, false); });
+          item.addEventListener('click', function(e) { swingIt(e, true); });
+          ornWrap.appendChild(item);
+        });
+        heroCard.appendChild(ornWrap);
       }
     }
 
@@ -979,9 +1115,9 @@
         rg.life -= 0.042;
         if (rg.life <= 0) { state.rings.splice(ri, 1); continue; }
         ctx.save();
-        ctx.globalAlpha = rg.life * 0.45;
-        ctx.strokeStyle = '#D8F3FF';
-        ctx.lineWidth = 1.8;
+        ctx.globalAlpha = rg.life * 0.48;
+        ctx.strokeStyle = rg.color || '#D8F3FF';
+        ctx.lineWidth = rg.color ? 2.4 : 1.8;
         ctx.beginPath();
         ctx.arc(rg.x, rg.y, rg.r, 0, Math.PI * 2);
         ctx.stroke();
