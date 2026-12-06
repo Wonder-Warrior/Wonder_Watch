@@ -785,6 +785,14 @@
       if (!xmasState) return;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
+      // Clip canvas strictly below the sticky top header so snow never bleeds through its backdrop blur
+      var hdrEl = document.querySelector('header');
+      var clipTop = hdrEl ? Math.max(0, Math.ceil(hdrEl.getBoundingClientRect().bottom)) : 0;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, clipTop, canvas.width, Math.max(0, canvas.height - clipTop));
+      ctx.clip();
+
       state.mouseVX *= 0.88;
       state.mouseVY *= 0.88;
 
@@ -1169,6 +1177,7 @@
         ctx.restore();
       }
 
+      ctx.restore();
       state.raf = requestAnimationFrame(tick);
     }
     state.raf = requestAnimationFrame(tick);
