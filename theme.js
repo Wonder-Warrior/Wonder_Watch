@@ -259,6 +259,10 @@
     if (xmasState.onResize) window.removeEventListener('resize', xmasState.onResize);
     if (xmasState.onScroll) window.removeEventListener('scroll', xmasState.onScroll);
     if (xmasState.onMove) window.removeEventListener('pointermove', xmasState.onMove);
+    if (xmasState.onUp) {
+      window.removeEventListener('pointerup', xmasState.onUp);
+      window.removeEventListener('pointercancel', xmasState.onUp);
+    }
     if (xmasState.onLeave) window.removeEventListener('pointerleave', xmasState.onLeave);
     if (xmasState.onClick) window.removeEventListener('pointerdown', xmasState.onClick);
     [
@@ -390,19 +394,20 @@
       '.ww-bulb.is-flash{transform:scale(1.55);filter:brightness(1.85) !important;}' +
       '.ww-bulb-wrap:hover .ww-bulb{transform:scale(1.35);}' +
       '@keyframes wwBulbGlow{0%{opacity:0.82;filter:brightness(1.1);}100%{opacity:1;filter:brightness(1.45);}}' +
-      '#ww-xmas-santa{position:fixed;top:64px;left:-220px;z-index:46;cursor:pointer;user-select:none;filter:drop-shadow(0 0 12px rgba(255,215,90,0.7));transition:filter 0.2s ease;}' +
-      '#ww-xmas-santa:hover{filter:drop-shadow(0 0 20px rgba(255,225,120,0.95));}' +
+      '#ww-xmas-santa{position:fixed;top:64px;left:0;z-index:46;cursor:pointer;user-select:none;will-change:transform;transform:translate3d(-240px,0,0);' + (isMobile ? '' : 'filter:drop-shadow(0 0 12px rgba(255,215,90,0.7));') + '}' +
+      (isMobile ? '' : '#ww-xmas-santa:hover{filter:drop-shadow(0 0 20px rgba(255,225,120,0.95));}') +
       '#ww-xmas-santa .ww-deer-front{animation:wwGallop 0.55s ease-in-out infinite alternate;transform-origin:170px 28px;}' +
       '#ww-xmas-santa .ww-deer-back{animation:wwGallopBack 0.55s ease-in-out 0.2s infinite alternate;transform-origin:125px 30px;}' +
       '@keyframes wwGallop{0%{transform:translate(152px,12px) rotate(-4deg);}100%{transform:translate(152px,8px) rotate(5deg);}}' +
       '@keyframes wwGallopBack{0%{transform:translate(108px,18px) rotate(-3deg);}100%{transform:translate(108px,14px) rotate(4deg);}}' +
       '#ww-xmas-hero-frost{position:absolute;top:0;left:0;right:0;height:14px;pointer-events:none;z-index:20;background:linear-gradient(180deg,rgba(240,250,255,0.24) 0%,rgba(200,235,255,0.06) 65%,transparent 100%);border-top:2px solid rgba(255,255,255,0.35);border-radius:1.5rem 1.5rem 0 0;}' +
       '.group:hover{border-color:rgba(255,215,120,0.45) !important;}' +
-      '.ww-player-shell{box-shadow:0 0 48px -8px rgba(255,95,55,0.35),0 0 90px -20px rgba(255,59,92,0.28),0 24px 60px rgba(0,0,0,0.85) !important;border-color:rgba(255,140,90,0.35) !important;animation:wwFiresideGlow 4.5s ease-in-out infinite alternate;}' +
-      '@keyframes wwFiresideGlow{0%{box-shadow:0 0 42px -8px rgba(255,95,55,0.28),0 0 80px -20px rgba(255,59,92,0.22),0 24px 60px rgba(0,0,0,0.85);}100%{box-shadow:0 0 58px -6px rgba(255,140,65,0.44),0 0 105px -16px rgba(255,59,92,0.34),0 24px 60px rgba(0,0,0,0.85);}}' +
-      '#ww-xmas-roof-hitbox{position:fixed;z-index:46;pointer-events:auto;cursor:grab;background:transparent;}' +
-      '#ww-xmas-fireplace{position:relative;max-width:460px;margin:28px auto 12px;padding:0 16px;text-align:center;user-select:none;cursor:pointer;z-index:20;transition:filter 0.3s ease;}' +
-      '#ww-xmas-fireplace.is-stoked svg{filter:brightness(1.38) drop-shadow(0 -14px 42px rgba(255,120,25,0.85));}' +
+      (isMobile
+        ? '.ww-player-shell{box-shadow:0 0 24px -6px rgba(255,95,55,0.28),0 14px 36px rgba(0,0,0,0.75) !important;border-color:rgba(255,140,90,0.38) !important;}'
+        : '.ww-player-shell{box-shadow:0 0 48px -8px rgba(255,95,55,0.35),0 0 90px -20px rgba(255,59,92,0.28),0 24px 60px rgba(0,0,0,0.85) !important;border-color:rgba(255,140,90,0.35) !important;animation:wwFiresideGlow 4.5s ease-in-out infinite alternate;}@keyframes wwFiresideGlow{0%{box-shadow:0 0 42px -8px rgba(255,95,55,0.28),0 0 80px -20px rgba(255,59,92,0.22),0 24px 60px rgba(0,0,0,0.85);}100%{box-shadow:0 0 58px -6px rgba(255,140,65,0.44),0 0 105px -16px rgba(255,59,92,0.34),0 24px 60px rgba(0,0,0,0.85);}}') +
+      '#ww-xmas-roof-hitbox{position:fixed;z-index:46;pointer-events:auto;touch-action:none;cursor:grab;background:transparent;}' +
+      '#ww-xmas-fireplace{position:relative;max-width:460px;margin:28px auto 12px;padding:0 16px;text-align:center;user-select:none;cursor:pointer;z-index:20;}' +
+      '#ww-xmas-fireplace.is-stoked svg{filter:brightness(1.32);}' +
       '#ww-xmas-fireplace.is-stoked .ww-flame,#ww-xmas-fireplace.is-stoked .ww-flame-2,#ww-xmas-fireplace.is-stoked .ww-flame-3{animation-duration:0.26s !important;}' +
       '#ww-xmas-fireplace .ww-flame{transform-origin:50% 100%;animation:wwFlameFlicker 0.65s ease-in-out infinite alternate;}' +
       '#ww-xmas-fireplace .ww-flame-2{transform-origin:50% 100%;animation:wwFlameFlicker 0.52s ease-in-out 0.15s infinite alternate;}' +
@@ -462,7 +467,7 @@
       fp.id = 'ww-xmas-fireplace';
       fp.title = 'Click to stoke the fire!';
       fp.innerHTML =
-        '<div style="position:relative;display:inline-block;width:100%;max-width:380px;filter:drop-shadow(0 -8px 28px rgba(255,105,35,0.35));">' +
+        '<div style="position:relative;display:inline-block;width:100%;max-width:380px;' + (isMobile ? '' : 'filter:drop-shadow(0 -8px 28px rgba(255,105,35,0.35));') + '">' +
           '<svg viewBox="0 0 360 155" width="100%" height="auto" fill="none" xmlns="http://www.w3.org/2000/svg">' +
             '<defs>' +
               '<radialGradient id="wwFireGlow" cx="50%" cy="75%" r="55%"><stop offset="0%" stop-color="#ffae34" stop-opacity="0.72"/><stop offset="55%" stop-color="#ff4d1a" stop-opacity="0.28"/><stop offset="100%" stop-color="#ff4d1a" stop-opacity="0"/></radialGradient>' +
@@ -685,7 +690,18 @@
         }
       }
     };
+    state.onUp = function(e) {
+      if (e && e.pointerType === 'touch') {
+        state.mouseActive = false;
+        state.mouseX = -9999;
+        state.mouseY = -9999;
+        state.prevMouseX = -9999;
+        state.prevMouseY = -9999;
+      }
+    };
     window.addEventListener('pointermove', state.onMove, { passive: true });
+    window.addEventListener('pointerup', state.onUp, { passive: true });
+    window.addEventListener('pointercancel', state.onUp, { passive: true });
     window.addEventListener('pointerleave', state.onLeave, { passive: true });
     window.addEventListener('pointerdown', state.onClick, { passive: true });
 
@@ -820,7 +836,12 @@
         return;
       }
       state.frameTick++;
-      if ((state.frameTick % (isMobile ? 12 : 6)) === 0) {
+      // Cap mobile canvas at ~30fps so scrolling, touch gestures, and video decoding stay silky smooth
+      if (isMobile && (state.frameTick & 1) === 1) {
+        state.raf = requestAnimationFrame(tick);
+        return;
+      }
+      if ((state.frameTick % (isMobile ? 16 : 6)) === 0) {
         refreshLayoutMetrics();
       }
       ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -846,8 +867,8 @@
         ctx.fillRect(0, 0, canvas.width, canvas.height);
       }
 
-      // Glowing frost aura around active cursor (stronger & larger during blizzard!)
-      if (state.mouseActive && state.mouseX > -9000) {
+      // Glowing frost aura around active cursor (desktop only — avoids heavy per-frame radial gradient on mobile)
+      if (!isMobile && state.mouseActive && state.mouseX > -9000) {
         var auraR = state.blizzard ? 230 : 150;
         var auraA = state.blizzard ? 0.22 : 0.14;
         var grad = ctx.createRadialGradient(state.mouseX, state.mouseY, 4, state.mouseX, state.mouseY, auraR);
@@ -941,22 +962,18 @@
           alpha *= 0.14;
         }
 
-        ctx.save();
-        ctx.globalAlpha = alpha;
-        if (f.crystal) {
+        if (f.crystal && !isMobile) {
+          ctx.globalAlpha = alpha;
           drawSnowCrystal(ctx, f.x, f.y, f.r * 1.25, f.rot);
         } else {
+          ctx.globalAlpha = alpha;
           ctx.fillStyle = '#ffffff';
-          if (!isMobile && f.r > 4.2) {
-            ctx.shadowColor = 'rgba(180, 235, 255, 0.75)';
-            ctx.shadowBlur = 8;
-          }
           ctx.beginPath();
           ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
           ctx.fill();
         }
-        ctx.restore();
       }
+      ctx.globalAlpha = 1;
 
       // Render the full-width 3D Snow Roof + Large Breakable Icicles on top of .ww-player-shell!
       var roofHitboxEl = document.getElementById('ww-xmas-roof-hitbox');
@@ -1011,20 +1028,18 @@
           state.roofHeights[sm] = state.roofHeights[sm] * 0.95 + (state.roofHeights[sm - 1] + state.roofHeights[sm + 1]) * 0.025;
         }
 
-        // Draw large, glossy crystal icicles hanging from the roof eaves
-        ctx.save();
+        // Draw large, glossy crystal icicles hanging from the roof eaves (no per-icicle gradient alloc on mobile)
+        ctx.fillStyle = 'rgba(205, 240, 255, 0.82)';
         for (var icIdx = 0; icIdx < state.roofIcicles.length; icIdx++) {
           var icl = state.roofIcicles[icIdx];
           if (icl.len < icl.maxLen) icl.len += state.blizzard ? 0.09 : 0.015;
           var ix = leftX + icl.u * spanW;
-          var ig = ctx.createLinearGradient(ix - icl.w, baseY, ix + icl.w, baseY + icl.len);
-          ig.addColorStop(0, 'rgba(245, 252, 255, 0.94)');
-          ig.addColorStop(0.55, 'rgba(180, 232, 255, 0.78)');
-          ig.addColorStop(1, 'rgba(130, 210, 255, 0.28)');
-          ctx.fillStyle = ig;
           if (!isMobile) {
-            ctx.shadowColor = 'rgba(160, 225, 255, 0.45)';
-            ctx.shadowBlur = 5;
+            var ig = ctx.createLinearGradient(ix - icl.w, baseY, ix + icl.w, baseY + icl.len);
+            ig.addColorStop(0, 'rgba(245, 252, 255, 0.94)');
+            ig.addColorStop(0.55, 'rgba(180, 232, 255, 0.78)');
+            ig.addColorStop(1, 'rgba(130, 210, 255, 0.28)');
+            ctx.fillStyle = ig;
           }
           ctx.beginPath();
           ctx.moveTo(ix - icl.w, baseY - 1);
@@ -1035,7 +1050,6 @@
           ctx.closePath();
           ctx.fill();
 
-          // Specular highlight facet down the left side of the icicle
           ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
           ctx.lineWidth = 1;
           ctx.beginPath();
@@ -1043,7 +1057,6 @@
           ctx.lineTo(ix - icl.w * 0.08, baseY + icl.len * 0.78);
           ctx.stroke();
         }
-        ctx.restore();
 
         // Draw smooth, pillowy 3D snowdrift roof spanning ALL THE WAY across the player
         ctx.save();
@@ -1176,14 +1189,13 @@
         ctx.restore();
       }
 
-      // Update Santa Sleigh flight + smooth pitch + golden stardust trail
+      // Update Santa Sleigh flight using GPU-only translate3d (zero layout thrash!)
       if (santaActive) {
-        santaX += isMobile ? 2.1 : 2.8;
+        santaX += isMobile ? 3.8 : 2.8;
         var bob = Math.sin(santaX * 0.022) * 11;
         var tilt = Math.cos(santaX * 0.022) * 4.5;
-        santa.style.left = santaX + 'px';
-        santa.style.transform = 'translateY(' + bob.toFixed(1) + 'px) rotate(' + tilt.toFixed(1) + 'deg)';
-        if (Math.random() < 0.7) {
+        santa.style.transform = 'translate3d(' + santaX.toFixed(1) + 'px,' + bob.toFixed(1) + 'px,0) rotate(' + tilt.toFixed(1) + 'deg)';
+        if (Math.random() < (isMobile ? 0.35 : 0.7)) {
           state.sparks.push({
             x: santaX + 18,
             y: santaBaseY + 34 + bob + (Math.random() - 0.5) * 10,
@@ -1197,7 +1209,7 @@
         }
         if (santaX > canvas.width + 220) {
           santaActive = false;
-          santa.style.left = '-240px';
+          santa.style.transform = 'translate3d(-240px,0,0)';
         }
       }
 
