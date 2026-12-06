@@ -643,7 +643,7 @@
         title.innerText = `Update Available (${latVer})`;
         desc.innerText = payload.message || 'A newer version of WonderWatch is ready to install.';
         actionRow.classList.remove('hidden');
-      } else if (st === 'uptodate') {
+      } else if (st === 'uptodate' || st === 'up_to_date') {
         title.innerText = "You're up to date!";
         desc.innerText = payload.message || `WonderWatch ${curVer} is the latest version.`;
       } else if (st === 'downloading') {

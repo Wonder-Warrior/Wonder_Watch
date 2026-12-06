@@ -332,10 +332,12 @@ namespace WonderWatchDesktop
                     string currentExe = Application.ExecutablePath;
                     string newExe = currentExe + ".new";
                     int lastReportedPct = -1;
+                    string bustedUrl = exeUrl + (exeUrl.IndexOf('?') >= 0 ? "&t=" : "?t=") + DateTimeOffset.UtcNow.ToUnixTimeSeconds();
 
                     using (var dl = new System.Net.WebClient())
                     {
                         dl.Headers.Add("User-Agent", "WonderWatchDesktop");
+                        dl.Headers.Add("Cache-Control", "no-cache");
                         dl.DownloadProgressChanged += delegate(object s, System.Net.DownloadProgressChangedEventArgs ev)
                         {
                             int pct = ev.ProgressPercentage;
@@ -345,7 +347,7 @@ namespace WonderWatchDesktop
                                 DispatchUpdateStatusToWeb("downloading", localStr, remoteStr, "Downloading WonderWatch v" + remoteStr + "...", pct, false);
                             }
                         };
-                        dl.DownloadFileTaskAsync(new Uri(exeUrl), newExe).GetAwaiter().GetResult();
+                        dl.DownloadFileTaskAsync(new Uri(bustedUrl), newExe).GetAwaiter().GetResult();
                     }
 
                     if (!File.Exists(newExe) || new FileInfo(newExe).Length < 50000)
@@ -355,11 +357,43 @@ namespace WonderWatchDesktop
                         return;
                     }
 
-                    DispatchUpdateStatusToWeb("installing", localStr, remoteStr, "Installing v" + remoteStr + " and restarting WonderWatch...", 100, false);
-                    System.Threading.Thread.Sleep(500);
+                    // Verify downloaded EXE is actually newer than the running EXE to prevent infinite update loops
+                    try
+                    {
+                        Version localVerCheck = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version;
+                        Version local3Check = new Version(localVerCheck.Major, localVerCheck.Minor, Math.Max(0, localVerCheck.Build));
+                        FileVersionInfo fvi = FileVersionInfo.GetVersionInfo(newExe);
+                        Version dlVer = new Version(fvi.FileMajorPart, fvi.FileMinorPart, Math.Max(0, fvi.FileBuildPart));
+                        if (dlVer <= local3Check)
+                        {
+                            try { File.Delete(newExe); } catch { }
+                            isDownloadingUpdate = false;
+                            DispatchUpdateStatusToWeb("error", localStr, remoteStr, "Update server still has v" + dlVer.ToString(3) + " cached. Please wait a minute and retry.", 0, false);
+                            return;
+                        }
+                    }
+                    catch { }
 
-                    string cmd = "/c ping 127.0.0.1 -n 2 > nul & move /y \"" + newExe + "\" \"" + currentExe + "\" & start \"\" \"" + currentExe + "\"";
-                    Process.Start(new ProcessStartInfo("cmd.exe", cmd)
+                    DispatchUpdateStatusToWeb("installing", localStr, remoteStr, "Installing v" + remoteStr + " and restarting WonderWatch...", 100, false);
+                    System.Threading.Thread.Sleep(400);
+
+                    // Retry move up to 15 times so WebView2 has plenty of time to release its file lock before relaunching
+                    string batPath = Path.Combine(Path.GetTempPath(), "ww_update_" + Process.GetCurrentProcess().Id + ".cmd");
+                    string batContent =
+                        "@echo off\r\n" +
+                        "set /a tries=0\r\n" +
+                        ":retry\r\n" +
+                        "ping 127.0.0.1 -n 2 > nul\r\n" +
+                        "move /y \"" + newExe + "\" \"" + currentExe + "\" > nul 2>&1\r\n" +
+                        "if exist \"" + newExe + "\" (\r\n" +
+                        "  set /a tries+=1\r\n" +
+                        "  if %tries% LSS 15 goto retry\r\n" +
+                        ")\r\n" +
+                        "start \"\" \"" + currentExe + "\"\r\n" +
+                        "del \"%~f0\"\r\n";
+                    File.WriteAllText(batPath, batContent, Encoding.ASCII);
+
+                    Process.Start(new ProcessStartInfo("cmd.exe", "/c \"" + batPath + "\"")
                     {
                         CreateNoWindow = true,
                         UseShellExecute = false
