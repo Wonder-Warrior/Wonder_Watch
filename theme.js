@@ -228,6 +228,21 @@
     } catch (_) {}
   }
 
+  var JINGLE_MELODY = [
+    659.25, 659.25, 659.25,
+    659.25, 659.25, 659.25,
+    659.25, 783.99, 523.25, 587.33, 659.25,
+    698.46, 698.46, 698.46, 698.46,
+    698.46, 659.25, 659.25, 659.25,
+    659.25, 587.33, 587.33, 659.25, 587.33, 783.99,
+    659.25, 659.25, 659.25,
+    659.25, 659.25, 659.25,
+    659.25, 783.99, 523.25, 587.33, 659.25,
+    698.46, 698.46, 698.46, 698.46,
+    698.46, 659.25, 659.25, 659.25,
+    783.99, 783.99, 698.46, 587.33, 523.25
+  ];
+
   function playJingleBellsPhrase() {
     var notes = [659.25, 659.25, 659.25, 659.25, 783.99, 523.25, 587.33, 659.25];
     var delays = [0, 120, 240, 420, 540, 660, 780, 900];
@@ -242,6 +257,7 @@
     if (xmasState.santaTimer) clearInterval(xmasState.santaTimer);
     if (xmasState.blizzardTimer) clearTimeout(xmasState.blizzardTimer);
     if (xmasState.onResize) window.removeEventListener('resize', xmasState.onResize);
+    if (xmasState.onScroll) window.removeEventListener('scroll', xmasState.onScroll);
     if (xmasState.onMove) window.removeEventListener('pointermove', xmasState.onMove);
     if (xmasState.onLeave) window.removeEventListener('pointerleave', xmasState.onLeave);
     if (xmasState.onClick) window.removeEventListener('pointerdown', xmasState.onClick);
@@ -250,7 +266,6 @@
       'ww-xmas-lights',
       'ww-xmas-santa',
       'ww-xmas-css',
-      'ww-xmas-aurora',
       'ww-xmas-hero-frost',
       'ww-xmas-logo-hat',
       'ww-xmas-roof-hitbox',
@@ -309,11 +324,10 @@
 
     var isIndex = Boolean(document.getElementById('heroCard'));
     var isWatch = Boolean(document.getElementById('playerFrame'));
-    var isMobile = window.innerWidth < 768;
+    var isMobile = window.innerWidth < 768 || ('ontouchstart' in window && navigator.maxTouchPoints > 0);
 
-    var ROOF_BINS = 80;
+    var ROOF_BINS = isMobile ? 44 : 80;
     var roofHeights = new Float32Array(ROOF_BINS);
-    // Start with a cozy, full-width sculpted snow cap all the way across the player
     for (var rb = 0; rb < ROOF_BINS; rb++) {
       var t = rb / (ROOF_BINS - 1);
       var softEnd = Math.min(1, Math.min(t * 14, (1 - t) * 14));
@@ -326,6 +340,11 @@
       blizzardTimer: 0,
       blizzard: false,
       blizzardAlpha: 0,
+      jingleIdx: 0,
+      frameTick: 0,
+      cachedClipTop: 0,
+      cachedShellRect: null,
+      cachedFpRect: null,
       mouseX: -9999,
       mouseY: -9999,
       prevMouseX: -9999,
@@ -345,15 +364,15 @@
     };
     xmasState = state;
 
-    // Bigger, breakable crystal icicles spanning the full player width
-    for (var ic = 0; ic < 16; ic++) {
-      var uPos = 0.03 + (ic / 15) * 0.94 + (Math.random() - 0.5) * 0.025;
-      var maxL = 22 + Math.random() * 20;
+    var icicleCount = isMobile ? 9 : 16;
+    for (var ic = 0; ic < icicleCount; ic++) {
+      var uPos = 0.03 + (ic / (icicleCount - 1)) * 0.94 + (Math.random() - 0.5) * 0.025;
+      var maxL = (isMobile ? 18 : 22) + Math.random() * (isMobile ? 14 : 20);
       state.roofIcicles.push({
         u: Math.max(0.02, Math.min(0.98, uPos)),
         maxLen: maxL,
         len: maxL * (0.55 + Math.random() * 0.35),
-        w: 3.4 + Math.random() * 2.8,
+        w: (isMobile ? 2.8 : 3.4) + Math.random() * 2.4,
         broken: false
       });
     }
@@ -363,20 +382,20 @@
     css.id = 'ww-xmas-css';
     css.textContent =
       '#ww-xmas-canvas{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:45;}' +
-      '#ww-xmas-lights{position:fixed;top:0;left:0;right:0;height:28px;pointer-events:none;z-index:55;display:flex;justify-content:space-around;align-items:flex-start;overflow:hidden;padding:0 8px;}' +
-      '.ww-bulb-wrap{position:relative;display:flex;flex-direction:column;align-items:center;pointer-events:auto;cursor:pointer;padding:0 4px 6px;}' +
+      '#ww-xmas-lights{position:fixed;top:0;left:0;right:0;height:30px;pointer-events:none;z-index:55;display:flex;justify-content:space-around;align-items:flex-start;overflow:hidden;padding:0 6px;}' +
+      '.ww-bulb-wrap{position:relative;display:flex;flex-direction:column;align-items:center;pointer-events:auto;cursor:pointer;padding:0 6px 10px;}' +
       '.ww-bulb-cap{width:6px;height:5px;background:#27272a;border-radius:2px 2px 0 0;}' +
-      '.ww-bulb{width:10px;height:14px;border-radius:50% 50% 50% 50% / 40% 40% 60% 60%;transition:transform 0.18s ease,filter 0.18s ease;animation:wwBulbGlow 2.2s ease-in-out infinite alternate;}' +
-      '.ww-bulb-wrap:hover .ww-bulb{transform:scale(1.5);filter:brightness(1.6);}' +
-      '@keyframes wwBulbGlow{0%{opacity:0.65;filter:brightness(0.95);}100%{opacity:1;filter:brightness(1.4);}}' +
-      '#ww-xmas-santa{position:fixed;top:64px;left:-220px;z-index:46;cursor:pointer;user-select:none;filter:drop-shadow(0 0 14px rgba(255,215,90,0.75)) drop-shadow(0 0 26px rgba(255,59,92,0.4));transition:filter 0.2s ease;}' +
-      '#ww-xmas-santa:hover{filter:drop-shadow(0 0 22px rgba(255,225,120,0.95)) drop-shadow(0 0 36px rgba(255,59,92,0.7));}' +
+      '.ww-bulb{width:10px;height:14px;border-radius:50% 50% 50% 50% / 40% 40% 60% 60%;opacity:0.28;filter:saturate(0.45) brightness(0.65);box-shadow:none;transition:transform 0.18s ease,opacity 0.2s ease,filter 0.2s ease,box-shadow 0.25s ease;}' +
+      '.ww-bulb.is-lit{opacity:1;filter:saturate(1.25) brightness(1.3);animation:wwBulbGlow 2.2s ease-in-out infinite alternate;}' +
+      '.ww-bulb.is-flash{transform:scale(1.55);filter:brightness(1.85) !important;}' +
+      '.ww-bulb-wrap:hover .ww-bulb{transform:scale(1.35);}' +
+      '@keyframes wwBulbGlow{0%{opacity:0.82;filter:brightness(1.1);}100%{opacity:1;filter:brightness(1.45);}}' +
+      '#ww-xmas-santa{position:fixed;top:64px;left:-220px;z-index:46;cursor:pointer;user-select:none;filter:drop-shadow(0 0 12px rgba(255,215,90,0.7));transition:filter 0.2s ease;}' +
+      '#ww-xmas-santa:hover{filter:drop-shadow(0 0 20px rgba(255,225,120,0.95));}' +
       '#ww-xmas-santa .ww-deer-front{animation:wwGallop 0.55s ease-in-out infinite alternate;transform-origin:170px 28px;}' +
       '#ww-xmas-santa .ww-deer-back{animation:wwGallopBack 0.55s ease-in-out 0.2s infinite alternate;transform-origin:125px 30px;}' +
       '@keyframes wwGallop{0%{transform:translate(152px,12px) rotate(-4deg);}100%{transform:translate(152px,8px) rotate(5deg);}}' +
       '@keyframes wwGallopBack{0%{transform:translate(108px,18px) rotate(-3deg);}100%{transform:translate(108px,14px) rotate(4deg);}}' +
-      '#ww-xmas-aurora{position:fixed;top:0;left:0;right:0;height:420px;pointer-events:none;z-index:0;opacity:0.44;background:radial-gradient(ellipse 65% 50% at 20% 10%,rgba(46,230,118,0.28),transparent 70%),radial-gradient(ellipse 55% 45% at 78% 15%,rgba(255,59,92,0.25),transparent 70%),radial-gradient(ellipse 50% 40% at 50% 0%,rgba(92,225,255,0.22),transparent 65%);animation:wwAuroraShift 12s ease-in-out infinite alternate;}' +
-      '@keyframes wwAuroraShift{0%{transform:translateX(-3%) scaleY(1);opacity:0.35;}100%{transform:translateX(3%) scaleY(1.12);opacity:0.54;}}' +
       '#ww-xmas-hero-frost{position:absolute;top:0;left:0;right:0;height:14px;pointer-events:none;z-index:20;background:linear-gradient(180deg,rgba(240,250,255,0.24) 0%,rgba(200,235,255,0.06) 65%,transparent 100%);border-top:2px solid rgba(255,255,255,0.35);border-radius:1.5rem 1.5rem 0 0;}' +
       '.group:hover{border-color:rgba(255,215,120,0.45) !important;}' +
       '.ww-player-shell{box-shadow:0 0 48px -8px rgba(255,95,55,0.35),0 0 90px -20px rgba(255,59,92,0.28),0 24px 60px rgba(0,0,0,0.85) !important;border-color:rgba(255,140,90,0.35) !important;animation:wwFiresideGlow 4.5s ease-in-out infinite alternate;}' +
@@ -406,15 +425,26 @@
     document.body.appendChild(canvas);
     var ctx = canvas.getContext('2d');
 
+    function refreshLayoutMetrics() {
+      var hdrEl = document.querySelector('header');
+      state.cachedClipTop = hdrEl ? Math.max(0, Math.ceil(hdrEl.getBoundingClientRect().bottom)) : 0;
+      state.cachedShellRect = getShellRect();
+      var fpEl = document.getElementById('ww-xmas-fireplace');
+      state.cachedFpRect = fpEl ? fpEl.getBoundingClientRect() : null;
+    }
+
     function resize() {
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
+      refreshLayoutMetrics();
     }
     resize();
     state.onResize = resize;
+    state.onScroll = refreshLayoutMetrics;
     window.addEventListener('resize', resize, { passive: true });
+    window.addEventListener('scroll', refreshLayoutMetrics, { passive: true });
 
-    var baseFlakeCount = isMobile ? 65 : 135;
+    var baseFlakeCount = isMobile ? 36 : 125;
     for (var i = 0; i < baseFlakeCount; i++) {
       state.flakes.push(makeFlake(canvas.width, canvas.height, false, false));
     }
@@ -482,7 +512,8 @@
         spawnBurst(cx, cy, 42, ['#FFF3B0', '#FFD764', '#FF9F1C', '#FF5400', '#FF3B5C']);
         state.rings.push({ x: cx, y: cy, r: 14, maxR: 170, life: 1, color: '#FFB347' });
         state.rings.push({ x: cx, y: cy, r: 6, maxR: 120, life: 0.9, color: '#FF5400' });
-        for (var k = 0; k < 68; k++) {
+        var emCount = isMobile ? 28 : 68;
+        for (var k = 0; k < emCount; k++) {
           state.embers.push({
             x: cx + (Math.random() - 0.5) * 120,
             y: cy + (Math.random() - 0.5) * 20,
@@ -497,7 +528,7 @@
       var watchMain = document.querySelector('main') || document.body;
       watchMain.appendChild(fp);
 
-      for (var em = 0; em < (isMobile ? 16 : 28); em++) {
+      for (var em = 0; em < (isMobile ? 10 : 28); em++) {
         state.embers.push({
           x: canvas.width * 0.5 + (Math.random() - 0.5) * 110,
           y: canvas.height - Math.random() * 200,
@@ -511,7 +542,8 @@
 
     function spawnBurst(x, y, count, colors) {
       var palette = colors || ['#FFD764', '#FF3B5C', '#3BFF85', '#FFFFFF', '#7CE8FF'];
-      for (var k = 0; k < count; k++) {
+      var n = isMobile ? Math.max(4, Math.ceil(count * 0.55)) : count;
+      for (var k = 0; k < n; k++) {
         var ang = Math.random() * Math.PI * 2;
         var spd = 1.6 + Math.random() * 5.6;
         state.sparks.push({
@@ -551,7 +583,7 @@
       state.rings.push({ x: originX, y: originY, r: 12, maxR: 190, life: 1 });
       state.blizzard = true;
 
-      var extraCount = isMobile ? 120 : 240;
+      var extraCount = isMobile ? 70 : 240;
       for (var n = 0; n < extraCount; n++) {
         if (state.flakes.length < baseFlakeCount + extraCount + 40) {
           state.flakes.push(makeFlake(canvas.width, canvas.height, true, true));
@@ -657,40 +689,46 @@
     window.addEventListener('pointerleave', state.onLeave, { passive: true });
     window.addEventListener('pointerdown', state.onClick, { passive: true });
 
-    // 3. Interactive String of Twinkling Christmas Lights
+    // 3. Lightable Top Christmas Lights — every click lights a bulb & plays the next note of Jingle Bells!
     var lights = document.createElement('div');
     lights.id = 'ww-xmas-lights';
     var bulbColors = [
-      { c: '#FF3B5C', glow: 'rgba(255,59,92,0.9)', note: 523.25 },
-      { c: '#FFD764', glow: 'rgba(255,215,100,0.9)', note: 587.33 },
-      { c: '#2EE676', glow: 'rgba(46,230,118,0.9)', note: 659.25 },
-      { c: '#5CE1FF', glow: 'rgba(92,225,255,0.9)', note: 783.99 },
-      { c: '#FF7AD9', glow: 'rgba(255,122,217,0.9)', note: 880.00 }
+      { c: '#FF3B5C', glow: 'rgba(255,59,92,0.95)' },
+      { c: '#FFD764', glow: 'rgba(255,215,100,0.95)' },
+      { c: '#2EE676', glow: 'rgba(46,230,118,0.95)' },
+      { c: '#5CE1FF', glow: 'rgba(92,225,255,0.95)' },
+      { c: '#FF7AD9', glow: 'rgba(255,122,217,0.95)' }
     ];
-    var bulbCount = isMobile ? 12 : 24;
+    var bulbCount = isMobile ? 10 : 22;
     for (var b = 0; b < bulbCount; b++) {
       (function(idx) {
         var info = bulbColors[idx % bulbColors.length];
         var wrap = document.createElement('div');
         wrap.className = 'ww-bulb-wrap';
-        wrap.title = 'Click or hover to chime!';
+        wrap.title = 'Click to light up & play Jingle Bells!';
         var cap = document.createElement('div');
         cap.className = 'ww-bulb-cap';
         var bulb = document.createElement('div');
         bulb.className = 'ww-bulb';
         bulb.style.background = info.c;
-        bulb.style.boxShadow = '0 0 12px ' + info.glow + ', 0 0 4px #fff';
         bulb.style.animationDelay = (idx * 0.17) + 's';
         wrap.appendChild(cap);
         wrap.appendChild(bulb);
-        var chimeIt = function(ev) {
+        wrap.addEventListener('click', function(ev) {
           ev.stopPropagation();
-          playFestiveChime(info.note, 0.32);
+          // Light up the bulb with vibrant glow (stays lit) & flash it!
+          bulb.classList.add('is-lit', 'is-flash');
+          bulb.style.boxShadow = '0 0 14px ' + info.glow + ', 0 0 5px #fff';
+          setTimeout(function() { bulb.classList.remove('is-flash'); }, 180);
+
+          // Play the next note of Jingle Bells so continuous clicking plays the whole song!
+          var note = JINGLE_MELODY[state.jingleIdx % JINGLE_MELODY.length];
+          state.jingleIdx = (state.jingleIdx + 1) % JINGLE_MELODY.length;
+          playFestiveChime(note, 0.34);
+
           var rect = bulb.getBoundingClientRect();
-          spawnBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 16, [info.c, '#FFFFFF', '#FFD764']);
-        };
-        wrap.addEventListener('mouseenter', chimeIt);
-        wrap.addEventListener('click', chimeIt);
+          spawnBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 14, [info.c, '#FFFFFF', '#FFD764']);
+        });
         lights.appendChild(wrap);
       })(b);
     }
@@ -707,12 +745,8 @@
       logoBox.appendChild(hat);
     }
 
-    // 5. INDEX-ONLY: Northern Lights Aurora + Hero Frost + Interactive Hanging Ornaments!
+    // 5. INDEX-ONLY: Hero Frost + Interactive Hanging Ornaments (Aurora removed)
     if (isIndex) {
-      var aurora = document.createElement('div');
-      aurora.id = 'ww-xmas-aurora';
-      document.body.insertBefore(aurora, document.body.firstChild);
-
       var heroCard = document.getElementById('heroCard');
       if (heroCard) {
         var frost = document.createElement('div');
@@ -721,33 +755,31 @@
 
         var ornWrap = document.createElement('div');
         ornWrap.id = 'ww-xmas-ornaments';
+        if (isMobile) { ornWrap.style.right = '12px'; ornWrap.style.gap = '9px'; }
         var ornList = [
-          { len: 34, size: 22, bg: 'radial-gradient(circle at 32% 28%,#ff8fa3,#ff3b5c 55%,#8f1027)', glow: 'rgba(255,59,92,0.55)', note: 587.33, auroraBg: 'radial-gradient(ellipse 70% 55% at 50% 10%,rgba(255,59,92,0.38),transparent 72%),radial-gradient(ellipse 50% 45% at 20% 15%,rgba(255,200,90,0.24),transparent 70%)' },
-          { len: 56, size: 26, bg: 'radial-gradient(circle at 32% 28%,#fff3b0,#ffd166 55%,#b87d0b)', glow: 'rgba(255,209,102,0.65)', note: 783.99, auroraBg: 'radial-gradient(ellipse 70% 55% at 50% 10%,rgba(255,215,90,0.38),transparent 72%),radial-gradient(ellipse 55% 45% at 80% 15%,rgba(46,230,118,0.26),transparent 70%)' },
-          { len: 26, size: 20, bg: 'radial-gradient(circle at 32% 28%,#9ef7c2,#2ee676 55%,#12733b)', glow: 'rgba(46,230,118,0.55)', note: 659.25, auroraBg: 'radial-gradient(ellipse 70% 55% at 50% 10%,rgba(46,230,118,0.40),transparent 72%),radial-gradient(ellipse 55% 45% at 25% 15%,rgba(92,225,255,0.28),transparent 70%)' },
-          { len: 46, size: 22, bg: 'radial-gradient(circle at 32% 28%,#caf0f8,#4cc9f0 55%,#145c82)', glow: 'rgba(76,201,240,0.55)', note: 880.00, auroraBg: 'radial-gradient(ellipse 70% 55% at 50% 10%,rgba(76,201,240,0.40),transparent 72%),radial-gradient(ellipse 55% 45% at 75% 15%,rgba(168,85,247,0.28),transparent 70%)' }
+          { len: isMobile ? 22 : 34, size: isMobile ? 18 : 22, bg: 'radial-gradient(circle at 32% 28%,#ff8fa3,#ff3b5c 55%,#8f1027)', glow: 'rgba(255,59,92,0.55)', note: 587.33 },
+          { len: isMobile ? 38 : 56, size: isMobile ? 20 : 26, bg: 'radial-gradient(circle at 32% 28%,#fff3b0,#ffd166 55%,#b87d0b)', glow: 'rgba(255,209,102,0.65)', note: 783.99 },
+          { len: isMobile ? 18 : 26, size: isMobile ? 16 : 20, bg: 'radial-gradient(circle at 32% 28%,#9ef7c2,#2ee676 55%,#12733b)', glow: 'rgba(46,230,118,0.55)', note: 659.25 },
+          { len: isMobile ? 30 : 46, size: isMobile ? 18 : 22, bg: 'radial-gradient(circle at 32% 28%,#caf0f8,#4cc9f0 55%,#145c82)', glow: 'rgba(76,201,240,0.55)', note: 880.00 }
         ];
         ornList.forEach(function(o) {
           var item = document.createElement('div');
           item.className = 'ww-orn';
-          item.title = 'Tap to swing & shift the Northern Lights!';
+          item.title = 'Tap to swing & chime!';
           item.innerHTML =
             '<div class="ww-orn-str" style="height:' + o.len + 'px;"></div>' +
             '<div class="ww-orn-cap"></div>' +
-            '<div class="ww-orn-ball" style="width:' + o.size + 'px;height:' + o.size + 'px;background:' + o.bg + ';box-shadow:inset -4px -5px 10px rgba(0,0,0,0.45),inset 3px 3px 6px rgba(255,255,255,0.45),0 0 18px ' + o.glow + ';"></div>';
-          var swingIt = function(ev, withTint) {
+            '<div class="ww-orn-ball" style="width:' + o.size + 'px;height:' + o.size + 'px;background:' + o.bg + ';box-shadow:inset -4px -5px 10px rgba(0,0,0,0.45),inset 3px 3px 6px rgba(255,255,255,0.45),0 0 14px ' + o.glow + ';"></div>';
+          var swingIt = function(ev, burst) {
             if (ev) ev.stopPropagation();
             item.classList.remove('swinging');
             void item.offsetWidth;
             item.classList.add('swinging');
-            playFestiveChime(o.note, 0.45);
+            playFestiveChime(o.note, 0.42);
             var br = item.lastElementChild.getBoundingClientRect();
-            spawnBurst(br.left + br.width / 2, br.top + br.height / 2, withTint ? 24 : 10, ['#FFFFFF', '#FFD764', o.glow.replace('0.55', '1').replace('0.65', '1')]);
-            if (withTint && aurora) {
-              aurora.style.background = o.auroraBg;
-            }
+            spawnBurst(br.left + br.width / 2, br.top + br.height / 2, burst ? 20 : 8, ['#FFFFFF', '#FFD764', o.glow.replace('0.55', '1').replace('0.65', '1')]);
           };
-          item.addEventListener('mouseenter', function(e) { swingIt(e, false); });
+          if (!isMobile) item.addEventListener('mouseenter', function(e) { swingIt(e, false); });
           item.addEventListener('click', function(e) { swingIt(e, true); });
           ornWrap.appendChild(item);
         });
@@ -759,7 +791,7 @@
     var santa = document.createElement('div');
     santa.id = 'ww-xmas-santa';
     santa.title = 'Click Santa to unleash a Blizzard!';
-    santa.innerHTML = SANTA_SVG;
+    santa.innerHTML = isMobile ? SANTA_SVG.replace('width="168" height="54"', 'width="126" height="40"') : SANTA_SVG;
     var santaX = -220;
     var santaBaseY = 58;
     var santaActive = false;
@@ -783,11 +815,18 @@
     // 7. Main Animation Loop
     function tick() {
       if (!xmasState) return;
+      if (document.hidden) {
+        state.raf = requestAnimationFrame(tick);
+        return;
+      }
+      state.frameTick++;
+      if ((state.frameTick % (isMobile ? 12 : 6)) === 0) {
+        refreshLayoutMetrics();
+      }
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       // Clip canvas strictly below the sticky top header so snow never bleeds through its backdrop blur
-      var hdrEl = document.querySelector('header');
-      var clipTop = hdrEl ? Math.max(0, Math.ceil(hdrEl.getBoundingClientRect().bottom)) : 0;
+      var clipTop = state.cachedClipTop || 0;
       ctx.save();
       ctx.beginPath();
       ctx.rect(0, clipTop, canvas.width, Math.max(0, canvas.height - clipTop));
@@ -821,7 +860,7 @@
         ctx.fill();
       }
 
-      var shellRect = getShellRect();
+      var shellRect = state.cachedShellRect;
       var speedMul = state.blizzard ? 2.4 : 1.0;
       var windX = state.blizzard ? 3.8 : 0.25;
 
@@ -908,7 +947,7 @@
           drawSnowCrystal(ctx, f.x, f.y, f.r * 1.25, f.rot);
         } else {
           ctx.fillStyle = '#ffffff';
-          if (f.r > 4.2) {
+          if (!isMobile && f.r > 4.2) {
             ctx.shadowColor = 'rgba(180, 235, 255, 0.75)';
             ctx.shadowBlur = 8;
           }
@@ -983,8 +1022,10 @@
           ig.addColorStop(0.55, 'rgba(180, 232, 255, 0.78)');
           ig.addColorStop(1, 'rgba(130, 210, 255, 0.28)');
           ctx.fillStyle = ig;
-          ctx.shadowColor = 'rgba(160, 225, 255, 0.45)';
-          ctx.shadowBlur = 5;
+          if (!isMobile) {
+            ctx.shadowColor = 'rgba(160, 225, 255, 0.45)';
+            ctx.shadowBlur = 5;
+          }
           ctx.beginPath();
           ctx.moveTo(ix - icl.w, baseY - 1);
           ctx.lineTo(ix + icl.w, baseY - 1);
@@ -1012,8 +1053,10 @@
         snowGrad.addColorStop(0.88, '#cde6fa');
         snowGrad.addColorStop(1, '#9fc7e8');
         ctx.fillStyle = snowGrad;
-        ctx.shadowColor = 'rgba(170, 225, 255, 0.55)';
-        ctx.shadowBlur = 12;
+        if (!isMobile) {
+          ctx.shadowColor = 'rgba(170, 225, 255, 0.55)';
+          ctx.shadowBlur = 12;
+        }
 
         ctx.beginPath();
         ctx.moveTo(leftX, baseY + 6);
@@ -1079,8 +1122,7 @@
 
       // Watch-only rising cozy embers spawned directly from the bottom fireplace!
       if (isWatch && state.embers.length) {
-        var fpEl = document.getElementById('ww-xmas-fireplace');
-        var fpRect = fpEl ? fpEl.getBoundingClientRect() : null;
+        var fpRect = state.cachedFpRect;
         var fpVisible = Boolean(fpRect && fpRect.width > 0 && fpRect.top < canvas.height + 60 && fpRect.bottom > -40);
         for (var eIdx = state.embers.length - 1; eIdx >= 0; eIdx--) {
           var em = state.embers[eIdx];
@@ -1107,8 +1149,10 @@
           ctx.save();
           ctx.globalAlpha = Math.max(0, em.life * 0.85);
           ctx.fillStyle = em.life > 0.5 ? '#FFB347' : '#FF4E3A';
-          ctx.shadowColor = 'rgba(255, 110, 40, 0.85)';
-          ctx.shadowBlur = 9;
+          if (!isMobile) {
+            ctx.shadowColor = 'rgba(255, 110, 40, 0.85)';
+            ctx.shadowBlur = 9;
+          }
           ctx.beginPath();
           ctx.arc(em.x, em.y, em.r, 0, Math.PI * 2);
           ctx.fill();
