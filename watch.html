@@ -387,20 +387,24 @@
                   <span>Stream 2</span>
                   <i class="fa-solid fa-check text-[10px] opacity-0"></i>
                 </button>
-                <button type="button" onclick="selectStreamSource('megaplay', 'Stream 3')" data-server="megaplay" class="ww-dd-opt w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition text-zinc-300 hover:bg-surface-800 hover:text-white">
+                <button type="button" onclick="selectStreamSource('vidnest', 'Stream 3')" data-server="vidnest" class="ww-dd-opt w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition text-zinc-300 hover:bg-surface-800 hover:text-white">
                   <span>Stream 3</span>
                   <i class="fa-solid fa-check text-[10px] opacity-0"></i>
                 </button>
-                <button type="button" onclick="selectStreamSource('vidnest', 'Stream 4')" data-server="vidnest" class="ww-dd-opt w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition text-zinc-300 hover:bg-surface-800 hover:text-white">
+                <button type="button" onclick="selectStreamSource('vidlink', 'Stream 4')" data-server="vidlink" class="ww-dd-opt w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition text-zinc-300 hover:bg-surface-800 hover:text-white">
                   <span>Stream 4</span>
                   <i class="fa-solid fa-check text-[10px] opacity-0"></i>
                 </button>
-                <button type="button" onclick="selectStreamSource('vidplus_to', 'Stream 5')" data-server="vidplus_to" class="ww-dd-opt w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition text-zinc-300 hover:bg-surface-800 hover:text-white">
+                <button type="button" onclick="selectStreamSource('vidfast', 'Stream 5')" data-server="vidfast" class="ww-dd-opt w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition text-zinc-300 hover:bg-surface-800 hover:text-white">
                   <span>Stream 5</span>
                   <i class="fa-solid fa-check text-[10px] opacity-0"></i>
                 </button>
-                <button type="button" onclick="selectStreamSource('vidlink', 'Stream 6')" data-server="vidlink" class="ww-dd-opt w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition text-zinc-300 hover:bg-surface-800 hover:text-white">
+                <button type="button" onclick="selectStreamSource('autoembed', 'Stream 6')" data-server="autoembed" class="ww-dd-opt w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition text-zinc-300 hover:bg-surface-800 hover:text-white">
                   <span>Stream 6</span>
+                  <i class="fa-solid fa-check text-[10px] opacity-0"></i>
+                </button>
+                <button type="button" onclick="selectStreamSource('vidsrc_cc', 'Stream 7')" data-server="vidsrc_cc" class="ww-dd-opt w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition text-zinc-300 hover:bg-surface-800 hover:text-white">
+                  <span>Stream 7</span>
                   <i class="fa-solid fa-check text-[10px] opacity-0"></i>
                 </button>
               </div>
@@ -1619,7 +1623,7 @@
     const parsedAnimeId = parseInt(urlParams.get('id'), 10);
     let animeId = String(Number.isFinite(parsedAnimeId) && parsedAnimeId > 0 ? parsedAnimeId : 1);
     const parsedMalId = parseInt(urlParams.get('malId'), 10);
-    let malId = String(Number.isFinite(parsedMalId) && parsedMalId > 0 ? parsedMalId : animeId);
+    let malId = Number.isFinite(parsedMalId) && parsedMalId > 0 ? String(parsedMalId) : '';
     let animeTitle = urlParams.get('title') || 'Anime Stream';
     let totalEpisodes = parseInt(urlParams.get('eps'), 10) || 12;
     if (isNaN(totalEpisodes) || totalEpisodes <= 0) totalEpisodes = 12;
@@ -1629,10 +1633,11 @@
     const _VALID_STREAMS = {
       aniembed_se: 'Stream 1',
       animeembed: 'Stream 2',
-      megaplay: 'Stream 3',
-      vidnest: 'Stream 4',
-      vidplus_to: 'Stream 5',
-      vidlink: 'Stream 6'
+      vidnest: 'Stream 3',
+      vidlink: 'Stream 4',
+      vidfast: 'Stream 5',
+      autoembed: 'Stream 6',
+      vidsrc_cc: 'Stream 7'
     };
     let currentType = _wwInitSettings.defaultAudio === 'dub' ? 'dub' : 'sub';
     let currentServer = _VALID_STREAMS[_wwInitSettings.defaultStream] ? _wwInitSettings.defaultStream : 'aniembed_se';
@@ -1666,6 +1671,8 @@
     }
 
     let animeMetadata = null;
+    let aniZipMappings = null;
+    let aniZipPromise = null;
 
     const playerFrame = document.getElementById('playerFrame');
     const episodeGrid = document.getElementById('episodeGrid');
@@ -1836,35 +1843,47 @@
 
     async function fetchAniZipEpisodes(anilistId) {
       if (!anilistId) return;
-      try {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 6000);
-        const res = await fetch(`https://api.ani.zip/mappings?anilist_id=${anilistId}`, { signal: controller.signal });
-        clearTimeout(timer);
-        if (!res.ok) return;
-        const json = await res.json();
-        const epsObj = json.episodes || {};
-        Object.keys(epsObj).forEach(key => {
-          const ep = epsObj[key];
-          const num = parseInt(ep?.episodeNumber || ep?.episode || key, 10);
-          if (!num || isNaN(num) || num <= 0) return;
-          const enTitle = ep.title?.en || ep.title?.['x-jat'] || ep.title?.ja || '';
-          const summary = stripOverviewSources(ep.summary || ep.overview || '').replace(/\s+/g, ' ').trim();
-          episodeMetadataMap[num] = {
-            ...(episodeMetadataMap[num] || {}),
-            title: enTitle || episodeMetadataMap[num]?.title || '',
-            summary: summary || episodeMetadataMap[num]?.summary || '',
-            thumbnail: ep.image || episodeMetadataMap[num]?.thumbnail || '',
-            aired: ep.airDate || ep.airdate || episodeMetadataMap[num]?.aired || '',
-            length: ep.length || ep.runtime || episodeMetadataMap[num]?.length || null
-          };
-        });
-        if (json.episodeCount && json.episodeCount > totalEpisodes && animeMetadata?.status !== 'RELEASING' && animeMetadata?.status !== 'NOT_YET_RELEASED') {
-          totalEpisodes = json.episodeCount;
-          document.getElementById('totalEpCount').innerText = `Total: ${totalEpisodes}`;
-        }
-        renderEpisodes();
-      } catch (_) {}
+      if (aniZipPromise) return aniZipPromise;
+      aniZipPromise = (async () => {
+        try {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 6000);
+          const res = await fetch(`https://api.ani.zip/mappings?anilist_id=${anilistId}`, { signal: controller.signal });
+          clearTimeout(timer);
+          if (!res.ok) return;
+          const json = await res.json();
+          if (json.mappings) {
+            aniZipMappings = json.mappings;
+            if (!malId && json.mappings.mal_id) {
+              malId = String(json.mappings.mal_id);
+            }
+          }
+          const epsObj = json.episodes || {};
+          Object.keys(epsObj).forEach(key => {
+            const ep = epsObj[key];
+            const num = parseInt(ep?.episodeNumber || ep?.episode || key, 10);
+            if (!num || isNaN(num) || num <= 0) return;
+            const enTitle = ep.title?.en || ep.title?.['x-jat'] || ep.title?.ja || '';
+            const summary = stripOverviewSources(ep.summary || ep.overview || '').replace(/\s+/g, ' ').trim();
+            episodeMetadataMap[num] = {
+              ...(episodeMetadataMap[num] || {}),
+              title: enTitle || episodeMetadataMap[num]?.title || '',
+              summary: summary || episodeMetadataMap[num]?.summary || '',
+              thumbnail: ep.image || episodeMetadataMap[num]?.thumbnail || '',
+              aired: ep.airDate || ep.airdate || episodeMetadataMap[num]?.aired || '',
+              length: ep.length || ep.runtime || episodeMetadataMap[num]?.length || null,
+              tmdbSeason: parseInt(ep.seasonNumber, 10) || null,
+              tmdbEpisode: parseInt(ep.episodeNumber, 10) || null
+            };
+          });
+          if (json.episodeCount && json.episodeCount > totalEpisodes && animeMetadata?.status !== 'RELEASING' && animeMetadata?.status !== 'NOT_YET_RELEASED') {
+            totalEpisodes = json.episodeCount;
+            document.getElementById('totalEpCount').innerText = `Total: ${totalEpisodes}`;
+          }
+          renderEpisodes();
+        } catch (_) {}
+      })();
+      return aniZipPromise;
     }
 
     async function fetchJikanEpisodePage(malAnimeId, page) {
@@ -2073,7 +2092,7 @@
     }
     playerFrame.addEventListener('load', hidePlayerSkeleton);
 
-    const EXTERNAL_AUDIO_SERVERS = new Set(['megaplay', 'vidnest', 'vidlink']);
+    const EXTERNAL_AUDIO_SERVERS = new Set(['vidnest', 'vidlink']);
 
     function syncAudioControlVisibility() {
       const wrap = document.getElementById('audioDropdownWrap');
@@ -2292,20 +2311,46 @@
         }
       } catch (_) {}
 
-      const resolvedMal = malId || animeMetadata?.idMal || animeId;
+      const TMDB_SERVERS = new Set(['vidfast', 'autoembed', 'vidsrc_cc']);
+      if (currentServer === 'vidlink' && !malId && !animeMetadata?.idMal && seriesDataPromise) {
+        try { await seriesDataPromise; } catch (_) {}
+      }
+      if (TMDB_SERVERS.has(currentServer) && !aniZipMappings) {
+        try { await fetchAniZipEpisodes(animeId); } catch (_) {}
+      }
+      const resolvedMal = malId || (animeMetadata?.idMal ? String(animeMetadata.idMal) : '') || (aniZipMappings?.mal_id ? String(aniZipMappings.mal_id) : '') || animeId;
+      const tmdbId = aniZipMappings?.themoviedb_id ? String(aniZipMappings.themoviedb_id) : '';
+      const isMovie = (animeMetadata?.format === 'MOVIE' || aniZipMappings?.type === 'MOVIE');
+      const epMeta = episodeMetadataMap[currentEpisode] || {};
+      const tmdbSeason = epMeta.tmdbSeason || 1;
+      const tmdbEp = epMeta.tmdbEpisode || currentEpisode;
+
+      if (TMDB_SERVERS.has(currentServer) && !tmdbId) {
+        showToast('<i class="fa-solid fa-circle-info text-amber-400"></i> This title has no TMDB ID — falling back to Stream 1');
+        currentServer = 'aniembed_se';
+      }
+
       let src = '';
       if (currentServer === 'aniembed_se') {
         src = `https://aniembed.se/e/${animeId}/${currentEpisode}?autoplay=1&t=${resumeSec}`;
       } else if (currentServer === 'animeembed') {
         src = `https://animeembed.com/embed/ani/${animeId}/${currentEpisode}?autoPlay=1&start=${resumeSec}&accent=3BFF53`;
-      } else if (currentServer === 'megaplay') {
-        src = `https://megaplay.buzz/embed/${animeId}/${currentEpisode}/${currentType}`;
       } else if (currentServer === 'vidnest') {
         src = `https://vidnest.fun/anime/${animeId}/${currentEpisode}/${currentType}`;
-      } else if (currentServer === 'vidplus_to') {
-        src = `https://vidplus.to/embed/anime/${animeId}/${currentEpisode}`;
       } else if (currentServer === 'vidlink') {
-        src = `https://vidlink.pro/anime/${animeId}/${currentEpisode}/${currentType}?fallback=true&autoplay=true`;
+        src = `https://vidlink.pro/anime/${resolvedMal}/${currentEpisode}/${currentType}?fallback=true&autoplay=true`;
+      } else if (currentServer === 'vidfast') {
+        src = isMovie
+          ? `https://vidfast.pro/movie/${tmdbId}?autoPlay=true&theme=3BFF53`
+          : `https://vidfast.pro/tv/${tmdbId}/${tmdbSeason}/${tmdbEp}?autoPlay=true&theme=3BFF53`;
+      } else if (currentServer === 'autoembed') {
+        src = isMovie
+          ? `https://player.autoembed.cc/embed/movie/${tmdbId}`
+          : `https://player.autoembed.cc/embed/tv/${tmdbId}/${tmdbSeason}/${tmdbEp}`;
+      } else if (currentServer === 'vidsrc_cc') {
+        src = isMovie
+          ? `https://vidsrc.cc/v2/embed/movie/${tmdbId}`
+          : `https://vidsrc.cc/v2/embed/tv/${tmdbId}/${tmdbSeason}/${tmdbEp}`;
       } else {
         currentServer = 'aniembed_se';
         src = `https://aniembed.se/e/${animeId}/${currentEpisode}?autoplay=1&t=${resumeSec}`;
@@ -2537,13 +2582,13 @@
       'https://animeembed.com',
       'https://www.animeembed.com',
       'https://vidlink.pro',
-      'https://megaplay.buzz',
-      'https://www.megaplay.buzz',
       'https://vidnest.fun',
       'https://www.vidnest.fun',
-      'https://vidplus.to',
-      'https://www.vidplus.to',
-      'https://vidlink.pro'
+      'https://vidlink.pro',
+      'https://vidfast.pro',
+      'https://player.autoembed.cc',
+      'https://vidsrc.cc',
+      'https://www.vidsrc.cc'
     ]);
 
     window.addEventListener('message', (event) => {

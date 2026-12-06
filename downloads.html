@@ -163,15 +163,15 @@
 
         <!-- Desktop Nav -->
         <nav class="hidden md:flex items-center gap-1 bg-surface-900/90 border border-zinc-800/80 p-1 rounded-2xl backdrop-blur-md shadow-inner">
-          <a href="index.html" onclick="playSoundCue('nav')" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-zinc-300 hover:text-white hover:bg-surface-800/90 transition flex items-center gap-1.5 whitespace-nowrap"><i class="fa-solid fa-arrow-left text-[11px]"></i> Browse Anime</a>
+          <button type="button" onclick="goBackSafely()" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-zinc-300 hover:text-white hover:bg-surface-800/90 transition flex items-center gap-1.5 whitespace-nowrap"><i class="fa-solid fa-arrow-left text-[11px]"></i> Back</button>
           <span class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-brand-500/15 text-brand-400 border border-brand-500/30 transition flex items-center gap-1.5 whitespace-nowrap"><i class="fa-solid fa-download text-[11px]"></i> App Clients</span>
         </nav>
       </div>
 
       <div class="flex items-center gap-2 flex-shrink-0">
-        <a href="index.html" onclick="playSoundCue('nav')" class="w-8 h-8 sm:w-auto p-0 sm:px-4 sm:py-2 text-xs bg-surface-900 border border-zinc-800 hover:border-brand-500/50 rounded-xl text-zinc-300 hover:text-white transition flex items-center justify-center sm:justify-start gap-1.5 font-medium whitespace-nowrap">
-          <i class="fa-solid fa-arrow-left text-xs"></i> <span class="hidden sm:inline">Back to Web</span>
-        </a>
+        <button type="button" onclick="goBackSafely()" class="w-8 h-8 sm:w-auto p-0 sm:px-4 sm:py-2 text-xs bg-surface-900 border border-zinc-800 hover:border-brand-500/50 rounded-xl text-zinc-300 hover:text-white transition flex items-center justify-center sm:justify-start gap-1.5 font-medium whitespace-nowrap" title="Back">
+          <i class="fa-solid fa-arrow-left text-xs"></i> <span class="hidden sm:inline">Back</span>
+        </button>
       </div>
     </div>
   </header>
@@ -254,9 +254,9 @@
           <p class="text-xs text-zinc-400">WonderWatch works as a Progressive Web App (PWA). Use your browser's install option to add it to your home screen.<br>[AD BLOCKER RECOMMENDED]</p>
         </div>
       </div>
-      <a href="index.html" onclick="playSoundCue('nav')" class="px-5 py-2.5 rounded-xl bg-surface-800 hover:bg-surface-750 text-zinc-200 hover:text-white border border-zinc-700/60 text-xs font-semibold whitespace-nowrap transition">
-        Open Web App
-      </a>
+      <button type="button" onclick="goBackSafely()" class="px-5 py-2.5 rounded-xl bg-surface-800 hover:bg-surface-750 text-zinc-200 hover:text-white border border-zinc-700/60 text-xs font-semibold whitespace-nowrap transition">
+        Back
+      </button>
     </section>
 
   </main>
@@ -412,6 +412,15 @@
       }
     }
 
+    function goBackSafely() {
+      playSoundCue('nav');
+      if (document.referrer && document.referrer.indexOf(location.host) !== -1 && history.length > 1) {
+        history.back();
+      } else {
+        window.location.href = 'index.html';
+      }
+    }
+
     (function syncVersions() {
       fetch('./version.json?t=' + Date.now())
         .then(r => r.ok ? r.json() : null)
@@ -419,8 +428,8 @@
           if (!data) return;
           const dBadge = document.getElementById('desktopVersionBadge');
           const aBadge = document.getElementById('androidVersionBadge');
-          if (dBadge && data.desktop?.version) dBadge.textContent = `v${data.desktop.version} • Latest`;
-          if (aBadge && data.android?.version) aBadge.textContent = `v${data.android.version} • Latest`;
+          if (dBadge && data.desktop?.version) dBadge.textContent = `Windows v${data.desktop.version}`;
+          if (aBadge && data.android?.version) aBadge.textContent = `Android v${data.android.version}`;
         })
         .catch(() => {});
     })();
