@@ -399,11 +399,11 @@
                   <span>Stream 5</span>
                   <i class="fa-solid fa-check text-[10px] opacity-0"></i>
                 </button>
-                <button type="button" onclick="selectStreamSource('autoembed', 'Stream 6')" data-server="autoembed" class="ww-dd-opt w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition text-zinc-300 hover:bg-surface-800 hover:text-white">
+                <button type="button" onclick="selectStreamSource('embed_su', 'Stream 6')" data-server="embed_su" class="ww-dd-opt w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition text-zinc-300 hover:bg-surface-800 hover:text-white">
                   <span>Stream 6</span>
                   <i class="fa-solid fa-check text-[10px] opacity-0"></i>
                 </button>
-                <button type="button" onclick="selectStreamSource('vidsrc_cc', 'Stream 7')" data-server="vidsrc_cc" class="ww-dd-opt w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition text-zinc-300 hover:bg-surface-800 hover:text-white">
+                <button type="button" onclick="selectStreamSource('vidsrc_xyz', 'Stream 7')" data-server="vidsrc_xyz" class="ww-dd-opt w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition text-zinc-300 hover:bg-surface-800 hover:text-white">
                   <span>Stream 7</span>
                   <i class="fa-solid fa-check text-[10px] opacity-0"></i>
                 </button>
@@ -1636,8 +1636,8 @@
       vidnest: 'Stream 3',
       vidlink: 'Stream 4',
       vidfast: 'Stream 5',
-      autoembed: 'Stream 6',
-      vidsrc_cc: 'Stream 7'
+      embed_su: 'Stream 6',
+      vidsrc_xyz: 'Stream 7'
     };
     let currentType = _wwInitSettings.defaultAudio === 'dub' ? 'dub' : 'sub';
     let currentServer = _VALID_STREAMS[_wwInitSettings.defaultStream] ? _wwInitSettings.defaultStream : 'aniembed_se';
@@ -2092,7 +2092,7 @@
     }
     playerFrame.addEventListener('load', hidePlayerSkeleton);
 
-    const EXTERNAL_AUDIO_SERVERS = new Set(['vidnest', 'vidlink']);
+    const EXTERNAL_AUDIO_SERVERS = new Set(['vidnest']);
 
     function syncAudioControlVisibility() {
       const wrap = document.getElementById('audioDropdownWrap');
@@ -2311,14 +2311,10 @@
         }
       } catch (_) {}
 
-      const TMDB_SERVERS = new Set(['vidfast', 'autoembed', 'vidsrc_cc']);
-      if (currentServer === 'vidlink' && !malId && !animeMetadata?.idMal && seriesDataPromise) {
-        try { await seriesDataPromise; } catch (_) {}
-      }
+      const TMDB_SERVERS = new Set(['vidlink', 'vidfast', 'embed_su', 'vidsrc_xyz']);
       if (TMDB_SERVERS.has(currentServer) && !aniZipMappings) {
         try { await fetchAniZipEpisodes(animeId); } catch (_) {}
       }
-      const resolvedMal = malId || (animeMetadata?.idMal ? String(animeMetadata.idMal) : '') || (aniZipMappings?.mal_id ? String(aniZipMappings.mal_id) : '') || animeId;
       const tmdbId = aniZipMappings?.themoviedb_id ? String(aniZipMappings.themoviedb_id) : '';
       const isMovie = (animeMetadata?.format === 'MOVIE' || aniZipMappings?.type === 'MOVIE');
       const epMeta = episodeMetadataMap[currentEpisode] || {};
@@ -2338,19 +2334,21 @@
       } else if (currentServer === 'vidnest') {
         src = `https://vidnest.fun/anime/${animeId}/${currentEpisode}/${currentType}`;
       } else if (currentServer === 'vidlink') {
-        src = `https://vidlink.pro/anime/${resolvedMal}/${currentEpisode}/${currentType}?fallback=true&autoplay=true`;
+        src = isMovie
+          ? `https://vidlink.pro/movie/${tmdbId}?autoplay=true&primaryColor=3BFF53`
+          : `https://vidlink.pro/tv/${tmdbId}/${tmdbSeason}/${tmdbEp}?autoplay=true&primaryColor=3BFF53`;
       } else if (currentServer === 'vidfast') {
         src = isMovie
           ? `https://vidfast.pro/movie/${tmdbId}?autoPlay=true&theme=3BFF53`
           : `https://vidfast.pro/tv/${tmdbId}/${tmdbSeason}/${tmdbEp}?autoPlay=true&theme=3BFF53`;
-      } else if (currentServer === 'autoembed') {
+      } else if (currentServer === 'embed_su') {
         src = isMovie
-          ? `https://player.autoembed.cc/embed/movie/${tmdbId}`
-          : `https://player.autoembed.cc/embed/tv/${tmdbId}/${tmdbSeason}/${tmdbEp}`;
-      } else if (currentServer === 'vidsrc_cc') {
+          ? `https://embed.su/embed/movie/${tmdbId}`
+          : `https://embed.su/embed/tv/${tmdbId}/${tmdbSeason}/${tmdbEp}`;
+      } else if (currentServer === 'vidsrc_xyz') {
         src = isMovie
-          ? `https://vidsrc.cc/v2/embed/movie/${tmdbId}`
-          : `https://vidsrc.cc/v2/embed/tv/${tmdbId}/${tmdbSeason}/${tmdbEp}`;
+          ? `https://vidsrc.xyz/embed/movie?tmdb=${tmdbId}`
+          : `https://vidsrc.xyz/embed/tv?tmdb=${tmdbId}&season=${tmdbSeason}&episode=${tmdbEp}`;
       } else {
         currentServer = 'aniembed_se';
         src = `https://aniembed.se/e/${animeId}/${currentEpisode}?autoplay=1&t=${resumeSec}`;
@@ -2586,9 +2584,9 @@
       'https://www.vidnest.fun',
       'https://vidlink.pro',
       'https://vidfast.pro',
-      'https://player.autoembed.cc',
-      'https://vidsrc.cc',
-      'https://www.vidsrc.cc'
+      'https://embed.su',
+      'https://vidsrc.xyz',
+      'https://vidsrc.me'
     ]);
 
     window.addEventListener('message', (event) => {

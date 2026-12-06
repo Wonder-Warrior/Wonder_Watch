@@ -57,15 +57,52 @@
     if (!xmasState) return;
     if (xmasState.raf) cancelAnimationFrame(xmasState.raf);
     if (xmasState.santaTimer) clearInterval(xmasState.santaTimer);
-    if (xmasState.blizzardTimer) clearTimeout(xmasState.blizzardTimer);
+    if (xmasState.flurryTimer) clearTimeout(xmasState.flurryTimer);
     if (xmasState.onResize) window.removeEventListener('resize', xmasState.onResize);
     if (xmasState.onMove) window.removeEventListener('pointermove', xmasState.onMove);
+    if (xmasState.onLeave) window.removeEventListener('pointerleave', xmasState.onLeave);
     if (xmasState.onClick) window.removeEventListener('pointerdown', xmasState.onClick);
-    ['ww-xmas-canvas', 'ww-xmas-lights', 'ww-xmas-santa', 'ww-xmas-gift', 'ww-xmas-css'].forEach(function(id) {
+    [
+      'ww-xmas-canvas',
+      'ww-xmas-lights',
+      'ww-xmas-santa',
+      'ww-xmas-css',
+      'ww-xmas-aurora',
+      'ww-xmas-countdown',
+      'ww-xmas-hero-frost',
+      'ww-xmas-logo-hat',
+      'ww-xmas-watch-trim'
+    ].forEach(function(id) {
       var el = document.getElementById(id);
       if (el) el.remove();
     });
     xmasState = null;
+  }
+
+  function getDaysUntilChristmas() {
+    var now = new Date();
+    var yr = now.getFullYear();
+    var xmas = new Date(yr, 11, 25);
+    if (now.getMonth() === 11 && now.getDate() === 25) return 0;
+    if (now > xmas) xmas = new Date(yr + 1, 11, 25);
+    return Math.ceil((xmas - now) / (1000 * 60 * 60 * 24));
+  }
+
+  function drawSnowCrystal(ctx, x, y, r, rot) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    ctx.strokeStyle = 'rgba(235, 248, 255, 0.95)';
+    ctx.lineWidth = Math.max(1, r * 0.22);
+    ctx.lineCap = 'round';
+    for (var k = 0; k < 3; k++) {
+      ctx.rotate(Math.PI / 3);
+      ctx.beginPath();
+      ctx.moveTo(-r, 0);
+      ctx.lineTo(r, 0);
+      ctx.stroke();
+    }
+    ctx.restore();
   }
 
   function mountChristmasFX() {
@@ -75,20 +112,31 @@
       return;
     }
 
+    var isIndex = Boolean(document.getElementById('heroCard'));
+    var isWatch = Boolean(document.getElementById('playerFrame'));
+    var isMobile = window.innerWidth < 768;
+
     var state = {
       raf: 0,
       santaTimer: 0,
-      blizzardTimer: 0,
-      blizzard: false,
+      flurryTimer: 0,
+      flurry: false,
       mouseX: -9999,
       mouseY: -9999,
+      prevMouseX: -9999,
+      prevMouseY: -9999,
+      mouseVX: 0,
+      mouseVY: 0,
+      mouseActive: false,
       flakes: [],
       sparks: [],
+      rings: [],
+      embers: [],
       _actx: null
     };
     xmasState = state;
 
-    // 1. Extra festive CSS for bulbs, santa, and gift widget
+    // 1. Festive CSS (including page-specific index & watch flourishes)
     var css = document.createElement('style');
     css.id = 'ww-xmas-css';
     css.textContent =
@@ -96,17 +144,27 @@
       '#ww-xmas-lights{position:fixed;top:0;left:0;right:0;height:28px;pointer-events:none;z-index:9991;display:flex;justify-content:space-around;align-items:flex-start;overflow:hidden;padding:0 8px;}' +
       '.ww-bulb-wrap{position:relative;display:flex;flex-direction:column;align-items:center;pointer-events:auto;cursor:pointer;padding:0 4px 6px;}' +
       '.ww-bulb-cap{width:6px;height:5px;background:#27272a;border-radius:2px 2px 0 0;}' +
-      '.ww-bulb{width:10px;height:14px;border-radius:50% 50% 50% 50% / 40% 40% 60% 60%;transition:transform 0.18s ease,filter 0.18s ease;animation:wwBulbGlow 2.4s ease-in-out infinite alternate;}' +
-      '.ww-bulb-wrap:hover .ww-bulb{transform:scale(1.45);filter:brightness(1.5);}' +
-      '@keyframes wwBulbGlow{0%{opacity:0.65;filter:brightness(0.95);}100%{opacity:1;filter:brightness(1.35);}}' +
-      '#ww-xmas-santa{position:fixed;top:58px;left:-180px;z-index:9992;cursor:pointer;user-select:none;font-size:22px;filter:drop-shadow(0 0 12px rgba(255,215,90,0.75));transition:transform 0.2s ease;display:flex;align-items:center;gap:4px;white-space:nowrap;}' +
-      '#ww-xmas-santa:hover{transform:scale(1.18);}' +
-      '#ww-xmas-gift{position:fixed;right:18px;bottom:18px;z-index:9992;width:46px;height:46px;border-radius:16px;background:linear-gradient(135deg,#FF3B5C,#c81e3d);border:1px solid rgba(255,215,100,0.55);color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;box-shadow:0 10px 30px rgba(255,59,92,0.45),0 0 16px rgba(255,215,100,0.25);transition:transform 0.2s cubic-bezier(0.22,1,0.36,1),box-shadow 0.2s ease;}' +
-      '#ww-xmas-gift:hover{transform:translateY(-3px) scale(1.08) rotate(-6deg);box-shadow:0 14px 36px rgba(255,59,92,0.65);}' +
-      '#ww-xmas-gift:active{transform:scale(0.92);}';
+      '.ww-bulb{width:10px;height:14px;border-radius:50% 50% 50% 50% / 40% 40% 60% 60%;transition:transform 0.18s ease,filter 0.18s ease;animation:wwBulbGlow 2.2s ease-in-out infinite alternate;}' +
+      '.ww-bulb-wrap:hover .ww-bulb{transform:scale(1.5);filter:brightness(1.6);}' +
+      '@keyframes wwBulbGlow{0%{opacity:0.65;filter:brightness(0.95);}100%{opacity:1;filter:brightness(1.4);}}' +
+      '#ww-xmas-santa{position:fixed;top:58px;left:-200px;z-index:9992;cursor:pointer;user-select:none;font-size:22px;filter:drop-shadow(0 0 14px rgba(255,215,90,0.8));transition:transform 0.2s ease;display:flex;align-items:center;gap:4px;white-space:nowrap;}' +
+      '#ww-xmas-santa:hover{transform:scale(1.2);}' +
+      /* Index: Northern Lights Aurora */
+      '#ww-xmas-aurora{position:fixed;top:0;left:0;right:0;height:420px;pointer-events:none;z-index:0;opacity:0.42;background:radial-gradient(ellipse 65% 50% at 20% 10%,rgba(46,230,118,0.28),transparent 70%),radial-gradient(ellipse 55% 45% at 78% 15%,rgba(255,59,92,0.25),transparent 70%),radial-gradient(ellipse 50% 40% at 50% 0%,rgba(92,225,255,0.20),transparent 65%);animation:wwAuroraShift 12s ease-in-out infinite alternate;}' +
+      '@keyframes wwAuroraShift{0%{transform:translateX(-3%) scaleY(1);opacity:0.35;}100%{transform:translateX(3%) scaleY(1.12);opacity:0.52;}}' +
+      /* Index: Hero frosted snowcap + icicles */
+      '#ww-xmas-hero-frost{position:absolute;top:0;left:0;right:0;height:14px;pointer-events:none;z-index:20;background:linear-gradient(180deg,rgba(240,250,255,0.24) 0%,rgba(200,235,255,0.06) 65%,transparent 100%);border-top:2px solid rgba(255,255,255,0.35);border-radius:1.5rem 1.5rem 0 0;}' +
+      '#ww-xmas-countdown{position:absolute;top:16px;right:16px;z-index:25;padding:6px 12px;border-radius:9999px;background:rgba(10,23,17,0.82);border:1px solid rgba(255,215,100,0.42);backdrop-filter:blur(12px);color:#ffe7a0;font-family:"Outfit",sans-serif;font-size:11px;font-weight:800;letter-spacing:0.04em;cursor:pointer;display:inline-flex;align-items:center;gap:6px;box-shadow:0 8px 24px rgba(0,0,0,0.45),0 0 16px rgba(255,59,92,0.22);transition:transform 0.2s ease,border-color 0.2s ease;}' +
+      '#ww-xmas-countdown:hover{transform:scale(1.06);border-color:rgba(255,215,100,0.85);}' +
+      /* Index: Frosty anime card hover */
+      '.group:hover{border-color:rgba(255,215,120,0.45) !important;}' +
+      /* Watch: Cozy Fireside Theater Glow around player */
+      '.ww-player-shell{box-shadow:0 0 48px -8px rgba(255,95,55,0.35),0 0 90px -20px rgba(255,59,92,0.28),0 24px 60px rgba(0,0,0,0.85) !important;border-color:rgba(255,140,90,0.35) !important;animation:wwFiresideGlow 4.5s ease-in-out infinite alternate;}' +
+      '@keyframes wwFiresideGlow{0%{box-shadow:0 0 42px -8px rgba(255,95,55,0.28),0 0 80px -20px rgba(255,59,92,0.22),0 24px 60px rgba(0,0,0,0.85);}100%{box-shadow:0 0 58px -6px rgba(255,140,65,0.44),0 0 105px -16px rgba(255,59,92,0.34),0 24px 60px rgba(0,0,0,0.85);}}' +
+      '#ww-xmas-watch-trim{position:absolute;top:0;left:0;right:0;height:12px;pointer-events:none;z-index:15;background:linear-gradient(180deg,rgba(255,245,235,0.18),transparent);border-top:1.5px solid rgba(255,215,130,0.32);border-radius:1.5rem 1.5rem 0 0;}';
     document.head.appendChild(css);
 
-    // 2. Interactive Physics Snowfall + Sparkle Burst Canvas
+    // 2. Prominent Interactive Snowfall + Cursor Wake Canvas
     var canvas = document.createElement('canvas');
     canvas.id = 'ww-xmas-canvas';
     document.body.appendChild(canvas);
@@ -120,33 +178,52 @@
     state.onResize = resize;
     window.addEventListener('resize', resize, { passive: true });
 
-    var isMobile = window.innerWidth < 768;
-    var flakeCount = isMobile ? 42 : 85;
+    // Denser, bolder snowflakes with springy cursor-push velocities (pushX/pushY)
+    var flakeCount = isMobile ? 65 : 135;
     for (var i = 0; i < flakeCount; i++) {
+      var depth = Math.random(); // 0 = far, 1 = close foreground
       state.flakes.push({
         x: Math.random() * canvas.width,
         y: Math.random() * canvas.height,
-        r: 1.2 + Math.random() * 3.1,
-        vy: 0.45 + Math.random() * 1.15,
-        vx: (Math.random() - 0.5) * 0.45,
+        r: 1.8 + depth * 4.0,
+        vy: 0.65 + depth * 1.45,
+        vx: (Math.random() - 0.5) * 0.5,
+        pushX: 0,
+        pushY: 0,
         wobble: Math.random() * Math.PI * 2,
-        wobbleSpeed: 0.01 + Math.random() * 0.025,
-        alpha: 0.35 + Math.random() * 0.55,
-        crystal: Math.random() < 0.22
+        wobbleSpeed: 0.014 + Math.random() * 0.025,
+        rot: Math.random() * Math.PI,
+        rotSpeed: (Math.random() - 0.5) * 0.03,
+        alpha: 0.45 + depth * 0.52,
+        crystal: depth > 0.65 && Math.random() < 0.55
       });
+    }
+
+    // Watch-only cozy rising fireplace embers in bottom corners
+    if (isWatch) {
+      for (var em = 0; em < (isMobile ? 12 : 24); em++) {
+        state.embers.push({
+          x: Math.random() < 0.5 ? Math.random() * 240 : canvas.width - Math.random() * 240,
+          y: canvas.height - Math.random() * 220,
+          r: 1.2 + Math.random() * 2.2,
+          vy: -(0.4 + Math.random() * 0.9),
+          vx: (Math.random() - 0.5) * 0.4,
+          life: Math.random()
+        });
+      }
     }
 
     function spawnBurst(x, y, count, colors) {
       var palette = colors || ['#FFD764', '#FF3B5C', '#3BFF85', '#FFFFFF', '#7CE8FF'];
       for (var k = 0; k < count; k++) {
         var ang = Math.random() * Math.PI * 2;
-        var spd = 1.4 + Math.random() * 4.4;
+        var spd = 1.6 + Math.random() * 5.2;
         state.sparks.push({
           x: x,
           y: y,
           vx: Math.cos(ang) * spd,
-          vy: Math.sin(ang) * spd - 1.2,
-          r: 1.6 + Math.random() * 2.8,
+          vy: Math.sin(ang) * spd - 1.4,
+          r: 1.8 + Math.random() * 3.0,
           color: palette[k % palette.length],
           life: 1,
           decay: 0.016 + Math.random() * 0.018
@@ -155,24 +232,65 @@
     }
 
     state.onMove = function(e) {
+      state.mouseActive = true;
+      if (state.prevMouseX > -9000) {
+        state.mouseVX = Math.max(-28, Math.min(28, e.clientX - state.prevMouseX));
+        state.mouseVY = Math.max(-28, Math.min(28, e.clientY - state.prevMouseY));
+      }
+      state.prevMouseX = e.clientX;
+      state.prevMouseY = e.clientY;
       state.mouseX = e.clientX;
       state.mouseY = e.clientY;
+
+      // Subtle frosty stardust trail behind fast cursor movement
+      var speed = Math.abs(state.mouseVX) + Math.abs(state.mouseVY);
+      if (speed > 4 && Math.random() < 0.55) {
+        state.sparks.push({
+          x: e.clientX + (Math.random() - 0.5) * 14,
+          y: e.clientY + (Math.random() - 0.5) * 14,
+          vx: state.mouseVX * 0.14 + (Math.random() - 0.5) * 0.8,
+          vy: state.mouseVY * 0.14 + (Math.random() - 0.5) * 0.8,
+          r: 1.6 + Math.random() * 2.0,
+          color: Math.random() < 0.35 ? '#FFD764' : '#D8F3FF',
+          life: 0.85,
+          decay: 0.032
+        });
+      }
+    };
+    state.onLeave = function() {
+      state.mouseActive = false;
+      state.mouseX = -9999;
+      state.mouseY = -9999;
     };
     state.onClick = function(e) {
-      spawnBurst(e.clientX, e.clientY, 12);
+      spawnBurst(e.clientX, e.clientY, 18);
+      state.rings.push({ x: e.clientX, y: e.clientY, r: 8, maxR: 110, life: 1 });
+      // Push nearby snowflakes outward on click!
+      for (var i = 0; i < state.flakes.length; i++) {
+        var f = state.flakes[i];
+        var dx = f.x - e.clientX;
+        var dy = f.y - e.clientY;
+        var d = Math.sqrt(dx * dx + dy * dy);
+        if (d < 200 && d > 1) {
+          var impulse = ((200 - d) / 200) * 11;
+          f.pushX += (dx / d) * impulse;
+          f.pushY += (dy / d) * impulse;
+        }
+      }
     };
     window.addEventListener('pointermove', state.onMove, { passive: true });
+    window.addEventListener('pointerleave', state.onLeave, { passive: true });
     window.addEventListener('pointerdown', state.onClick, { passive: true });
 
     // 3. Interactive String of Twinkling Christmas Lights (hover/click to chime!)
     var lights = document.createElement('div');
     lights.id = 'ww-xmas-lights';
     var bulbColors = [
-      { c: '#FF3B5C', glow: 'rgba(255,59,92,0.85)', note: 523.25 },
-      { c: '#FFD764', glow: 'rgba(255,215,100,0.85)', note: 587.33 },
-      { c: '#2EE676', glow: 'rgba(46,230,118,0.85)', note: 659.25 },
-      { c: '#5CE1FF', glow: 'rgba(92,225,255,0.85)', note: 783.99 },
-      { c: '#FF7AD9', glow: 'rgba(255,122,217,0.85)', note: 880.00 }
+      { c: '#FF3B5C', glow: 'rgba(255,59,92,0.9)', note: 523.25 },
+      { c: '#FFD764', glow: 'rgba(255,215,100,0.9)', note: 587.33 },
+      { c: '#2EE676', glow: 'rgba(46,230,118,0.9)', note: 659.25 },
+      { c: '#5CE1FF', glow: 'rgba(92,225,255,0.9)', note: 783.99 },
+      { c: '#FF7AD9', glow: 'rgba(255,122,217,0.9)', note: 880.00 }
     ];
     var bulbCount = isMobile ? 12 : 24;
     for (var b = 0; b < bulbCount; b++) {
@@ -194,7 +312,7 @@
           ev.stopPropagation();
           playFestiveChime(info.note, 0.32);
           var rect = bulb.getBoundingClientRect();
-          spawnBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 14, [info.c, '#FFFFFF', '#FFD764']);
+          spawnBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 16, [info.c, '#FFFFFF', '#FFD764']);
         };
         wrap.addEventListener('mouseenter', chimeIt);
         wrap.addEventListener('click', chimeIt);
@@ -203,7 +321,59 @@
     }
     document.body.appendChild(lights);
 
-    // 4. Interactive Flying Santa Sleigh Easter Egg
+    // 4. Playful Santa Hat perched on the header WonderWatch logo icon
+    var logoBox = document.querySelector('header a[href="index.html"] > div');
+    if (logoBox) {
+      logoBox.style.position = 'relative';
+      var hat = document.createElement('span');
+      hat.id = 'ww-xmas-logo-hat';
+      hat.textContent = '🎅';
+      hat.style.cssText = 'position:absolute;top:-11px;left:-7px;font-size:15px;transform:rotate(-22deg);pointer-events:none;filter:drop-shadow(0 2px 4px rgba(0,0,0,0.6));';
+      logoBox.appendChild(hat);
+    }
+
+    // 5. INDEX-ONLY Unique Features: Aurora Borealis + Hero Frost + Interactive Countdown Pill
+    if (isIndex) {
+      var aurora = document.createElement('div');
+      aurora.id = 'ww-xmas-aurora';
+      document.body.insertBefore(aurora, document.body.firstChild);
+
+      var heroCard = document.getElementById('heroCard');
+      if (heroCard) {
+        var frost = document.createElement('div');
+        frost.id = 'ww-xmas-hero-frost';
+        heroCard.appendChild(frost);
+
+        var days = getDaysUntilChristmas();
+        var pill = document.createElement('button');
+        pill.id = 'ww-xmas-countdown';
+        pill.type = 'button';
+        pill.title = 'Click for a Christmas Snow Flurry!';
+        pill.innerHTML = '<span>🎄</span><span>' + (days === 0 ? 'Merry Christmas!' : (days + (days === 1 ? ' Day' : ' Days') + ' to Christmas')) + '</span>';
+        pill.addEventListener('click', function(e) {
+          e.stopPropagation();
+          playJingleBellsPhrase();
+          var r = pill.getBoundingClientRect();
+          spawnBurst(r.left + r.width / 2, r.top + r.height / 2, 42);
+          state.flurry = true;
+          clearTimeout(state.flurryTimer);
+          state.flurryTimer = setTimeout(function() { if (xmasState) xmasState.flurry = false; }, 4500);
+        });
+        heroCard.appendChild(pill);
+      }
+    }
+
+    // 6. WATCH-ONLY Unique Feature: Frosted Player Top Trim (fireside glow via CSS + embers on canvas)
+    if (isWatch) {
+      var shell = document.querySelector('.ww-player-shell');
+      if (shell) {
+        var trim = document.createElement('div');
+        trim.id = 'ww-xmas-watch-trim';
+        shell.appendChild(trim);
+      }
+    }
+
+    // 7. Interactive Flying Santa Sleigh Easter Egg
     var santa = document.createElement('div');
     santa.id = 'ww-xmas-santa';
     santa.title = 'Click Santa for a surprise!';
@@ -221,73 +391,133 @@
       e.stopPropagation();
       playJingleBellsPhrase();
       var r = santa.getBoundingClientRect();
-      spawnBurst(r.left + r.width / 2, r.top + r.height / 2, 42);
+      spawnBurst(r.left + r.width / 2, r.top + r.height / 2, 44);
     });
     document.body.appendChild(santa);
     setTimeout(launchSanta, 3500);
     state.santaTimer = setInterval(launchSanta, 38000);
 
-    // 5. Interactive Corner Gift Box (Triggers Blizzard + Festive Burst!)
-    var gift = document.createElement('button');
-    gift.id = 'ww-xmas-gift';
-    gift.type = 'button';
-    gift.title = 'Tap for Holiday Blizzard!';
-    gift.innerHTML = '<i class="fa-solid fa-gift"></i>';
-    gift.addEventListener('click', function(e) {
-      e.stopPropagation();
-      playJingleBellsPhrase();
-      var r = gift.getBoundingClientRect();
-      spawnBurst(r.left + r.width / 2, r.top + r.height / 2, 48);
-      state.blizzard = true;
-      clearTimeout(state.blizzardTimer);
-      state.blizzardTimer = setTimeout(function() { if (xmasState) xmasState.blizzard = false; }, 5500);
-    });
-    document.body.appendChild(gift);
-
-    // 6. Main Animation Loop
+    // 8. Main Animation Loop
     function tick() {
       if (!xmasState) return;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      var speedMul = state.blizzard ? 2.8 : 1.0;
-      var windX = state.blizzard ? 2.2 : 0.2;
+      // Decay cursor velocity smoothly
+      state.mouseVX *= 0.88;
+      state.mouseVY *= 0.88;
+
+      // Subtle glowing frost aura around active cursor
+      if (state.mouseActive && state.mouseX > -9000) {
+        var grad = ctx.createRadialGradient(state.mouseX, state.mouseY, 4, state.mouseX, state.mouseY, 145);
+        grad.addColorStop(0, 'rgba(210, 245, 255, 0.14)');
+        grad.addColorStop(0.5, 'rgba(140, 220, 255, 0.05)');
+        grad.addColorStop(1, 'rgba(140, 220, 255, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(state.mouseX, state.mouseY, 145, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // On watch.html, compute player bounding box so snow dims gently over the video
+      var playerRect = null;
+      if (isWatch) {
+        var pf = document.getElementById('playerFrame');
+        if (pf) playerRect = pf.getBoundingClientRect();
+      }
+
+      var speedMul = state.flurry ? 2.6 : 1.0;
+      var windX = state.flurry ? 2.4 : 0.25;
 
       for (var i = 0; i < state.flakes.length; i++) {
         var f = state.flakes[i];
         f.wobble += f.wobbleSpeed * speedMul;
-        f.x += f.vx + Math.sin(f.wobble) * 0.55 + windX;
-        f.y += f.vy * speedMul;
+        f.rot += f.rotSpeed;
 
-        // Cursor repulsion / swirl physics
+        // Prominent cursor swirl + sweep physics (180px interactive radius!)
         var dx = f.x - state.mouseX;
         var dy = f.y - state.mouseY;
         var distSq = dx * dx + dy * dy;
-        if (distSq < 11000 && distSq > 1) {
+        if (distSq < 32400 && distSq > 1) { // 180px radius
           var dist = Math.sqrt(distSq);
-          var force = (105 - dist) / 105;
-          f.x += (dx / dist) * force * 3.4;
-          f.y += (dy / dist) * force * 2.2;
+          var falloff = (180 - dist) / 180;
+          // Radial push + tangential vortex swirl + cursor velocity sweep
+          var nx = dx / dist;
+          var ny = dy / dist;
+          f.pushX += (nx * 1.15 - ny * 0.55) * falloff + state.mouseVX * falloff * 0.18;
+          f.pushY += (ny * 1.15 + nx * 0.55) * falloff + state.mouseVY * falloff * 0.18;
         }
 
-        if (f.y > canvas.height + 10) { f.y = -10; f.x = Math.random() * canvas.width; }
-        if (f.x > canvas.width + 10) f.x = -10;
-        if (f.x < -10) f.x = canvas.width + 10;
+        // Smooth air drag on pushed flakes so they glide gracefully
+        f.pushX *= 0.92;
+        f.pushY *= 0.92;
+
+        f.x += f.vx + Math.sin(f.wobble) * 0.7 + windX + f.pushX;
+        f.y += f.vy * speedMul + f.pushY;
+
+        if (f.y > canvas.height + 14) { f.y = -14; f.x = Math.random() * canvas.width; f.pushX = 0; f.pushY = 0; }
+        if (f.y < -40) { f.y = canvas.height + 10; }
+        if (f.x > canvas.width + 14) f.x = -14;
+        if (f.x < -14) f.x = canvas.width + 14;
+
+        var alpha = f.alpha;
+        if (playerRect && f.x > playerRect.left && f.x < playerRect.right && f.y > playerRect.top && f.y < playerRect.bottom) {
+          alpha *= 0.22; // Keep subtitles & video crisp while watching
+        }
 
         ctx.save();
-        ctx.globalAlpha = f.alpha;
-        ctx.fillStyle = '#ffffff';
-        if (f.crystal && f.r > 2.4) {
-          ctx.strokeStyle = 'rgba(220,245,255,0.85)';
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.moveTo(f.x - f.r, f.y); ctx.lineTo(f.x + f.r, f.y);
-          ctx.moveTo(f.x, f.y - f.r); ctx.lineTo(f.x, f.y + f.r);
-          ctx.stroke();
+        ctx.globalAlpha = alpha;
+        if (f.crystal) {
+          drawSnowCrystal(ctx, f.x, f.y, f.r * 1.25, f.rot);
         } else {
+          ctx.fillStyle = '#ffffff';
+          if (f.r > 4.2) {
+            ctx.shadowColor = 'rgba(180, 235, 255, 0.75)';
+            ctx.shadowBlur = 8;
+          }
           ctx.beginPath();
           ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
           ctx.fill();
         }
+        ctx.restore();
+      }
+
+      // Watch-only rising cozy fireplace embers
+      if (isWatch && state.embers.length) {
+        for (var eIdx = 0; eIdx < state.embers.length; eIdx++) {
+          var em = state.embers[eIdx];
+          em.x += em.vx + Math.sin(em.y * 0.03) * 0.3;
+          em.y += em.vy;
+          em.life -= 0.006;
+          if (em.life <= 0 || em.y < canvas.height - 320) {
+            em.x = Math.random() < 0.5 ? Math.random() * 240 : canvas.width - Math.random() * 240;
+            em.y = canvas.height + 6;
+            em.life = 0.7 + Math.random() * 0.3;
+          }
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, em.life * 0.75);
+          ctx.fillStyle = em.life > 0.5 ? '#FFB347' : '#FF4E3A';
+          ctx.shadowColor = 'rgba(255, 110, 40, 0.8)';
+          ctx.shadowBlur = 8;
+          ctx.beginPath();
+          ctx.arc(em.x, em.y, em.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      // Click shockwave rings
+      for (var ri = state.rings.length - 1; ri >= 0; ri--) {
+        var rg = state.rings[ri];
+        rg.r += 5.5;
+        rg.life -= 0.045;
+        if (rg.life <= 0) { state.rings.splice(ri, 1); continue; }
+        ctx.save();
+        ctx.globalAlpha = rg.life * 0.45;
+        ctx.strokeStyle = '#D8F3FF';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(rg.x, rg.y, rg.r, 0, Math.PI * 2);
+        ctx.stroke();
         ctx.restore();
       }
 
@@ -297,13 +527,13 @@
         var bob = Math.sin(santaX * 0.03) * 8;
         santa.style.left = santaX + 'px';
         santa.style.transform = 'translateY(' + bob.toFixed(1) + 'px)';
-        if (Math.random() < 0.45) {
+        if (Math.random() < 0.5) {
           state.sparks.push({
             x: santaX + 12,
             y: parseFloat(santa.style.top || '60') + 14 + bob,
             vx: -0.6 - Math.random(),
             vy: (Math.random() - 0.5) * 0.8,
-            r: 1.4 + Math.random() * 1.8,
+            r: 1.5 + Math.random() * 1.8,
             color: '#FFD764',
             life: 1,
             decay: 0.03
@@ -320,7 +550,7 @@
         var p = state.sparks[j];
         p.x += p.vx;
         p.y += p.vy;
-        p.vy += 0.07;
+        p.vy += 0.06;
         p.life -= p.decay;
         if (p.life <= 0) {
           state.sparks.splice(j, 1);
