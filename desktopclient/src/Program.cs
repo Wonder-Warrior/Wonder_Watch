@@ -2262,6 +2262,15 @@ namespace WonderWatchDesktop
 
     internal sealed class DiscordRpcClient : IDisposable
     {
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern bool PeekNamedPipe(
+            Microsoft.Win32.SafeHandles.SafePipeHandle hNamedPipe,
+            byte[] lpBuffer,
+            uint nBufferSize,
+            out uint lpBytesRead,
+            out uint lpTotalBytesAvail,
+            out uint lpBytesLeftThisMessage);
+
         private const string DefaultClientId = "1572722491514691694";
         private readonly string clientId;
         private readonly long sessionStartEpoch;
@@ -2355,10 +2364,10 @@ namespace WonderWatchDesktop
                             Guid.NewGuid().ToString("N")
                         );
                         double sinceMs = (DateTime.UtcNow - lastSendUtc).TotalMilliseconds;
-                        if (sinceMs < 3500)
+                        if (sinceMs < 1800)
                         {
                             pendingJson = json;
-                            int waitMs = Math.Max(300, (int)(3600 - sinceMs));
+                            int waitMs = Math.Max(250, (int)(1900 - sinceMs));
                             if (flushTimer == null)
                             {
                                 flushTimer = new System.Threading.Timer(FlushPendingCallback, null, waitMs, Timeout.Infinite);
@@ -2464,15 +2473,29 @@ namespace WonderWatchDesktop
             try
             {
                 if (pipe == null || !pipe.IsConnected) return;
-                byte[] header = new byte[8];
-                int read = ReadExact(header, 0, 8);
-                if (read == 8)
+                // Wait briefly (up to 60ms) for a reply, then ONLY read if bytes are actually available via PeekNamedPipe
+                for (int attempt = 0; attempt < 3; attempt++)
                 {
-                    int length = BitConverter.ToInt32(header, 4);
-                    if (length > 0 && length < 65536)
+                    uint bytesRead;
+                    uint avail;
+                    uint left;
+                    if (!PeekNamedPipe(pipe.SafePipeHandle, null, 0, out bytesRead, out avail, out left)) break;
+                    if (avail < 8)
                     {
-                        byte[] payload = new byte[length];
-                        ReadExact(payload, 0, length);
+                        if (attempt == 0) Thread.Sleep(25);
+                        else break;
+                        continue;
+                    }
+                    byte[] header = new byte[8];
+                    int read = ReadExact(header, 0, 8);
+                    if (read == 8)
+                    {
+                        int length = BitConverter.ToInt32(header, 4);
+                        if (length > 0 && length < 65536)
+                        {
+                            byte[] payload = new byte[length];
+                            ReadExact(payload, 0, length);
+                        }
                     }
                 }
             }

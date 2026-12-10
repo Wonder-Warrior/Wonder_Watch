@@ -1861,7 +1861,9 @@
           const epsObj = json.episodes || {};
           Object.keys(epsObj).forEach(key => {
             const ep = epsObj[key];
-            const num = parseInt(ep?.episodeNumber || ep?.episode || key, 10);
+            const keyNum = /^\d+$/.test(key) ? parseInt(key, 10) : 0;
+            const epNumVal = parseInt(ep?.episodeNumber || ep?.episode, 10) || 0;
+            const num = keyNum || epNumVal;
             if (!num || isNaN(num) || num <= 0) return;
             const enTitle = ep.title?.en || ep.title?.['x-jat'] || ep.title?.ja || '';
             const summary = stripOverviewSources(ep.summary || ep.overview || '').replace(/\s+/g, ' ').trim();
@@ -1873,7 +1875,7 @@
               aired: ep.airDate || ep.airdate || episodeMetadataMap[num]?.aired || '',
               length: ep.length || ep.runtime || episodeMetadataMap[num]?.length || null,
               tmdbSeason: parseInt(ep.seasonNumber, 10) || null,
-              tmdbEpisode: parseInt(ep.episodeNumber, 10) || null
+              tmdbEpisode: epNumVal || num
             };
           });
           if (json.episodeCount && json.episodeCount > totalEpisodes && animeMetadata?.status !== 'RELEASING' && animeMetadata?.status !== 'NOT_YET_RELEASED') {
@@ -2371,6 +2373,16 @@
       if (TMDB_SERVERS.has(currentServer) && !tmdbId) {
         showToast('<i class="fa-solid fa-circle-info text-amber-400"></i> This title has no TMDB ID — falling back to Stream 1');
         currentServer = 'aniembed_se';
+        const srvLbl = document.getElementById('serverDropdownLabel');
+        if (srvLbl) srvLbl.innerText = 'Stream 1';
+        document.querySelectorAll('#serverDropdownMenu .ww-dd-opt').forEach(btn => {
+          const isSel = btn.getAttribute('data-server') === 'aniembed_se';
+          btn.className = isSel
+            ? 'ww-dd-opt w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition bg-brand-500/15 text-brand-400'
+            : 'ww-dd-opt w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition text-zinc-300 hover:bg-surface-800 hover:text-white';
+          const chk = btn.querySelector('i');
+          if (chk) chk.classList.toggle('opacity-0', !isSel);
+        });
       }
 
       let src = '';
@@ -2684,11 +2696,11 @@
           if (data.name === 'pause') {
             rpcPaused = true;
             rpcPausedAtSec = typeof d.currentTime === 'number' ? d.currentTime : savedResumeTime;
-            syncDiscordRpc(true);
+            syncDiscordRpc(false);
           } else if (data.name === 'play' || data.name === 'playing') {
             rpcPaused = false;
             rpcPausedAtSec = -1;
-            syncDiscordRpc(true);
+            syncDiscordRpc(false);
           }
           if (typeof d.currentTime === 'number' && d.currentTime > 0) {
             if (rpcPaused && rpcPausedAtSec >= 0 && (d.currentTime - rpcPausedAtSec) >= 1.5) {
@@ -2741,11 +2753,11 @@
         if (eventType === 'pause' || eventType === 'paused' || eventType === 'aniembed:pause') {
           rpcPaused = true;
           rpcPausedAtSec = currentTime !== null ? currentTime : savedResumeTime;
-          syncDiscordRpc(true);
+          syncDiscordRpc(false);
         } else if (eventType === 'play' || eventType === 'playing' || eventType === 'aniembed:play') {
           rpcPaused = false;
           rpcPausedAtSec = -1;
-          syncDiscordRpc(true);
+          syncDiscordRpc(false);
         }
 
         if (currentTime !== null && currentTime > 0) {
