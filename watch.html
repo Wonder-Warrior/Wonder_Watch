@@ -383,7 +383,7 @@
                   <span>Stream 1</span>
                   <i class="fa-solid fa-check text-[10px]"></i>
                 </button>
-                <button type="button" onclick="selectStreamSource('animeembed', 'Stream 2')" data-server="animeembed" class="ww-dd-opt w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition text-zinc-300 hover:bg-surface-800 hover:text-white">
+                <button type="button" onclick="selectStreamSource('megaplay', 'Stream 2')" data-server="megaplay" class="ww-dd-opt w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition text-zinc-300 hover:bg-surface-800 hover:text-white">
                   <span>Stream 2</span>
                   <i class="fa-solid fa-check text-[10px] opacity-0"></i>
                 </button>
@@ -395,10 +395,14 @@
                   <span>Stream 4</span>
                   <i class="fa-solid fa-check text-[10px] opacity-0"></i>
                 </button>
+                <button type="button" onclick="selectStreamSource('zoko', 'Stream 5')" data-server="zoko" class="ww-dd-opt w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition text-zinc-300 hover:bg-surface-800 hover:text-white">
+                  <span>Stream 5</span>
+                  <i class="fa-solid fa-check text-[10px] opacity-0"></i>
+                </button>
               </div>
             </div>
 
-            <!-- Sub / Dub Control (Shown only for Stream 3, which has no built-in selector) -->
+            <!-- Sub / Dub Control (Shown only for streams with external Sub/Dub selection) -->
             <div class="relative hidden inline-block" id="audioDropdownWrap">
               <div id="audioStaticBadge" class="bg-surface-800/90 border border-zinc-700/60 text-xs font-semibold px-3 py-2 rounded-xl text-zinc-200 inline-flex items-center gap-1.5 whitespace-nowrap">
                 <i class="fa-solid fa-closed-captioning text-[11px] text-brand-400"></i>
@@ -1620,9 +1624,10 @@
     const _wwInitSettings = getUserSettings();
     const _VALID_STREAMS = {
       aniembed_se: 'Stream 1',
-      animeembed: 'Stream 2',
+      megaplay: 'Stream 2',
       vidnest: 'Stream 3',
-      vidfast: 'Stream 4'
+      vidfast: 'Stream 4',
+      zoko: 'Stream 5'
     };
     let currentType = _wwInitSettings.defaultAudio === 'dub' ? 'dub' : 'sub';
     let currentServer = _VALID_STREAMS[_wwInitSettings.defaultStream] ? _wwInitSettings.defaultStream : 'aniembed_se';
@@ -1832,10 +1837,13 @@
       aniZipPromise = (async () => {
         try {
           const controller = new AbortController();
-          const timer = setTimeout(() => controller.abort(), 6000);
+          const timer = setTimeout(() => controller.abort(), 12000);
           const res = await fetch(`https://api.ani.zip/mappings?anilist_id=${anilistId}`, { signal: controller.signal });
           clearTimeout(timer);
-          if (!res.ok) return;
+          if (!res.ok) {
+            aniZipPromise = null;
+            return;
+          }
           const json = await res.json();
           if (json.mappings) {
             aniZipMappings = json.mappings;
@@ -1868,7 +1876,9 @@
             document.getElementById('totalEpCount').innerText = `Total: ${totalEpisodes}`;
           }
           renderEpisodes();
-        } catch (_) {}
+        } catch (_) {
+          if (!aniZipMappings) aniZipPromise = null;
+        }
       })();
       return aniZipPromise;
     }
@@ -2079,7 +2089,7 @@
     }
     playerFrame.addEventListener('load', hidePlayerSkeleton);
 
-    const EXTERNAL_AUDIO_SERVERS = new Set(['vidnest']);
+    const EXTERNAL_AUDIO_SERVERS = new Set(['megaplay', 'vidnest', 'zoko']);
 
     function syncAudioControlVisibility() {
       const wrap = document.getElementById('audioDropdownWrap');
@@ -2373,14 +2383,16 @@
       let src = '';
       if (currentServer === 'aniembed_se') {
         src = `https://aniembed.se/e/${animeId}/${currentEpisode}?autoplay=1&t=${resumeSec}`;
-      } else if (currentServer === 'animeembed') {
-        src = `https://animeembed.com/embed/ani/${animeId}/${currentEpisode}?autoPlay=1&start=${resumeSec}&accent=3BFF53`;
+      } else if (currentServer === 'megaplay') {
+        src = `https://ani.megaplay.su/ani/${animeId}/${currentEpisode}/${currentType}?color=%233BFF53&autoplay=true`;
       } else if (currentServer === 'vidnest') {
         src = `https://vidnest.fun/anime/${animeId}/${currentEpisode}/${currentType}`;
       } else if (currentServer === 'vidfast') {
         src = isMovie
           ? `https://vidfast.pro/movie/${tmdbId}?autoPlay=true&theme=3BFF53`
           : `https://vidfast.pro/tv/${tmdbId}/${tmdbSeason}/${tmdbEp}?autoPlay=true&theme=3BFF53`;
+      } else if (currentServer === 'zoko') {
+        src = `https://zokoanime.video/stream/ani/${animeId}/${currentEpisode}/${currentType}?color=3BFF53&autoplay=1&time=${resumeSec}`;
       } else {
         currentServer = 'aniembed_se';
         src = `https://aniembed.se/e/${animeId}/${currentEpisode}?autoplay=1&t=${resumeSec}`;
@@ -2609,12 +2621,14 @@
     const TRUSTED_PLAYER_ORIGINS = new Set([
       'https://aniembed.se',
       'https://www.aniembed.se',
-      'https://animeembed.com',
-      'https://www.animeembed.com',
+      'https://ani.megaplay.su',
       'https://vidlink.pro',
       'https://vidnest.fun',
       'https://www.vidnest.fun',
-      'https://vidfast.pro'
+      'https://vidfast.pro',
+      'https://vidfast.vc',
+      'https://zokoanime.video',
+      'https://www.zokoanime.video'
     ]);
 
     window.addEventListener('message', (event) => {
@@ -2749,7 +2763,7 @@
         }
 
         // Auto-advance on episode end
-        if (eventType === 'aniembed:ended' || eventType === 'ended' || eventType === 'complete') {
+        if (eventType === 'aniembed:ended' || eventType === 'ended' || eventType === 'complete' || eventType === 'auto_next') {
           if (getUserSettings().autoNext !== false) {
             handleNextEpisode(true);
           }

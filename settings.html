@@ -190,7 +190,7 @@
         </div>
       </div>
 
-      <div id="defaultStreamGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+      <div id="defaultStreamGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
         <!-- Populated by JS -->
       </div>
     </section>
@@ -207,7 +207,7 @@
       <div class="py-3.5 flex items-center justify-between gap-4">
         <div class="min-w-0">
           <div class="text-xs sm:text-sm font-bold text-white">Default Audio Track</div>
-          <div class="text-[11px] text-zinc-400">Preferred audio for streams with external Sub/Dub selection (Stream 3)</div>
+          <div class="text-[11px] text-zinc-400">Preferred audio for streams with external Sub/Dub selection (Streams 2, 3, 5)</div>
         </div>
         <div class="inline-flex bg-surface-950 border border-zinc-800 p-1 rounded-xl flex-shrink-0">
           <button type="button" data-seg="defaultAudio" data-val="sub" onclick="setSetting('defaultAudio', 'sub')" class="px-3 py-1 rounded-lg text-xs font-bold transition">Sub</button>
@@ -411,16 +411,21 @@
     };
 
     const STREAM_PROVIDERS = [
-      { id: 'aniembed_se', slot: 'Stream 1', name: 'AniEmbed',   host: 'aniembed.se',    tag: 'Recommended' },
-      { id: 'animeembed',  slot: 'Stream 2', name: 'AnimeEmbed', host: 'animeembed.com', tag: 'Fast' },
-      { id: 'vidnest',     slot: 'Stream 3', name: 'VidNest',    host: 'vidnest.fun',    tag: 'Sub/Dub' },
-      { id: 'vidfast',     slot: 'Stream 4', name: 'VidFast',    host: 'vidfast.pro',    tag: 'TMDB' }
+      { id: 'aniembed_se', slot: 'Stream 1', name: 'AniEmbed',  host: 'aniembed.se',     tag: 'Recommended' },
+      { id: 'megaplay',    slot: 'Stream 2', name: 'MegaPlay',  host: 'ani.megaplay.su', tag: 'Sub/Dub' },
+      { id: 'vidnest',     slot: 'Stream 3', name: 'VidNest',   host: 'vidnest.fun',     tag: 'Sub/Dub' },
+      { id: 'vidfast',     slot: 'Stream 4', name: 'VidFast',   host: 'vidfast.pro',     tag: 'TMDB' },
+      { id: 'zoko',        slot: 'Stream 5', name: 'ZokoAnime', host: 'zokoanime.video', tag: 'Sub/Dub' }
     ];
 
     function loadSettings() {
       try {
         const raw = JSON.parse(localStorage.getItem(LS_SETTINGS) || '{}');
-        return { ...DEFAULT_SETTINGS, ...(raw && typeof raw === 'object' ? raw : {}) };
+        const merged = { ...DEFAULT_SETTINGS, ...(raw && typeof raw === 'object' ? raw : {}) };
+        if (!STREAM_PROVIDERS.some(p => p.id === merged.defaultStream)) {
+          merged.defaultStream = DEFAULT_SETTINGS.defaultStream;
+        }
+        return merged;
       } catch (_) {
         return { ...DEFAULT_SETTINGS };
       }
