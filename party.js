@@ -59,7 +59,7 @@
     hostConn: null,
     // Roster: Map<peerId, { peerId, clientId, uid, name, avatar, isHost, inVoice, muted, deafened, speaking, lastSeenAt }>
     members: new Map(),
-    // Room playback state (authoritative on host, mirrored on guest — metadata & timestamps only, never user media URLs)
+    // Room playback state (authoritative on host, mirrored on guest — metadata, timestamps & SHA-256 hash ONLY, never user media URLs)
     roomState: {
       animeId: '',
       malId: '',
@@ -67,11 +67,21 @@
       totalEpisodes: 12,
       episode: 1,
       timeSec: 0,
+      timestamp: 0,
       paused: true,
+      isPlaying: false,
+      mediaHash: '',
       hasTelemetry: false,
       hasPausedTelemetry: false,
       updatedAt: 0
     },
+    // One-way SHA-256 media match verification state (never hashes URLs or filenames)
+    localMediaHash: '',
+    localMediaHashKey: '',
+    mediaMatchStatus: 'no_media', // 'matched' | 'mismatch' | 'no_media' | 'host_pending'
+    forceSyncOverride: false,
+    mismatchPromptOpen: false,
+    hashComputeSeq: 0,
     // Sync guards
     remoteApplyingUntil: 0,
     lastBroadcastAt: 0,
@@ -144,6 +154,194 @@
     reconnectTimer: null,
     navigatingIntentionally: false
   };
+
+  // ── One-Way SHA-256 Media Match Verification ────────────────────────────
+  // Hashes ONLY (anilist_id + episode + Math.round(durationSec)).
+  // NEVER hashes, stores, or transmits any stream URL, template, filename, or path.
+  const SHA256_K = new Uint32Array([
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+  ]);
+
+  function sha256SyncHex(str) {
+    const bytes = new TextEncoder().encode(String(str));
+    const bitLen = bytes.length * 8;
+    const paddedLen = (((bytes.length + 9 + 63) >> 6) << 6);
+    const buf = new Uint8Array(paddedLen);
+    buf.set(bytes);
+    buf[bytes.length] = 0x80;
+    const view = new DataView(buf.buffer);
+    view.setUint32(paddedLen - 8, Math.floor(bitLen / 0x100000000), false);
+    view.setUint32(paddedLen - 4, bitLen >>> 0, false);
+
+    let h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a;
+    let h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
+    const w = new Uint32Array(64);
+
+    for (let off = 0; off < paddedLen; off += 64) {
+      for (let i = 0; i < 16; i++) w[i] = view.getUint32(off + i * 4, false);
+      for (let i = 16; i < 64; i++) {
+        const s0 = ((w[i - 15] >>> 7) | (w[i - 15] << 25)) ^ ((w[i - 15] >>> 18) | (w[i - 15] << 14)) ^ (w[i - 15] >>> 3);
+        const s1 = ((w[i - 2] >>> 17) | (w[i - 2] << 15)) ^ ((w[i - 2] >>> 19) | (w[i - 2] << 13)) ^ (w[i - 2] >>> 10);
+        w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
+      }
+      let a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, h = h7;
+      for (let i = 0; i < 64; i++) {
+        const S1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7));
+        const ch = (e & f) ^ ((~e) & g);
+        const t1 = (h + S1 + ch + SHA256_K[i] + w[i]) >>> 0;
+        const S0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10));
+        const maj = (a & b) ^ (a & c) ^ (b & c);
+        const t2 = (S0 + maj) >>> 0;
+        h = g; g = f; f = e; e = (d + t1) >>> 0;
+        d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+      }
+      h0 = (h0 + a) >>> 0; h1 = (h1 + b) >>> 0; h2 = (h2 + c) >>> 0; h3 = (h3 + d) >>> 0;
+      h4 = (h4 + e) >>> 0; h5 = (h5 + f) >>> 0; h6 = (h6 + g) >>> 0; h7 = (h7 + h) >>> 0;
+    }
+    return [h0, h1, h2, h3, h4, h5, h6, h7].map(n => n.toString(16).padStart(8, '0')).join('');
+  }
+
+  async function computeMediaHash(anilistId, episode, durationSec) {
+    const dur = Math.round(Number(durationSec) || 0);
+    const aid = String(anilistId || '').trim();
+    const ep = Math.max(1, Math.floor(Number(episode) || 1));
+    if (!aid || dur <= 0) return '';
+    const canonical = `${aid}:${ep}:${dur}`;
+    try {
+      if (window.crypto && window.crypto.subtle && typeof window.crypto.subtle.digest === 'function') {
+        const digest = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(canonical));
+        return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+    } catch (_) {}
+    return sha256SyncHex(canonical);
+  }
+
+  function isGuestSyncPermitted() {
+    if (state.isHost) return true;
+    return state.mediaMatchStatus === 'matched' || Boolean(state.forceSyncOverride);
+  }
+
+  function evaluateGuestMediaMatch() {
+    if (state.isHost) {
+      state.mediaMatchStatus = state.localMediaHash ? 'matched' : 'no_media';
+      return state.mediaMatchStatus;
+    }
+    const guestHash = String(state.localMediaHash || '');
+    const hostHash = String(state.roomState.mediaHash || '');
+    let nextStatus = 'no_media';
+    if (!guestHash) {
+      nextStatus = 'no_media';
+    } else if (!hostHash) {
+      nextStatus = 'host_pending';
+    } else if (guestHash === hostHash) {
+      nextStatus = 'matched';
+    } else {
+      nextStatus = 'mismatch';
+    }
+
+    const prevStatus = state.mediaMatchStatus;
+    state.mediaMatchStatus = nextStatus;
+
+    if (nextStatus === 'matched') {
+      state.mismatchPromptOpen = false;
+      state.forceSyncOverride = false;
+      if (prevStatus === 'mismatch' || prevStatus === 'no_media' || prevStatus === 'host_pending') {
+        if (state.active) {
+          toast('<i class="fa-solid fa-shield-check text-brand-400"></i> Video source verified! Press <b>Sync</b> to sync with the host.');
+        }
+      }
+    } else if (!state.forceSyncOverride && state.active && state.isSynced) {
+      // Automatically pause sync whenever the guest's loaded media does not match the host's hash!
+      state.isSynced = false;
+      state.pendingInitialSync = null;
+      state.lastRemoteSeekTarget = null;
+      const me = state.members.get(state.myPeerId);
+      if (me) me.synced = false;
+      sendToHost({ type: 'sync_mode', synced: false });
+      const b = bridge();
+      if (b) b.applyPlaybackCommand('reset_rate', 0);
+    }
+
+    if (state.active) {
+      renderHashBanner();
+      renderSyncStrip();
+    }
+    return nextStatus;
+  }
+
+  async function refreshLocalMediaHash(broadcastIfHostChanged = true) {
+    const b = bridge();
+    if (!b) return '';
+    const cur = b.getState();
+    const dur = Math.round(Number(cur.durationSec) || 0);
+    const key = (cur.animeId && dur > 0) ? `${cur.animeId}:${cur.episode}:${dur}` : '';
+
+    if (key === state.localMediaHashKey) {
+      if (state.isHost) {
+        state.roomState.mediaHash = state.localMediaHash;
+      } else {
+        evaluateGuestMediaMatch();
+      }
+      return state.localMediaHash;
+    }
+
+    const seq = ++state.hashComputeSeq;
+    state.localMediaHashKey = key;
+    const nextHash = key ? await computeMediaHash(cur.animeId, cur.episode, dur) : '';
+    if (seq !== state.hashComputeSeq) return state.localMediaHash;
+
+    const prevHash = state.localMediaHash;
+    state.localMediaHash = nextHash;
+
+    if (state.isHost) {
+      state.roomState.mediaHash = nextHash;
+      state.roomState.timestamp = state.roomState.timeSec;
+      state.roomState.isPlaying = !state.roomState.paused;
+      if (broadcastIfHostChanged && state.active && prevHash !== nextHash && state.guestConns.size > 0) {
+        broadcastToGuests({
+          type: 'state_sync',
+          action: 'sync',
+          timestamp: state.roomState.timeSec,
+          isPlaying: !state.roomState.paused,
+          mediaHash: nextHash,
+          roomState: state.roomState,
+          forceSeek: false
+        });
+      }
+      if (state.active) renderSyncStrip();
+    } else {
+      evaluateGuestMediaMatch();
+    }
+    return nextHash;
+  }
+
+  function onLocalMediaMetadataChanged() {
+    refreshLocalMediaHash(true);
+  }
+
+  function enableForceSyncOverride() {
+    if (!state.active || state.isHost) return;
+    state.forceSyncOverride = true;
+    state.mismatchPromptOpen = false;
+    setSyncedMode(true, { fromForceOverride: true });
+  }
+
+  function disableForceSyncOverride() {
+    if (!state.active || state.isHost) return;
+    state.forceSyncOverride = false;
+    if (state.mediaMatchStatus !== 'matched' && state.isSynced) {
+      setSyncedMode(false, { reason: 'hash_mismatch' });
+    }
+    renderHashBanner();
+    renderSyncStrip();
+  }
 
   // ── Helpers ─────────────────────────────────────────────────────────────
   function bridge() {
@@ -725,6 +923,12 @@
       const cur = b ? b.getState() : {};
       state.isSynced = true;
       state.bufferGraceUntil = 0;
+      state.forceSyncOverride = false;
+      state.mismatchPromptOpen = false;
+      const initDur = Math.round(Number(cur.durationSec) || 0);
+      const initHash = initDur > 0 ? await computeMediaHash(cur.animeId, cur.episode, initDur) : '';
+      state.localMediaHash = initHash;
+      state.localMediaHashKey = initDur > 0 ? `${cur.animeId}:${cur.episode}:${initDur}` : '';
       state.roomState = {
         animeId: String(cur.animeId || ''),
         malId: String(cur.malId || ''),
@@ -732,7 +936,10 @@
         totalEpisodes: Number(cur.totalEpisodes) || 12,
         episode: Number(cur.episode) || 1,
         timeSec: Math.max(0, Number(cur.timeSec) || 0),
+        timestamp: Math.max(0, Number(cur.timeSec) || 0),
         paused: Boolean(cur.paused),
+        isPlaying: !Boolean(cur.paused),
+        mediaHash: initHash,
         hasTelemetry: Boolean(cur.hasTelemetry),
         hasPausedTelemetry: Boolean(cur.hasPausedTelemetry),
         updatedAt: Date.now()
@@ -1283,7 +1490,16 @@
     if (msg.type === 'sync_request') {
       refreshHostRoomStateFromPlayer();
       try {
-        conn.send({ type: 'state_sync', roomState: state.roomState, forceSeek: Boolean(msg.forceSeek), fromSyncBtn: Boolean(msg.fromSyncBtn) });
+        conn.send({
+          type: 'state_sync',
+          action: 'sync',
+          timestamp: state.roomState.timeSec,
+          isPlaying: !state.roomState.paused,
+          mediaHash: state.roomState.mediaHash || '',
+          roomState: state.roomState,
+          forceSeek: Boolean(msg.forceSeek),
+          fromSyncBtn: Boolean(msg.fromSyncBtn)
+        });
       } catch (_) {}
       return;
     }
@@ -1382,10 +1598,24 @@
       b.applyEpisode(ep, 0);
       state.roomState.episode = ep;
       state.roomState.timeSec = 0;
+      state.roomState.timestamp = 0;
       state.roomState.paused = false;
+      state.roomState.isPlaying = true;
+      state.roomState.mediaHash = '';
+      state.localMediaHash = '';
+      state.localMediaHashKey = '';
       state.roomState.updatedAt = Date.now();
       addSystemMessage(`${actorName} switched to Episode ${ep}.`);
-      broadcastToGuests({ type: 'state_sync', roomState: state.roomState, forceSeek: true, actor: actorName });
+      broadcastToGuests({
+        type: 'state_sync',
+        action: 'episode',
+        timestamp: 0,
+        isPlaying: true,
+        mediaHash: '',
+        roomState: state.roomState,
+        forceSeek: true,
+        actor: actorName
+      });
       broadcastToGuests({ type: 'system_notice', text: `${actorName} switched to Episode ${ep}.` });
     } else if (msg.action === 'play' || msg.action === 'pause' || msg.action === 'seek') {
       const sec = Math.max(0, Math.floor(Number(msg.timeSec) || 0));
@@ -1397,8 +1627,11 @@
       broadcastToGuests({
         type: 'playback_cmd',
         action: msg.action,
+        timestamp: sec,
         timeSec: sec,
+        isPlaying: !state.roomState.paused,
         paused: state.roomState.paused,
+        mediaHash: state.roomState.mediaHash || '',
         updatedAt: state.roomState.updatedAt,
         actor: actorName
       }, fromPeerId);
@@ -1429,26 +1662,41 @@
         state.messages = msg.recentMessages.slice(-60);
       }
       if (msg.roomState) {
-        if (state.isSynced) {
-          applyRemoteRoomState(msg.roomState, true, true);
-        } else {
-          // Store Host state for display; only load anime shell if guest arrived with no anime selected yet
-          state.roomState = { ...state.roomState, ...msg.roomState, updatedAt: Date.now() };
-          const b = bridge();
-          const cur = b ? b.getState() : {};
-          if (b && msg.roomState.animeId && !cur.hasExplicitAnime && typeof b.loadRoomAnime === 'function') {
-            state.remoteApplyingUntil = Date.now() + 2600;
-            b.loadRoomAnime({
-              animeId: String(msg.roomState.animeId),
-              malId: String(msg.roomState.malId || ''),
-              animeTitle: String(msg.roomState.animeTitle || 'Anime'),
-              totalEpisodes: Number(msg.roomState.totalEpisodes) || 12,
-              episode: Number(msg.roomState.episode) || 1,
-              timeSec: 0
-            });
+        state.roomState = { ...state.roomState, ...msg.roomState, updatedAt: Date.now() };
+        state.forceSyncOverride = false;
+        state.mismatchPromptOpen = false;
+        refreshLocalMediaHash(false).then(() => {
+          const permitted = isGuestSyncPermitted();
+          if (state.isSynced && !permitted) {
+            state.isSynced = false;
+            const meNow = state.members.get(state.myPeerId);
+            if (meNow) meNow.synced = false;
+            sendToHost({ type: 'sync_mode', synced: false });
           }
-          toast('<i class="fa-solid fa-link-slash text-amber-400"></i> Joined Unsynced — press <b>Sync</b> to sync with the host.');
-        }
+          if (state.isSynced && permitted) {
+            applyRemoteRoomState(msg.roomState, true, true);
+          } else {
+            const b = bridge();
+            const cur = b ? b.getState() : {};
+            if (b && msg.roomState.animeId && !cur.hasExplicitAnime && typeof b.loadRoomAnime === 'function') {
+              state.remoteApplyingUntil = Date.now() + 2600;
+              b.loadRoomAnime({
+                animeId: String(msg.roomState.animeId),
+                malId: String(msg.roomState.malId || ''),
+                animeTitle: String(msg.roomState.animeTitle || 'Anime'),
+                totalEpisodes: Number(msg.roomState.totalEpisodes) || 12,
+                episode: Number(msg.roomState.episode) || 1,
+                timeSec: 0
+              });
+            }
+            if (!permitted) {
+              toast('<i class="fa-solid fa-triangle-exclamation text-amber-400"></i> Load a matching video file or source to enable playback sync.');
+            } else {
+              toast('<i class="fa-solid fa-link-slash text-amber-400"></i> Joined Unsynced — press <b>Sync</b> to sync with the host.');
+            }
+          }
+          renderAllPartyUI();
+        });
       }
       reconcileVoiceMesh();
       renderAllPartyUI();
@@ -1480,24 +1728,46 @@
         clearTimeout(state.syncRequestFallbackTimer);
         state.syncRequestFallbackTimer = null;
       }
-      if (!state.isSynced) {
-        state.roomState = { ...state.roomState, ...msg.roomState, updatedAt: Date.now() };
+      const prevHostEp = Number(state.roomState.episode) || 0;
+      const nextHostEp = Number(msg.roomState.episode) || prevHostEp;
+      if (prevHostEp && nextHostEp && prevHostEp !== nextHostEp) {
+        state.forceSyncOverride = false;
+      }
+      state.roomState = {
+        ...state.roomState,
+        ...msg.roomState,
+        mediaHash: typeof msg.mediaHash === 'string' ? msg.mediaHash : (msg.roomState.mediaHash || state.roomState.mediaHash || ''),
+        updatedAt: Date.now()
+      };
+      evaluateGuestMediaMatch();
+      if (!state.isSynced || !isGuestSyncPermitted()) {
+        renderHashBanner();
         renderSyncStrip();
         return;
       }
-      applyRemoteRoomState(msg.roomState, Boolean(msg.forceSeek), Boolean(msg.fromSyncBtn));
+      applyRemoteRoomState(state.roomState, Boolean(msg.forceSeek), Boolean(msg.fromSyncBtn));
+      renderHashBanner();
       renderSyncStrip();
       return;
     }
 
     if (msg.type === 'playback_cmd') {
-      state.roomState.timeSec = Math.max(0, Number(msg.timeSec) || 0);
-      state.roomState.paused = Boolean(msg.paused);
+      const cmdSec = Math.max(0, Number(msg.timestamp !== undefined ? msg.timestamp : msg.timeSec) || 0);
+      const cmdPaused = typeof msg.isPlaying === 'boolean' ? !msg.isPlaying : Boolean(msg.paused);
+      state.roomState.timeSec = cmdSec;
+      state.roomState.timestamp = cmdSec;
+      state.roomState.paused = cmdPaused;
+      state.roomState.isPlaying = !cmdPaused;
+      if (typeof msg.mediaHash === 'string') {
+        state.roomState.mediaHash = msg.mediaHash;
+      }
       state.roomState.hasTelemetry = true;
       state.roomState.hasPausedTelemetry = true;
       state.roomState.updatedAt = Date.now();
-      // While Unsynced, Host actions NEVER affect the guest's player!
-      if (!state.isSynced) {
+      evaluateGuestMediaMatch();
+      // While Unsynced or Hash Mismatched (without Force Override), Host actions NEVER affect the guest's player!
+      if (!state.isSynced || !isGuestSyncPermitted()) {
+        renderHashBanner();
         renderSyncStrip();
         return;
       }
@@ -1639,6 +1909,21 @@
   function setSyncedMode(synced, opts = {}) {
     if (!state.active || state.isHost) return;
     const next = Boolean(synced);
+
+    // Phase 3 Hash Verification Gate: when trying to Sync with a mismatched/missing video source,
+    // prompt user to load the same source as the host (unless Force Sync Override is explicitly enabled).
+    if (next && !isGuestSyncPermitted()) {
+      evaluateGuestMediaMatch();
+      if (!isGuestSyncPermitted()) {
+        state.mismatchPromptOpen = true;
+        state.isSynced = false;
+        renderHashBanner();
+        renderSyncStrip();
+        toast('<i class="fa-solid fa-triangle-exclamation text-amber-400"></i> Please load the same video source or local file as the host to sync.');
+        return;
+      }
+    }
+
     state.isSynced = next;
     clearTimeout(state.syncRequestFallbackTimer);
     state.syncRequestFallbackTimer = null;
@@ -1656,7 +1941,7 @@
         sendToHost({ type: 'sync_request', forceSeek: true, fromSyncBtn: true });
         state.syncRequestFallbackTimer = setTimeout(() => {
           state.syncRequestFallbackTimer = null;
-          if (state.active && !state.isHost && state.isSynced && state.roomState.animeId) {
+          if (state.active && !state.isHost && state.isSynced && isGuestSyncPermitted() && state.roomState.animeId) {
             applyRemoteRoomState(state.roomState, true, true);
           }
         }, 1200);
@@ -1664,7 +1949,11 @@
         applyRemoteRoomState(state.roomState, true, true);
       }
       playVoiceTone('join');
-      toast('<i class="fa-solid fa-link text-brand-400"></i> Synced — Host now controls playback.');
+      if (opts && opts.fromForceOverride) {
+        toast('<i class="fa-solid fa-triangle-exclamation text-amber-400"></i> Force Sync enabled (unverified source) — drift or timestamp jumps may occur.');
+      } else {
+        toast('<i class="fa-solid fa-link text-brand-400"></i> Synced — Host now controls playback.');
+      }
     } else {
       state.pendingInitialSync = null;
       state.lastRemoteSeekTarget = null;
@@ -1677,6 +1966,8 @@
         toast('<i class="fa-solid fa-link-slash text-amber-400"></i> Unsynced (paused/resumed manually) — press <b>Sync</b> to follow Host again.');
       } else if (reason === 'manual_episode') {
         toast('<i class="fa-solid fa-link-slash text-amber-400"></i> Unsynced (switched episode) — press <b>Sync</b> to follow Host again.');
+      } else if (reason === 'hash_mismatch') {
+        toast('<i class="fa-solid fa-link-slash text-amber-400"></i> Sync paused — load a matching local file or source to sync.');
       } else {
         toast('<i class="fa-solid fa-link-slash text-zinc-300"></i> Unsynced — Host will not affect your player.');
       }
@@ -1699,8 +1990,8 @@
       updatedAt: Date.now() // normalize to local clock using RTT compensation in getEstimatedHostTime
     };
 
-    // Guard: never alter guest player while Unsynced!
-    if (!state.isHost && !state.isSynced) return;
+    // Guard: never alter guest player while Unsynced or Hash Mismatched (without Force Sync Override)!
+    if (!state.isHost && (!state.isSynced || !isGuestSyncPermitted())) return;
 
     const cur = b.getState();
     const targetSec = getEstimatedHostTime();
@@ -1797,7 +2088,7 @@
   }
 
   function applyPendingInitialSyncNow() {
-    if (!state.active || state.isHost || !state.isSynced) return;
+    if (!state.active || state.isHost || !state.isSynced || !isGuestSyncPermitted()) return;
     const pending = state.pendingInitialSync;
     if (!pending) return;
     state.pendingInitialSync = null;
@@ -1836,18 +2127,24 @@
     const b = bridge();
     if (!b) return;
     const cur = b.getState();
+    const curSec = Math.max(0, Number(cur.timeSec) || 0);
+    const curPaused = Boolean(cur.paused);
     state.roomState = {
       animeId: String(cur.animeId || state.roomState.animeId),
       malId: String(cur.malId || state.roomState.malId),
       animeTitle: String(cur.animeTitle || state.roomState.animeTitle),
       totalEpisodes: Number(cur.totalEpisodes) || state.roomState.totalEpisodes || 12,
       episode: Number(cur.episode) || 1,
-      timeSec: Math.max(0, Number(cur.timeSec) || 0),
-      paused: Boolean(cur.paused),
+      timeSec: curSec,
+      timestamp: curSec,
+      paused: curPaused,
+      isPlaying: !curPaused,
+      mediaHash: state.localMediaHash || state.roomState.mediaHash || '',
       hasTelemetry: Boolean(cur.hasTelemetry),
       hasPausedTelemetry: Boolean(cur.hasPausedTelemetry),
       updatedAt: Date.now()
     };
+    refreshLocalMediaHash(false);
   }
 
   function startHostHeartbeat() {
@@ -1879,7 +2176,15 @@
       if (b && typeof b.requestPlayerState === 'function') b.requestPlayerState();
       refreshHostRoomStateFromPlayer();
       if (state.guestConns.size > 0) {
-        broadcastToGuests({ type: 'state_sync', roomState: state.roomState, forceSeek: false });
+        broadcastToGuests({
+          type: 'state_sync',
+          action: 'sync',
+          timestamp: state.roomState.timeSec,
+          isPlaying: !state.roomState.paused,
+          mediaHash: state.roomState.mediaHash || '',
+          roomState: state.roomState,
+          forceSeek: false
+        });
       }
     }, 3500);
     state.syncUiTimer = setInterval(() => {
@@ -1918,8 +2223,11 @@
     broadcastToGuests({
       type: 'playback_cmd',
       action: 'seek',
+      timestamp: pending.timeSec,
       timeSec: pending.timeSec,
+      isPlaying: !Boolean(state.roomState.paused),
       paused: Boolean(state.roomState.paused),
+      mediaHash: state.roomState.mediaHash || '',
       updatedAt: Date.now(),
       actor: state.myName
     });
@@ -1997,8 +2305,11 @@
             broadcastToGuests({
               type: 'playback_cmd',
               action: 'pause',
+              timestamp: state.roomState.timeSec,
               timeSec: state.roomState.timeSec,
+              isPlaying: false,
               paused: true,
+              mediaHash: state.roomState.mediaHash || '',
               updatedAt: Date.now(),
               actor: state.myName
             });
@@ -2011,8 +2322,11 @@
           broadcastToGuests({
             type: 'playback_cmd',
             action: 'play',
+            timestamp: sec,
             timeSec: sec,
+            isPlaying: true,
             paused: false,
+            mediaHash: state.roomState.mediaHash || '',
             updatedAt: now,
             actor: state.myName
           });
@@ -2079,9 +2393,23 @@
       refreshHostRoomStateFromPlayer();
       state.roomState.episode = epNum;
       state.roomState.timeSec = 0;
+      state.roomState.timestamp = 0;
       state.roomState.paused = false;
+      state.roomState.isPlaying = true;
+      state.roomState.mediaHash = '';
+      state.localMediaHash = '';
+      state.localMediaHashKey = '';
       state.roomState.updatedAt = Date.now();
-      broadcastToGuests({ type: 'state_sync', roomState: state.roomState, forceSeek: true, actor: state.myName });
+      broadcastToGuests({
+        type: 'state_sync',
+        action: 'episode',
+        timestamp: 0,
+        isPlaying: true,
+        mediaHash: '',
+        roomState: state.roomState,
+        forceSeek: true,
+        actor: state.myName
+      });
       addSystemMessage(`Switched to Episode ${epNum}.`);
       broadcastToGuests({ type: 'system_notice', text: `${state.myName} switched to Episode ${epNum}.` });
       renderSyncStrip();
@@ -3571,6 +3899,11 @@
     state.isHost = false;
     state.isSynced = false;
     state.roomCode = '';
+    state.localMediaHash = '';
+    state.localMediaHashKey = '';
+    state.mediaMatchStatus = 'no_media';
+    state.forceSyncOverride = false;
+    state.mismatchPromptOpen = false;
     state.members.clear();
     state.messages = [];
     state.unreadCount = 0;
@@ -3706,6 +4039,9 @@
             <!-- Playback Sync Strip -->
             <div id="wwPartySyncStrip" class="px-4 py-2.5 bg-surface-950/60 border-b border-zinc-800/70 flex flex-wrap items-center justify-between gap-2"></div>
 
+            <!-- SHA-256 Media Hash Verification / Mismatch Banner -->
+            <div id="wwPartyHashBanner" class="hidden px-4 py-2.5 border-b border-zinc-800/80 text-xs"></div>
+
             <!-- Built-in Voice Chat Dock -->
             <div id="wwPartyVoiceBox" class="px-4 py-3 border-b border-zinc-800/80 space-y-2.5"></div>
 
@@ -3720,15 +4056,16 @@
               </div>
             </div>
 
-            <!-- Chat View -->
+            <!-- Chat View (Plain-text ephemeral chat — zero hyperlinks, zero DB storage) -->
             <div id="wwPartyChatTabView" class="px-4 py-2.5 flex flex-col gap-2">
               <div id="wwPartyChatFeed" class="h-44 overflow-y-auto pr-1 space-y-1.5 text-xs"></div>
               <div class="flex items-center gap-1.5">
-                <input id="wwPartyChatInput" type="text" maxlength="400" placeholder="Say something..." class="flex-1 min-w-0 bg-surface-950 border border-zinc-800 focus:border-brand-500 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none transition" />
+                <input id="wwPartyChatInput" type="text" maxlength="400" placeholder="Plain-text message..." class="flex-1 min-w-0 bg-surface-950 border border-zinc-800 focus:border-brand-500 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none transition" />
                 <button type="button" onclick="window.WWParty.sendChatMessage()" class="w-8 h-8 rounded-xl bg-brand-500 hover:bg-brand-400 text-black flex items-center justify-center text-xs transition flex-shrink-0 shadow shadow-brand-500/20" title="Send">
                   <i class="fa-solid fa-paper-plane"></i>
                 </button>
               </div>
+              <p class="text-[9px] text-zinc-500 text-center">Plain-text ephemeral chat • cleared when room closes</p>
             </div>
 
             <!-- Members View -->
@@ -3789,9 +4126,67 @@
 
     renderPartySettings();
     renderSyncStrip();
+    renderHashBanner();
     renderVoiceSection();
     renderChatMessages();
     renderMembersList();
+  }
+
+  function renderHashBanner() {
+    const banner = document.getElementById('wwPartyHashBanner');
+    if (!banner || !state.active) return;
+
+    if (state.isHost) {
+      banner.classList.add('hidden');
+      banner.innerHTML = '';
+      return;
+    }
+
+    if (state.mediaMatchStatus === 'matched') {
+      banner.classList.add('hidden');
+      banner.innerHTML = '';
+      return;
+    }
+
+    banner.classList.remove('hidden');
+
+    if (state.forceSyncOverride) {
+      banner.className = 'px-4 py-2.5 border-b border-amber-500/30 bg-amber-500/10 text-xs space-y-1.5';
+      banner.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-bold text-amber-300 flex items-center gap-1.5">
+            <i class="fa-solid fa-triangle-exclamation text-[10px]"></i> Force Sync Active (Unverified Source)
+          </span>
+          <button type="button" onclick="window.WWParty.disableForceSyncOverride()" class="px-2 py-0.5 rounded-lg bg-surface-900 hover:bg-surface-800 border border-amber-500/40 text-[10px] font-bold text-amber-200 transition">Turn Off</button>
+        </div>
+        <p class="text-[10px] text-amber-200/80 leading-snug">Source hash does not match the host. Timestamps or scenes may drift.</p>
+      `;
+      return;
+    }
+
+    banner.className = `px-4 py-3 border-b ${state.mismatchPromptOpen ? 'border-amber-400/60 bg-amber-500/15' : 'border-amber-500/25 bg-amber-500/8'} text-xs space-y-2`;
+    banner.innerHTML = `
+      <div class="flex items-start gap-2">
+        <i class="fa-solid fa-shield-halved text-amber-400 text-xs mt-0.5 flex-shrink-0"></i>
+        <div class="space-y-1 min-w-0">
+          <p class="text-[11px] font-semibold text-amber-200 leading-snug">
+            Your loaded video source or duration does not match the host's stream. Playback sync is disabled until you load a matching local file or stream.
+          </p>
+          ${state.mismatchPromptOpen ? `<p class="text-[10px] font-bold text-white leading-snug">Please load the same local file or media source as the host so your episode duration matches.</p>` : ''}
+        </div>
+      </div>
+      <details class="pt-0.5 text-[10px] text-zinc-400">
+        <summary class="cursor-pointer select-none text-zinc-500 hover:text-zinc-300 transition">Advanced: Force sync anyway</summary>
+        <div class="mt-2 p-2.5 rounded-xl bg-surface-950/90 border border-zinc-800 space-y-2">
+          <p class="text-[10px] text-zinc-400 leading-relaxed">
+            <strong class="text-amber-300">Warning:</strong> Forcing sync across mismatched sources or durations may cause persistent timestamp drift, out-of-sync scenes (different intros, recaps, or cuts), seeking past the end of your video, or repeated buffering loops.
+          </p>
+          <button type="button" onclick="window.WWParty.enableForceSyncOverride()" class="w-full py-1.5 px-3 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-200 font-heading font-bold text-[10px] transition">
+            I Understand — Enable Force Sync Anyway
+          </button>
+        </div>
+      </details>
+    `;
   }
 
   function renderPartySettings() {
@@ -3886,19 +4281,26 @@
     if (state.reconnecting) {
       rightControls = `<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/40 text-[10px] font-heading font-bold text-amber-300 flex-shrink-0"><i class="fa-solid fa-circle-notch fa-spin text-[9px]"></i> Reconnecting</span>`;
     } else if (state.isHost) {
-      rightControls = `<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-brand-500/12 border border-brand-500/30 text-[10px] font-heading font-bold text-brand-400 flex-shrink-0"><span class="w-1.5 h-1.5 rounded-full bg-brand-400 animate-pulse"></span> Host • Live</span>`;
+      const hashBadge = state.roomState.mediaHash
+        ? '<span class="px-1.5 py-0.5 rounded bg-brand-500/12 text-brand-400 text-[9px] font-mono" title="SHA-256 media hash active">SHA-256</span>'
+        : '';
+      rightControls = `<div class="flex items-center gap-1.5 flex-shrink-0">${hashBadge}<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-brand-500/12 border border-brand-500/30 text-[10px] font-heading font-bold text-brand-400"><span class="w-1.5 h-1.5 rounded-full bg-brand-400 animate-pulse"></span> Host • Live</span></div>`;
     } else if (state.isSynced) {
+      const syncTag = state.forceSyncOverride && state.mediaMatchStatus !== 'matched'
+        ? '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/40 text-[10px] font-heading font-bold text-amber-300"><i class="fa-solid fa-triangle-exclamation text-[8px]"></i> Force Synced</span>'
+        : '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-brand-500/12 border border-brand-500/30 text-[10px] font-heading font-bold text-brand-400"><span class="w-1.5 h-1.5 rounded-full bg-brand-400 animate-pulse"></span> Synced</span>';
       rightControls = `
         <div class="flex items-center gap-1.5 flex-shrink-0">
-          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-brand-500/12 border border-brand-500/30 text-[10px] font-heading font-bold text-brand-400"><span class="w-1.5 h-1.5 rounded-full bg-brand-400 animate-pulse"></span> Synced</span>
+          ${syncTag}
           <button type="button" onclick="window.WWParty.toggleSyncMode()" class="px-2 py-0.5 rounded-lg bg-surface-800 hover:bg-red-500/20 border border-zinc-700/80 hover:border-red-500/40 text-[10px] font-heading font-bold text-zinc-300 hover:text-red-300 transition cursor-pointer" title="Switch to Unsynced so Host does not affect your player">Unsync</button>
         </div>
       `;
     } else {
+      const isVerified = state.mediaMatchStatus === 'matched';
       rightControls = `
         <div class="flex items-center gap-1.5 flex-shrink-0">
-          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-zinc-800/90 border border-zinc-700/70 text-[10px] font-heading font-bold text-zinc-400">Unsynced</span>
-          <button type="button" onclick="window.WWParty.toggleSyncMode()" class="px-2.5 py-0.5 rounded-lg bg-brand-500 hover:bg-brand-400 text-black text-[10px] font-heading font-black transition shadow shadow-brand-500/20 cursor-pointer flex items-center gap-1" title="Sync to Host and let Host control your playback"><i class="fa-solid fa-arrows-rotate text-[9px]"></i> Sync</button>
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full ${isVerified ? 'bg-brand-500/10 border-brand-500/30 text-brand-400' : 'bg-zinc-800/90 border-zinc-700/70 text-zinc-400'} border text-[10px] font-heading font-bold">${isVerified ? 'Verified' : 'Unsynced'}</span>
+          <button type="button" onclick="window.WWParty.toggleSyncMode()" class="px-2.5 py-0.5 rounded-lg ${isVerified ? 'bg-brand-500 hover:bg-brand-400 text-black shadow shadow-brand-500/20' : 'bg-surface-800 hover:bg-surface-750 border border-zinc-700 text-zinc-300'} text-[10px] font-heading font-black transition cursor-pointer flex items-center gap-1" title="${isVerified ? 'Sync to Host and let Host control your playback' : 'Load a matching video source to enable verified sync'}"><i class="fa-solid fa-arrows-rotate text-[9px]"></i> Sync</button>
         </div>
       `;
     }
@@ -4025,35 +4427,68 @@
   function renderChatMessages() {
     const feed = document.getElementById('wwPartyChatFeed');
     if (!feed) return;
+    feed.textContent = '';
+
     if (state.messages.length === 0) {
-      feed.innerHTML = `<div class="h-full flex flex-col items-center justify-center text-center text-zinc-500 text-[11px] px-4">
-        <i class="fa-regular fa-comments text-lg mb-1 opacity-60"></i>
-        <span>No messages yet. Say hi to your party!</span>
-      </div>`;
+      const empty = document.createElement('div');
+      empty.className = 'h-full flex flex-col items-center justify-center text-center text-zinc-500 text-[11px] px-4';
+      const ico = document.createElement('i');
+      ico.className = 'fa-regular fa-comments text-lg mb-1 opacity-60';
+      const lbl = document.createElement('span');
+      lbl.textContent = 'No messages yet. Say hi to your party!';
+      empty.appendChild(ico);
+      empty.appendChild(lbl);
+      feed.appendChild(empty);
       return;
     }
 
-    feed.innerHTML = state.messages.map(m => {
+    // Strict plain-text rendering via DOM textContent — zero clickable hyperlinks, zero HTML/embeds, zero previews
+    const frag = document.createDocumentFragment();
+    state.messages.forEach(m => {
       if (m.system) {
-        return `<div class="text-center text-[10px] text-zinc-500 py-0.5 px-2"><span class="bg-surface-950/90 border border-zinc-800/70 rounded-full px-2.5 py-0.5 inline-block">${esc(m.text)}</span></div>`;
+        const row = document.createElement('div');
+        row.className = 'text-center text-[10px] text-zinc-500 py-0.5 px-2';
+        const pill = document.createElement('span');
+        pill.className = 'bg-surface-950/90 border border-zinc-800/70 rounded-full px-2.5 py-0.5 inline-block';
+        pill.textContent = String(m.text || '');
+        row.appendChild(pill);
+        frag.appendChild(row);
+        return;
       }
       const isMe = m.peerId === state.myPeerId;
       const timeStr = new Date(m.ts || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      return `
-        <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'}">
-          <div class="flex items-center gap-1 text-[10px] text-zinc-500 px-1 mb-0.5">
-            ${m.isHost ? '<i class="fa-solid fa-crown text-[8px] text-amber-400"></i>' : ''}
-            <span class="font-bold ${isMe ? 'text-brand-400' : 'text-zinc-300'}">${esc(isMe ? 'You' : m.name)}</span>
-            <span>${esc(timeStr)}</span>
-          </div>
-          <div class="max-w-[88%] px-3 py-1.5 rounded-2xl text-xs leading-snug break-words ${
-            isMe
-              ? 'bg-brand-500/18 border border-brand-500/35 text-zinc-100 rounded-tr-sm'
-              : 'bg-surface-800 border border-zinc-700/60 text-zinc-200 rounded-tl-sm'
-          }">${esc(m.text)}</div>
-        </div>
-      `;
-    }).join('');
+
+      const wrap = document.createElement('div');
+      wrap.className = `flex flex-col ${isMe ? 'items-end' : 'items-start'}`;
+
+      const meta = document.createElement('div');
+      meta.className = 'flex items-center gap-1 text-[10px] text-zinc-500 px-1 mb-0.5';
+      if (m.isHost) {
+        const crown = document.createElement('i');
+        crown.className = 'fa-solid fa-crown text-[8px] text-amber-400';
+        meta.appendChild(crown);
+      }
+      const nameSpan = document.createElement('span');
+      nameSpan.className = `font-bold ${isMe ? 'text-brand-400' : 'text-zinc-300'}`;
+      nameSpan.textContent = isMe ? 'You' : String(m.name || 'Guest');
+      const timeSpan = document.createElement('span');
+      timeSpan.textContent = timeStr;
+      meta.appendChild(nameSpan);
+      meta.appendChild(timeSpan);
+
+      const bubble = document.createElement('div');
+      bubble.className = `max-w-[88%] px-3 py-1.5 rounded-2xl text-xs leading-snug break-words whitespace-pre-wrap ${
+        isMe
+          ? 'bg-brand-500/18 border border-brand-500/35 text-zinc-100 rounded-tr-sm'
+          : 'bg-surface-800 border border-zinc-700/60 text-zinc-200 rounded-tl-sm'
+      }`;
+      bubble.textContent = String(m.text || '');
+
+      wrap.appendChild(meta);
+      wrap.appendChild(bubble);
+      frag.appendChild(wrap);
+    });
+    feed.appendChild(frag);
     feed.scrollTop = feed.scrollHeight;
   }
 
@@ -4258,6 +4693,17 @@
     onLocalPlaybackEvent,
     onLocalEpisodeChange,
     onLocalAnimeNavigate,
+    onLocalMediaMetadataChanged,
+    computeMediaHash,
+    enableForceSyncOverride,
+    disableForceSyncOverride,
+    getMediaMatchInfo: () => ({
+      localMediaHash: state.localMediaHash,
+      hostMediaHash: state.roomState.mediaHash || '',
+      mediaMatchStatus: state.mediaMatchStatus,
+      forceSyncOverride: state.forceSyncOverride,
+      syncPermitted: isGuestSyncPermitted()
+    }),
     onPlayerFrameLoaded,
     onAuthChanged,
     normalizeRoomCode

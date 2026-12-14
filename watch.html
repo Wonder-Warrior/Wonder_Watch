@@ -2940,6 +2940,7 @@
       destroyActiveHls();
       clearTimeout(playerSkeletonTimer);
       hidePlayerSkeleton();
+      rpcDurationSec = 0;
       document.getElementById('byosEmptyState')?.classList.add('hidden');
       document.getElementById('byosErrorState')?.classList.add('hidden');
       document.getElementById('vaultPermissionState')?.classList.add('hidden');
@@ -2954,6 +2955,9 @@
       if (frame) {
         frame.classList.add('hidden');
         try { frame.src = 'about:blank'; } catch (_) {}
+      }
+      if (window.WWParty && typeof window.WWParty.onLocalMediaMetadataChanged === 'function') {
+        window.WWParty.onLocalMediaMetadataChanged();
       }
     }
 
@@ -3007,8 +3011,8 @@
 
       byosVideoPlayer.addEventListener('loadedmetadata', () => {
         hidePlayerSkeleton();
-        if (Number.isFinite(byosVideoPlayer.duration) && byosVideoPlayer.duration > 30) {
-          rpcDurationSec = Math.floor(byosVideoPlayer.duration);
+        if (Number.isFinite(byosVideoPlayer.duration) && byosVideoPlayer.duration > 0) {
+          rpcDurationSec = Math.round(byosVideoPlayer.duration);
         }
         const resumeSec = Math.max(0, Math.floor(Number(savedResumeTime) || 0));
         if (!pendingInitialSeekApplied && resumeSec > 2 && getUserSettings().autoResume !== false) {
@@ -3021,8 +3025,27 @@
         }
         if (pendingSimFullscreen) triggerSimulatedPlayerFullscreen();
         if (anime4kMode !== 'off') syncAnime4kToActiveFrame();
+        if (window.WWParty && typeof window.WWParty.onLocalMediaMetadataChanged === 'function') {
+          window.WWParty.onLocalMediaMetadataChanged();
+        }
         if (window.WWParty && typeof window.WWParty.onPlayerFrameLoaded === 'function') {
           window.WWParty.onPlayerFrameLoaded();
+        }
+      });
+
+      byosVideoPlayer.addEventListener('durationchange', () => {
+        if (Number.isFinite(byosVideoPlayer.duration) && byosVideoPlayer.duration > 0) {
+          rpcDurationSec = Math.round(byosVideoPlayer.duration);
+        }
+        if (window.WWParty && typeof window.WWParty.onLocalMediaMetadataChanged === 'function') {
+          window.WWParty.onLocalMediaMetadataChanged();
+        }
+      });
+
+      byosVideoPlayer.addEventListener('emptied', () => {
+        rpcDurationSec = 0;
+        if (window.WWParty && typeof window.WWParty.onLocalMediaMetadataChanged === 'function') {
+          window.WWParty.onLocalMediaMetadataChanged();
         }
       });
 
@@ -3922,8 +3945,14 @@
           if (typeof data.buffering === 'boolean') {
             lastPlayerBuffering = data.buffering;
           }
-          if (typeof data.duration === 'number' && data.duration > 30) {
-            rpcDurationSec = Math.floor(data.duration);
+          if (typeof data.duration === 'number' && data.duration > 0) {
+            const nextDur = Math.round(data.duration);
+            if (nextDur !== rpcDurationSec) {
+              rpcDurationSec = nextDur;
+              if (window.WWParty && typeof window.WWParty.onLocalMediaMetadataChanged === 'function') {
+                window.WWParty.onLocalMediaMetadataChanged();
+              }
+            }
           }
           if (typeof data.paused === 'boolean') {
             rpcPaused = data.paused;
@@ -5990,6 +6019,10 @@
     window.__wwWatchBridge = {
       getState: () => {
         const directVideo = isDirectByosVideoActive();
+        const rawDur = (directVideo && Number.isFinite(byosVideoPlayer.duration) && byosVideoPlayer.duration > 0)
+          ? byosVideoPlayer.duration
+          : (Number(rpcDurationSec) || 0);
+        const durationSec = rawDur > 0 ? Math.round(rawDur) : 0;
         const hasTel = directVideo || (lastPlayerTelemetryAt > 0 && ((Date.now() - lastPlayerTelemetryAt) < 30000 || (lastPlayerPausedKnown && rpcPaused)));
         const isDesktop = Boolean(window.chrome && window.chrome.webview && typeof window.chrome.webview.postMessage === 'function');
         const isAndroid = Boolean(window.WonderWatchAndroid && typeof window.WonderWatchAndroid.controlPartyVideo === 'function');
@@ -6001,6 +6034,8 @@
           totalEpisodes: Number(totalEpisodes) || 12,
           episode: Number(currentEpisode) || 1,
           timeSec: getInterpolatedPlayerTime(),
+          durationSec: durationSec,
+          hasLoadedMedia: Boolean(durationSec > 0 || (directVideo && byosVideoPlayer.readyState >= 1)),
           paused: directVideo ? Boolean(byosVideoPlayer.paused) : Boolean(rpcPaused),
           buffering: Boolean(lastPlayerBuffering),
           hasTelemetry: hasTel,
