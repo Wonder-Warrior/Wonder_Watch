@@ -978,11 +978,12 @@
       try {
         const res = await fetch('./version.json?t=' + Date.now());
         const data = await res.json();
+        const wVer = data?.web?.version ? `v${data.web.version}` : '—';
         const dVer = data?.desktop?.version ? `v${data.desktop.version}` : '—';
         const aVer = data?.android?.version ? `v${data.android.version}` : '—';
-        title.innerText = 'Web App is Always Up to Date';
-        desc.innerText = `Latest Desktop App: ${dVer} • Latest Android App: ${aVer}`;
-        pill.innerText = `Desktop ${dVer}`;
+        title.innerText = `Web App ${wVer}`;
+        desc.innerText = `Web: ${wVer} • Desktop: ${dVer} • Android: ${aVer}`;
+        pill.innerText = `Web ${wVer}`;
         installBtn.classList.add('hidden');
         dlLink.classList.remove('hidden');
         actionRow.classList.remove('hidden');

@@ -1,4 +1,7 @@
 {
+    "web":  {
+                "version":  "2.4.1"
+            },
     "desktop":  {
                     "version":  "2.4.56",
                     "exeUrl":  "https://raw.githubusercontent.com/wonder-warrior/Wonder_Watch/main/desktopclient/WonderWatch.exe",
