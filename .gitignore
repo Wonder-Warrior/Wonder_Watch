@@ -1,0 +1,6 @@
+# Local BYOS source export/import files (never commit user media URLs)
+wonderwatch-sources*.json
+wonderwatch-backup*.json
+*.sources.json
+local-sources*.json
+*.local.json
