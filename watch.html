@@ -3808,7 +3808,7 @@
 
       if (subInfoEl) subInfoEl.innerText = `Episode ${currentEpisode} • ${activeSrc.name}`;
       if (badgeEl) {
-        const badgeLabel = playbackKind === 'hls' ? 'HLS' : (playbackKind === 'video' ? 'HTML5' : 'IFRAME');
+        const badgeLabel = playbackKind === 'hls' ? 'HLS' : (playbackKind === 'video' ? 'HTML5' : (activeSrc.name || 'Custom'));
         badgeEl.innerText = badgeLabel;
         badgeEl.className = 'bg-brand-500/15 border border-brand-500/30 text-brand-400 text-[10px] font-black uppercase px-2 py-0.5 rounded';
       }
