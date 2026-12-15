@@ -3135,9 +3135,46 @@
         label: isOp ? 'Opening Theme' : 'Ending Theme',
         badge: isOp ? 'OPENING' : 'ENDING',
         displayTitle,
+        query,
         youtubeId: matchedId,
         searchUrl: `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`
       };
+    }
+
+    const ytAutoSearchCache = new Map();
+
+    async function resolveYoutubeThemeIdAuto(info) {
+      if (!info) return '';
+      if (info.youtubeId) return info.youtubeId;
+      const cacheKey = `${animeId || malId}:${info.kind}:${info.query}`;
+      if (ytAutoSearchCache.has(cacheKey)) return ytAutoSearchCache.get(cacheKey);
+
+      const endpoints = [
+        `https://api.piped.private.coffee/search?q=${encodeURIComponent(info.query)}&filter=videos`,
+        `https://pipedapi.kavin.rocks/search?q=${encodeURIComponent(info.query)}&filter=videos`
+      ];
+
+      for (const url of endpoints) {
+        try {
+          const ctrl = new AbortController();
+          const t = setTimeout(() => ctrl.abort(), 5000);
+          const res = await fetch(url, { signal: ctrl.signal });
+          clearTimeout(t);
+          if (!res.ok) continue;
+          const json = await res.json();
+          const items = Array.isArray(json?.items) ? json.items : [];
+          for (const it of items) {
+            const m = String(it?.url || '').match(/[?&]v=([a-zA-Z0-9_-]{11})/);
+            if (m) {
+              ytAutoSearchCache.set(cacheKey, m[1]);
+              saveCustomYtThemeId(info.kind, m[1]);
+              return m[1];
+            }
+          }
+        } catch (_) {}
+      }
+      ytAutoSearchCache.set(cacheKey, '');
+      return '';
     }
 
     function updateYoutubeThemeCardsUI() {
@@ -4310,9 +4347,13 @@
           badgeEl.innerText = info.badge;
           badgeEl.className = 'bg-red-500/15 border border-red-500/35 text-red-400 text-[10px] font-black uppercase px-2 py-0.5 rounded';
         }
-        if (info.youtubeId) {
-          showPlayerSkeleton(`Loading ${info.label}...`);
-          playerSkeletonTimer = setTimeout(hidePlayerSkeleton, 3500);
+        showPlayerSkeleton(`Loading ${info.label}...`);
+        playerSkeletonTimer = setTimeout(hidePlayerSkeleton, 6500);
+        updateMediaSourceDropdownUI();
+
+        const ytId = info.youtubeId || await resolveYoutubeThemeIdAuto(info);
+        if (myLoadSeq !== loadPlayerSeq) return;
+        if (ytId) {
           const activeFrame = document.getElementById('playerFrame');
           if (activeFrame && activeFrame.parentNode) {
             const freshFrame = activeFrame.cloneNode(false);
@@ -4320,10 +4361,11 @@
             freshFrame.style.filter = '';
             freshFrame.addEventListener('load', () => hidePlayerSkeleton());
             const originParam = /^https?:/i.test(window.location.origin || '') ? `&origin=${encodeURIComponent(window.location.origin)}` : '';
-            freshFrame.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(info.youtubeId)}?rel=0&autoplay=1${originParam}`;
+            freshFrame.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(ytId)}?rel=0&autoplay=1${originParam}`;
             activeFrame.parentNode.replaceChild(freshFrame, activeFrame);
           }
         } else {
+          hidePlayerSkeleton();
           const pillEl = document.getElementById('ytThemeKindPill');
           const titleEl = document.getElementById('ytThemeSongTitle');
           const linkEl = document.getElementById('ytThemeSearchLink');
@@ -4332,7 +4374,6 @@
           if (linkEl) linkEl.href = info.searchUrl;
           document.getElementById('youtubeThemeState')?.classList.remove('hidden');
         }
-        updateMediaSourceDropdownUI();
         return;
       }
 
