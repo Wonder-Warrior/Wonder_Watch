@@ -7,26 +7,38 @@ namespace WonderWatchDesktop
 {
     internal static class Anime4kEngine
     {
-        private static readonly string BundledWebGpuLib = LoadEmbeddedBundle();
+        private static readonly Lazy<byte[]> BundledWebGpuBytes = new Lazy<byte[]>(LoadEmbeddedBundleBytes);
 
-        private static string LoadEmbeddedBundle()
+        private static byte[] LoadEmbeddedBundleBytes()
         {
             try
             {
                 Assembly asm = Assembly.GetExecutingAssembly();
                 using (Stream s = asm.GetManifestResourceStream("Anime4kWebGpu.js"))
                 {
-                    if (s == null) return "";
-                    using (StreamReader sr = new StreamReader(s, Encoding.UTF8))
+                    if (s == null) return new byte[0];
+                    using (MemoryStream ms = new MemoryStream())
                     {
-                        return sr.ReadToEnd();
+                        s.CopyTo(ms);
+                        return ms.ToArray();
                     }
                 }
             }
             catch
             {
-                return "";
+                return new byte[0];
             }
+        }
+
+        public static byte[] GetWebGpuLibBytes()
+        {
+            return BundledWebGpuBytes.Value;
+        }
+
+        public static string GetWebGpuLibScript()
+        {
+            byte[] b = BundledWebGpuBytes.Value;
+            return (b != null && b.Length > 0) ? Encoding.UTF8.GetString(b) : "";
         }
 
         public static string GetDocumentCreatedScript()
@@ -55,11 +67,6 @@ namespace WonderWatchDesktop
         {
             string safeMode = NormalizeMode(mode);
             return Script + "\n;if(typeof window.__wwSetAnime4kMode==='function'){window.__wwSetAnime4kMode('" + safeMode + "');}";
-        }
-
-        public static string GetWebGpuLibScript()
-        {
-            return BundledWebGpuLib;
         }
 
         public static string GetSeekScript(int seconds)
@@ -401,7 +408,7 @@ function applySvgFallback(video){
   notifyHost('active_svg','Edge-Restore ('+presetLabel(state.mode)+') • CORS stream');
 }
 
-function teardownEngine(clearSvg){
+function teardownEngine(clearSvg,destroyDevice){
   state.running=false;
   state.hasPainted=false;
   state.backend='none';
@@ -417,16 +424,19 @@ function teardownEngine(clearSvg){
   if(state.gl){
     try{var ext=state.gl.getExtension('WEBGL_lose_context');if(ext)ext.loseContext();}catch(_){}
   }
-  if(state.gpuInTex){try{state.gpuInTex.destroy();}catch(_){}}
-  if(state.gpuDevice){try{state.gpuDevice.destroy();}catch(_){}}
   if(state.canvas&&state.canvas.parentNode){
     try{state.canvas.parentNode.removeChild(state.canvas);}catch(_){}
   }
   state.canvas=null;state.gl=null;state.progs=null;state.vbo=null;state.vidTex=null;
   state.fboA=null;state.fboB=null;state.texA=null;state.texB=null;state.fboW=0;state.fboH=0;
-  state.gpuDevice=null;state.gpuCtx=null;state.gpuFmt=null;state.gpuBlitPipe=null;state.gpuSampler=null;
-  state.gpuInTex=null;state.gpuPipe=null;state.gpuBindGroup=null;
-  state.gpuInW=0;state.gpuInH=0;state.gpuOutW=0;state.gpuOutH=0;state.gpuPipeMode='';state.gpuValidated=false;
+  state.gpuCtx=null;
+  if(destroyDevice){
+    if(state.gpuInTex){try{state.gpuInTex.destroy();}catch(_){}}
+    if(state.gpuDevice){try{state.gpuDevice.destroy();}catch(_){}}
+    state.gpuDevice=null;state.gpuFmt=null;state.gpuBlitPipe=null;state.gpuSampler=null;
+    state.gpuInTex=null;state.gpuPipe=null;state.gpuBindGroup=null;
+    state.gpuInW=0;state.gpuInH=0;state.gpuOutW=0;state.gpuOutH=0;state.gpuPipeMode='';state.gpuValidated=false;
+  }
   state.lastVidTime=-1;state.slowStreak=0;
   if(clearSvg!==false)removeSvgFallback();
 }
@@ -826,27 +836,42 @@ async function attachToVideo(video){
       if(!lib){
         if(!state.lastGpuErr)state.lastGpuErr='anime4k-webgpu library unavailable';
       }else{
-        var adapter=await navigator.gpu.requestAdapter({powerPreference:'high-performance'});
-        if(mySeq!==state.attachSeq||state.mode==='off')return;
-        if(!adapter){
-          state.lastGpuErr='No WebGPU adapter';
-        }else{
-          var device=await adapter.requestDevice();
-          if(mySeq!==state.attachSeq||state.mode==='off'){try{device.destroy();}catch(_){}return;}
+        var device=state.gpuDevice;
+        var fmt=state.gpuFmt;
+        var blitPipe=state.gpuBlitPipe;
+        var sampler=state.gpuSampler;
+        if(!device){
+          var adapter=await navigator.gpu.requestAdapter({powerPreference:'high-performance'});
+          if(mySeq!==state.attachSeq||state.mode==='off')return;
+          if(!adapter){
+            state.lastGpuErr='No WebGPU adapter';
+          }else{
+            device=await adapter.requestDevice();
+            if(mySeq!==state.attachSeq||state.mode==='off'){try{device.destroy();}catch(_){}return;}
+            fmt=navigator.gpu.getPreferredCanvasFormat();
+            var mod=device.createShaderModule({code:WGSL_BLIT});
+            blitPipe=device.createRenderPipeline({
+              layout:'auto',
+              vertex:{module:mod,entryPoint:'vs'},
+              fragment:{module:mod,entryPoint:'fs',targets:[{format:fmt}]},
+              primitive:{topology:'triangle-strip'}
+            });
+            sampler=device.createSampler({magFilter:'linear',minFilter:'linear'});
+            device.lost.then(function(){
+              if(state.gpuDevice===device){
+                state.mode='off';
+                teardownEngine(true,true);
+                notifyHost('context_lost','WebGPU device lost — Anime4K disabled safely');
+              }
+            });
+          }
+        }
+        if(device){
           var canvas=createOverlayCanvas(video);
           if(canvas){
             var ctx=canvas.getContext('webgpu');
             if(ctx){
-              var fmt=navigator.gpu.getPreferredCanvasFormat();
               ctx.configure({device:device,format:fmt,alphaMode:'opaque'});
-              var mod=device.createShaderModule({code:WGSL_BLIT});
-              var blitPipe=device.createRenderPipeline({
-                layout:'auto',
-                vertex:{module:mod,entryPoint:'vs'},
-                fragment:{module:mod,entryPoint:'fs',targets:[{format:fmt}]},
-                primitive:{topology:'triangle-strip'}
-              });
-              var sampler=device.createSampler({magFilter:'linear',minFilter:'linear'});
               state.canvas=canvas;
               state.gpuLib=lib;
               state.gpuDevice=device;
@@ -854,30 +879,23 @@ async function attachToVideo(video){
               state.gpuFmt=fmt;
               state.gpuBlitPipe=blitPipe;
               state.gpuSampler=sampler;
-              state.gpuValidated=false;
               state.backend='webgpu';
               state.running=true;
               state.hasPainted=false;
               state.lastStatusAt=0;
 
-              device.lost.then(function(){
-                if(state.gpuDevice===device&&state.running){
-                  state.mode='off';
-                  teardownEngine(true);
-                  notifyHost('context_lost','WebGPU device lost — Anime4K disabled safely');
-                }
-              });
-
               bindVideoListeners(video);
               syncCanvasLayout();
-              renderOneFrame();
-              scheduleNextFrame();
+              setTimeout(function(){
+                if(mySeq!==state.attachSeq||!state.running||state.video!==video)return;
+                renderOneFrame();
+                scheduleNextFrame();
+              },120);
               return;
             }
             state.lastGpuErr='canvas.getContext(webgpu) returned null';
             if(canvas.parentNode)canvas.parentNode.removeChild(canvas);
           }
-          try{device.destroy();}catch(_){}
         }
       }
     }catch(e){

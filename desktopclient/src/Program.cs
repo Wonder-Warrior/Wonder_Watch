@@ -914,19 +914,25 @@ namespace WonderWatchDesktop
                 string safeMode = Anime4kEngine.NormalizeMode(mode);
                 if (safeMode != "off")
                 {
-                    string probe = await frame.ExecuteScriptAsync("(function(){if(window.__WW_A4K_LIB__)return 'OK';var v=document.querySelector('video');return (v&&v.offsetWidth>16&&v.offsetHeight>16)?'NEED':'NO';})()");
+                    string probe = await frame.ExecuteScriptAsync("(function(){if(window.__WW_A4K_LIB__)return 'OK';if(window.__WW_A4K_LOADING__)return 'LOADING';var v=document.querySelector('video');return (v&&v.offsetWidth>16&&v.offsetHeight>16)?'NEED':'NO';})()");
                     if (frame.IsDestroyed() != 0) return;
                     if (probe != null && probe.Trim('"') == "NEED")
                     {
-                        string libJs = Anime4kEngine.GetWebGpuLibScript();
-                        if (!string.IsNullOrEmpty(libJs))
+                        string a4kUrl = localMediaServer.GetAnime4kBundleUrl();
+                        if (!string.IsNullOrEmpty(a4kUrl))
                         {
-                            await frame.ExecuteScriptAsync(libJs);
+                            // Load 3.5MB WebGPU library asynchronously via loopback HTTP so Chromium parses it off the main thread
+                            await frame.ExecuteScriptAsync("(function(){if(window.__WW_A4K_LIB__||window.__WW_A4K_LOADING__)return;window.__WW_A4K_LOADING__=true;var s=document.createElement('script');s.async=true;s.src='" + EscapeJsString(a4kUrl) + "';s.onload=function(){window.__WW_A4K_LOADING__=false;if(typeof window.__wwSetAnime4kMode==='function')window.__wwSetAnime4kMode('" + safeMode + "');};s.onerror=function(){window.__WW_A4K_LOADING__=false;};(document.head||document.documentElement).appendChild(s);})();");
                             if (frame.IsDestroyed() != 0) return;
                         }
                     }
                 }
-                await frame.ExecuteScriptAsync(Anime4kEngine.GetApplyScript(safeMode));
+                string loaded = await frame.ExecuteScriptAsync("(function(){if(typeof window.__wwSetAnime4kMode==='function'){window.__wwSetAnime4kMode('" + safeMode + "');return 'OK';}return 'MISS';})()");
+                if (frame.IsDestroyed() != 0) return;
+                if (loaded == null || loaded.Trim('"') != "OK")
+                {
+                    await frame.ExecuteScriptAsync(Anime4kEngine.GetApplyScript(safeMode));
+                }
             }
             catch { }
         }
@@ -1016,21 +1022,26 @@ namespace WonderWatchDesktop
                 if (webView != null && webView.CoreWebView2 != null)
                 {
                     // Only inject and activate Anime4K on top-level watch.html when <video id="byosVideoPlayer"> is visibly active
-                    string topProbe = await webView.CoreWebView2.ExecuteScriptAsync("(function(){var v=document.getElementById('byosVideoPlayer');var vis=!!(v&&!v.classList.contains('hidden')&&v.offsetWidth>16&&v.offsetHeight>16);if(!vis)return 'HIDDEN';return window.__WW_A4K_LIB__?'OK':'NEED';})()");
+                    string topProbe = await webView.CoreWebView2.ExecuteScriptAsync("(function(){var v=document.getElementById('byosVideoPlayer');var vis=!!(v&&!v.classList.contains('hidden')&&v.offsetWidth>16&&v.offsetHeight>16);if(!vis)return 'HIDDEN';if(window.__WW_A4K_LIB__)return 'OK';if(window.__WW_A4K_LOADING__)return 'LOADING';return 'NEED';})()");
                     if (IsDisposed || webView.CoreWebView2 == null) return;
                     string topState = topProbe != null ? topProbe.Trim('"') : "HIDDEN";
                     if (safeMode != "off" && topState == "NEED")
                     {
-                        string libJs = Anime4kEngine.GetWebGpuLibScript();
-                        if (!string.IsNullOrEmpty(libJs))
+                        string a4kUrl = localMediaServer.GetAnime4kBundleUrl();
+                        if (!string.IsNullOrEmpty(a4kUrl))
                         {
-                            await webView.CoreWebView2.ExecuteScriptAsync(libJs);
+                            await webView.CoreWebView2.ExecuteScriptAsync("(function(){if(window.__WW_A4K_LIB__||window.__WW_A4K_LOADING__)return;window.__WW_A4K_LOADING__=true;var s=document.createElement('script');s.async=true;s.src='" + EscapeJsString(a4kUrl) + "';s.onload=function(){window.__WW_A4K_LOADING__=false;if(typeof window.__wwSetAnime4kMode==='function')window.__wwSetAnime4kMode('" + safeMode + "');};s.onerror=function(){window.__WW_A4K_LOADING__=false;};(document.head||document.documentElement).appendChild(s);})();");
                             if (IsDisposed || webView.CoreWebView2 == null) return;
                         }
                     }
                     string topMode = (topState == "HIDDEN") ? "off" : safeMode;
-                    await webView.CoreWebView2.ExecuteScriptAsync(Anime4kEngine.GetApplyScript(topMode));
+                    string topApplied = await webView.CoreWebView2.ExecuteScriptAsync("(function(){if(typeof window.__wwSetAnime4kMode==='function'){window.__wwSetAnime4kMode('" + topMode + "');return 'OK';}return 'MISS';})()");
                     if (IsDisposed || webView.CoreWebView2 == null) return;
+                    if (topApplied == null || topApplied.Trim('"') != "OK")
+                    {
+                        await webView.CoreWebView2.ExecuteScriptAsync(Anime4kEngine.GetApplyScript(topMode));
+                        if (IsDisposed || webView.CoreWebView2 == null) return;
+                    }
                     await webView.CoreWebView2.ExecuteScriptAsync("(function(){var f=document.getElementById('playerFrame');if(f&&!f.classList.contains('hidden')&&f.contentWindow){try{f.contentWindow.postMessage({source:'wonderwatch_a4k',mode:'" + safeMode + "'},'*');}catch(_){}}})();");
                 }
             }
@@ -2793,6 +2804,17 @@ namespace WonderWatchDesktop
         private int port;
         private bool disposed;
 
+        public string GetAnime4kBundleUrl()
+        {
+            lock (syncLock)
+            {
+                if (disposed) return "";
+                EnsureStartedLocked();
+                if (port <= 0) return "";
+                return "http://127.0.0.1:" + port + "/a4k.js";
+            }
+        }
+
         public string RegisterFile(string filePath)
         {
             if (string.IsNullOrEmpty(filePath) || !File.Exists(filePath)) return "";
@@ -2865,6 +2887,20 @@ namespace WonderWatchDesktop
                     return;
                 }
                 string rawPath = ctx.Request.Url != null ? ctx.Request.Url.AbsolutePath : "";
+                if (string.Equals(rawPath, "/a4k.js", StringComparison.Ordinal))
+                {
+                    byte[] bundle = Anime4kEngine.GetWebGpuLibBytes();
+                    ctx.Response.ContentType = "application/javascript; charset=utf-8";
+                    ctx.Response.Headers["Cache-Control"] = "public, max-age=86400";
+                    ctx.Response.StatusCode = 200;
+                    ctx.Response.ContentLength64 = bundle.Length;
+                    if (!string.Equals(ctx.Request.HttpMethod, "HEAD", StringComparison.OrdinalIgnoreCase) && bundle.Length > 0)
+                    {
+                        ctx.Response.OutputStream.Write(bundle, 0, bundle.Length);
+                    }
+                    ctx.Response.Close();
+                    return;
+                }
                 if (!rawPath.StartsWith("/media/", StringComparison.Ordinal))
                 {
                     ctx.Response.StatusCode = 404;
