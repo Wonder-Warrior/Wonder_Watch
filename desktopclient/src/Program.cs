@@ -46,6 +46,35 @@ namespace WonderWatchDesktop
         [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
         public static extern bool AppendMenu(IntPtr hMenu, int uFlags, int uIDNewItem, string lpNewItem);
 
+        public const int GWL_STYLE = -16;
+        public const int WS_MINIMIZEBOX = 0x00020000;
+        public const int WS_SYSMENU = 0x00080000;
+        public const uint SWP_NOSIZE = 0x0001;
+        public const uint SWP_NOMOVE = 0x0002;
+        public const uint SWP_NOZORDER = 0x0004;
+        public const uint SWP_FRAMECHANGED = 0x0020;
+
+        [DllImport("user32.dll", SetLastError = true)]
+        public static extern int GetWindowLong(IntPtr hWnd, int nIndex);
+
+        [DllImport("user32.dll", SetLastError = true)]
+        public static extern int SetWindowLong(IntPtr hWnd, int nIndex, int dwNewLong);
+
+        [DllImport("user32.dll", SetLastError = true)]
+        public static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int X, int Y, int cx, int cy, uint uFlags);
+
+        // WinForms strips WS_MINIMIZEBOX when FormBorderStyle = None, which blocks Windows' three-finger swipe down minimize gesture.
+        public static void EnableBorderlessMinimize(IntPtr handle)
+        {
+            try
+            {
+                int style = GetWindowLong(handle, GWL_STYLE);
+                SetWindowLong(handle, GWL_STYLE, style | WS_MINIMIZEBOX | WS_SYSMENU);
+                SetWindowPos(handle, IntPtr.Zero, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_FRAMECHANGED);
+            }
+            catch { }
+        }
+
         public static void ApplyDarkTitleBar(IntPtr handle)
         {
             try
@@ -95,6 +124,7 @@ namespace WonderWatchDesktop
         private readonly DiscordRpcClient discordRpc = new DiscordRpcClient();
         private bool isInitialized;
         private bool isFullscreen;
+        private readonly LocalMediaServer localMediaServer = new LocalMediaServer();
         private bool isAppFullscreen;
         private bool isElementFullscreen;
         private bool isEpisodeFsTransition;
@@ -722,6 +752,7 @@ namespace WonderWatchDesktop
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
             SaveWindowState();
+            localMediaServer.Dispose();
             discordRpc.Dispose();
             base.OnFormClosing(e);
         }
@@ -1247,6 +1278,24 @@ namespace WonderWatchDesktop
                             BeginInvoke((Action)(() => SetFullscreen(isAppFullscreen || isElementFullscreen)));
                         }
                     }
+                    else if (msg == "ww:pick_local_file" || json.IndexOf("ww:pick_local_file", StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        if (!IsDisposed)
+                        {
+                            BeginInvoke((Action)(() => HandlePickLocalFile()));
+                        }
+                    }
+                    else if ((msg != null && msg.StartsWith("ww:resolve_local_file|", StringComparison.OrdinalIgnoreCase)) ||
+                             json.IndexOf("ww:resolve_local_file|", StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        string rawRes = !string.IsNullOrEmpty(msg) ? msg : json.Trim().Trim('"');
+                        int idx = rawRes.IndexOf("ww:resolve_local_file|", StringComparison.OrdinalIgnoreCase);
+                        string filePath = idx >= 0 ? rawRes.Substring(idx + "ww:resolve_local_file|".Length) : "";
+                        if (!IsDisposed)
+                        {
+                            BeginInvoke((Action)(() => HandleResolveLocalFile(filePath)));
+                        }
+                    }
                     else if (msg == "ww:sim_fullscreen" || json.IndexOf("ww:sim_fullscreen", StringComparison.OrdinalIgnoreCase) >= 0)
                     {
                         if (!IsDisposed)
@@ -1454,7 +1503,8 @@ namespace WonderWatchDesktop
             {
                 try
                 {
-                    if (e.PermissionKind == CoreWebView2PermissionKind.Microphone)
+                    if (e.PermissionKind == CoreWebView2PermissionKind.Microphone ||
+                        e.PermissionKind == CoreWebView2PermissionKind.FileReadWrite)
                     {
                         string uri = e.Uri ?? "";
                         bool trustedOrigin =
@@ -1864,6 +1914,7 @@ namespace WonderWatchDesktop
                     WindowState = FormWindowState.Normal;
                 }
                 Bounds = Screen.FromControl(this).Bounds;
+                NativeMethods.EnableBorderlessMinimize(Handle);
             }
             else
             {
@@ -1876,6 +1927,58 @@ namespace WonderWatchDesktop
                 NativeMethods.ApplyDarkTitleBar(Handle);
             }
             ResumeLayout(true);
+        }
+
+        private void HandlePickLocalFile()
+        {
+            try
+            {
+                using (OpenFileDialog dlg = new OpenFileDialog())
+                {
+                    dlg.Title = "Select Local Episode Video";
+                    dlg.Filter = "Video Files (*.mp4;*.webm;*.mkv;*.m4v;*.mov;*.ogg)|*.mp4;*.webm;*.mkv;*.m4v;*.mov;*.ogg|All Files (*.*)|*.*";
+                    dlg.CheckFileExists = true;
+                    dlg.Multiselect = false;
+                    if (dlg.ShowDialog(this) == DialogResult.OK && !string.IsNullOrEmpty(dlg.FileName))
+                    {
+                        string path = dlg.FileName;
+                        FileInfo fi = new FileInfo(path);
+                        string streamUrl = localMediaServer.RegisterFile(path);
+                        string mime = LocalMediaServer.GetMimeType(path);
+                        string payload = "{\"path\":\"" + EscapeJsString(path) + "\",\"name\":\"" + EscapeJsString(fi.Name) + "\",\"size\":" + fi.Length + ",\"mimeType\":\"" + EscapeJsString(mime) + "\",\"streamUrl\":\"" + EscapeJsString(streamUrl) + "\"}";
+                        if (webView != null && webView.CoreWebView2 != null)
+                        {
+                            webView.CoreWebView2.ExecuteScriptAsync("if(typeof window.__wwOnDesktopLocalFilePicked==='function')window.__wwOnDesktopLocalFilePicked(" + payload + ");");
+                        }
+                    }
+                }
+            }
+            catch { }
+        }
+
+        private void HandleResolveLocalFile(string filePath)
+        {
+            try
+            {
+                bool exists = !string.IsNullOrEmpty(filePath) && File.Exists(filePath);
+                string payload;
+                if (exists)
+                {
+                    FileInfo fi = new FileInfo(filePath);
+                    string streamUrl = localMediaServer.RegisterFile(filePath);
+                    string mime = LocalMediaServer.GetMimeType(filePath);
+                    payload = "{\"exists\":true,\"path\":\"" + EscapeJsString(filePath) + "\",\"name\":\"" + EscapeJsString(fi.Name) + "\",\"size\":" + fi.Length + ",\"mimeType\":\"" + EscapeJsString(mime) + "\",\"streamUrl\":\"" + EscapeJsString(streamUrl) + "\"}";
+                }
+                else
+                {
+                    payload = "{\"exists\":false,\"path\":\"" + EscapeJsString(filePath ?? "") + "\"}";
+                }
+                if (webView != null && webView.CoreWebView2 != null)
+                {
+                    webView.CoreWebView2.ExecuteScriptAsync("if(typeof window.__wwOnDesktopLocalFileResolved==='function')window.__wwOnDesktopLocalFileResolved(" + payload + ");");
+                }
+            }
+            catch { }
         }
 
         private void UpdateSplashStatus(string text)
@@ -2534,6 +2637,200 @@ namespace WonderWatchDesktop
                     flushTimer = null;
                 }
                 ResetPipe();
+            }
+        }
+    }
+
+    internal sealed class LocalMediaServer : IDisposable
+    {
+        private readonly object syncLock = new object();
+        private readonly System.Collections.Generic.Dictionary<string, string> tokenToPath = new System.Collections.Generic.Dictionary<string, string>(StringComparer.Ordinal);
+        private readonly System.Collections.Generic.Dictionary<string, string> pathToToken = new System.Collections.Generic.Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        private HttpListener listener;
+        private int port;
+        private bool disposed;
+
+        public string RegisterFile(string filePath)
+        {
+            if (string.IsNullOrEmpty(filePath) || !File.Exists(filePath)) return "";
+            lock (syncLock)
+            {
+                if (disposed) return "";
+                EnsureStartedLocked();
+                if (port <= 0) return "";
+                string token;
+                if (!pathToToken.TryGetValue(filePath, out token))
+                {
+                    token = Guid.NewGuid().ToString("N");
+                    pathToToken[filePath] = token;
+                    tokenToPath[token] = filePath;
+                }
+                return "http://127.0.0.1:" + port + "/media/" + token;
+            }
+        }
+
+        private void EnsureStartedLocked()
+        {
+            if (listener != null && listener.IsListening) return;
+            for (int attempt = 0; attempt < 8; attempt++)
+            {
+                try
+                {
+                    var tcp = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0);
+                    tcp.Start();
+                    int candidatePort = ((System.Net.IPEndPoint)tcp.LocalEndpoint).Port;
+                    tcp.Stop();
+
+                    HttpListener hl = new HttpListener();
+                    hl.Prefixes.Add("http://127.0.0.1:" + candidatePort + "/");
+                    hl.Start();
+                    listener = hl;
+                    port = candidatePort;
+                    System.Threading.ThreadPool.QueueUserWorkItem(_ => AcceptLoop(hl));
+                    return;
+                }
+                catch { }
+            }
+        }
+
+        private void AcceptLoop(HttpListener hl)
+        {
+            while (hl != null && hl.IsListening)
+            {
+                try
+                {
+                    HttpListenerContext ctx = hl.GetContext();
+                    System.Threading.ThreadPool.QueueUserWorkItem(_ => HandleRequest(ctx));
+                }
+                catch
+                {
+                    break;
+                }
+            }
+        }
+
+        private void HandleRequest(HttpListenerContext ctx)
+        {
+            try
+            {
+                ctx.Response.Headers["Access-Control-Allow-Origin"] = "*";
+                ctx.Response.Headers["Accept-Ranges"] = "bytes";
+                if (string.Equals(ctx.Request.HttpMethod, "OPTIONS", StringComparison.OrdinalIgnoreCase))
+                {
+                    ctx.Response.StatusCode = 204;
+                    ctx.Response.Close();
+                    return;
+                }
+                string rawPath = ctx.Request.Url != null ? ctx.Request.Url.AbsolutePath : "";
+                if (!rawPath.StartsWith("/media/", StringComparison.Ordinal))
+                {
+                    ctx.Response.StatusCode = 404;
+                    ctx.Response.Close();
+                    return;
+                }
+                string token = rawPath.Substring("/media/".Length).Trim('/');
+                string filePath = null;
+                lock (syncLock)
+                {
+                    tokenToPath.TryGetValue(token, out filePath);
+                }
+                if (string.IsNullOrEmpty(filePath) || !File.Exists(filePath))
+                {
+                    ctx.Response.StatusCode = 404;
+                    ctx.Response.Close();
+                    return;
+                }
+
+                FileInfo fi = new FileInfo(filePath);
+                long totalLen = fi.Length;
+                long start = 0;
+                long end = totalLen - 1;
+                bool isRange = false;
+
+                string rangeHdr = ctx.Request.Headers["Range"];
+                if (!string.IsNullOrEmpty(rangeHdr) && rangeHdr.StartsWith("bytes=", StringComparison.OrdinalIgnoreCase))
+                {
+                    string spec = rangeHdr.Substring("bytes=".Length).Split(',')[0].Trim();
+                    int dash = spec.IndexOf('-');
+                    if (dash >= 0)
+                    {
+                        string s1 = spec.Substring(0, dash).Trim();
+                        string s2 = spec.Substring(dash + 1).Trim();
+                        long parsedStart, parsedEnd;
+                        if (!string.IsNullOrEmpty(s1) && long.TryParse(s1, out parsedStart))
+                        {
+                            start = Math.Max(0, Math.Min(totalLen - 1, parsedStart));
+                            if (!string.IsNullOrEmpty(s2) && long.TryParse(s2, out parsedEnd))
+                            {
+                                end = Math.Max(start, Math.Min(totalLen - 1, parsedEnd));
+                            }
+                            isRange = true;
+                        }
+                        else if (!string.IsNullOrEmpty(s2) && long.TryParse(s2, out parsedEnd))
+                        {
+                            start = Math.Max(0, totalLen - parsedEnd);
+                            end = totalLen - 1;
+                            isRange = true;
+                        }
+                    }
+                }
+
+                long contentLen = Math.Max(0, (end - start) + 1);
+                ctx.Response.ContentType = GetMimeType(filePath);
+                ctx.Response.StatusCode = isRange ? 206 : 200;
+                if (isRange)
+                {
+                    ctx.Response.Headers["Content-Range"] = "bytes " + start + "-" + end + "/" + totalLen;
+                }
+                ctx.Response.ContentLength64 = contentLen;
+
+                if (!string.Equals(ctx.Request.HttpMethod, "HEAD", StringComparison.OrdinalIgnoreCase))
+                {
+                    using (FileStream fs = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+                    {
+                        fs.Seek(start, SeekOrigin.Begin);
+                        byte[] buf = new byte[65536];
+                        long remaining = contentLen;
+                        while (remaining > 0)
+                        {
+                            int toRead = (int)Math.Min(buf.Length, remaining);
+                            int read = fs.Read(buf, 0, toRead);
+                            if (read <= 0) break;
+                            ctx.Response.OutputStream.Write(buf, 0, read);
+                            remaining -= read;
+                        }
+                    }
+                }
+                ctx.Response.Close();
+            }
+            catch
+            {
+                try { ctx.Response.Abort(); } catch { }
+            }
+        }
+
+        public static string GetMimeType(string filePath)
+        {
+            string ext = Path.GetExtension(filePath ?? "").ToLowerInvariant();
+            if (ext == ".webm") return "video/webm";
+            if (ext == ".mkv") return "video/x-matroska";
+            if (ext == ".ogg" || ext == ".ogv") return "video/ogg";
+            if (ext == ".mov") return "video/quicktime";
+            return "video/mp4";
+        }
+
+        public void Dispose()
+        {
+            lock (syncLock)
+            {
+                disposed = true;
+                if (listener != null)
+                {
+                    try { listener.Stop(); listener.Close(); } catch { }
+                    listener = null;
+                }
+                tokenToPath.Clear();
+                pathToToken.Clear();
             }
         }
     }

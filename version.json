@@ -1,9 +1,9 @@
-{
+﻿{
     "web":  {
-                "version":  "2.4.11"
+                "version":  "2.4.12"
             },
     "desktop":  {
-                    "version":  "2.4.57",
+                    "version":  "2.4.58",
                     "exeUrl":  "https://raw.githubusercontent.com/wonder-warrior/Wonder_Watch/main/desktopclient/WonderWatch.exe",
                     "installerUrl":  "https://raw.githubusercontent.com/wonder-warrior/Wonder_Watch/main/desktopclient/WonderWatch-Setup-win-x64.exe"
                 },

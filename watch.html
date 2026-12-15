@@ -2798,9 +2798,78 @@
       } catch (_) {}
     }
 
+    function isDesktopLocalBridgeAvailable() {
+      return Boolean(window.chrome && window.chrome.webview && typeof window.chrome.webview.postMessage === 'function');
+    }
+
+    let pendingDesktopResolveCb = null;
+    window.__wwOnDesktopLocalFileResolved = function(data) {
+      const cb = pendingDesktopResolveCb;
+      pendingDesktopResolveCb = null;
+      if (typeof cb === 'function') cb(data || { exists: false });
+    };
+
+    function resolveDesktopLocalFilePath(filePath) {
+      return new Promise((resolve) => {
+        if (!isDesktopLocalBridgeAvailable() || !filePath) {
+          resolve({ exists: false });
+          return;
+        }
+        const timer = setTimeout(() => {
+          pendingDesktopResolveCb = null;
+          resolve({ exists: false });
+        }, 3000);
+        pendingDesktopResolveCb = (data) => {
+          clearTimeout(timer);
+          resolve(data || { exists: false });
+        };
+        try {
+          window.chrome.webview.postMessage('ww:resolve_local_file|' + String(filePath));
+        } catch (_) {
+          clearTimeout(timer);
+          pendingDesktopResolveCb = null;
+          resolve({ exists: false });
+        }
+      });
+    }
+
+    window.__wwOnDesktopLocalFilePicked = async function(data) {
+      if (!data || !data.streamUrl || !data.path) return;
+      if (window.WWLocalVault && typeof window.WWLocalVault.saveEpisodeDesktopPath === 'function') {
+        try {
+          const existing = await window.WWLocalVault.getEpisodeRecord(animeId, currentEpisode);
+          activeVaultRecord = await window.WWLocalVault.saveEpisodeDesktopPath(animeId, currentEpisode, data.path, {
+            name: data.name || 'Local Video',
+            size: data.size || 0,
+            mimeType: data.mimeType || 'video/mp4',
+            subtitleVtt: existing?.subtitleVtt || null,
+            subtitleName: existing?.subtitleName || ''
+          });
+          vaultedEpisodeSet.add(currentEpisode);
+          vaultedEpisodeNames.set(currentEpisode, String(data.name || 'Local Video'));
+          renderEpisodes();
+        } catch (_) {}
+      }
+      releaseLocalVideoUrl();
+      activeLocalObjectUrl = String(data.streamUrl);
+      activeLocalFileName = String(data.name || 'Local Video');
+      activePlaybackMode = 'local';
+      userForcedTemplateForSession = false;
+      updateMediaSourceDropdownUI();
+      loadPlayer();
+      showToast(`<i class="fa-solid fa-vault text-brand-400"></i> Saved <b>${escapeHtml(activeLocalFileName)}</b> to Episode ${currentEpisode} Vault`);
+    };
+
     async function triggerLocalFilePicker() {
       playSoundCue('click');
-      // Prefer File System Access API so multi-GB local files persist zero-copy in IndexedDB forever
+      // On Desktop client, use native file dialog + loopback stream server so saved files open without permission prompts
+      if (isDesktopLocalBridgeAvailable()) {
+        try {
+          window.chrome.webview.postMessage('ww:pick_local_file');
+          return;
+        } catch (_) {}
+      }
+      // Prefer File System Access API so multi-GB local files persist zero-copy in IndexedDB
       if (window.WWLocalVault && window.WWLocalVault.supportsFileSystemAccess()) {
         try {
           const picked = await window.WWLocalVault.pickVideoFileWithHandle();
@@ -2820,7 +2889,9 @@
 
     function releaseLocalVideoUrl() {
       if (activeLocalObjectUrl) {
-        try { URL.revokeObjectURL(activeLocalObjectUrl); } catch (_) {}
+        if (activeLocalObjectUrl.startsWith('blob:')) {
+          try { URL.revokeObjectURL(activeLocalObjectUrl); } catch (_) {}
+        }
         activeLocalObjectUrl = '';
         activeLocalFileName = '';
       }
@@ -4256,7 +4327,20 @@
       if (!userForcedTemplateForSession && !isYoutubeSpecialMode && !(activePlaybackMode === 'local' && activeLocalObjectUrl) && window.WWLocalVault) {
         const rec = await window.WWLocalVault.getEpisodeRecord(animeId, currentEpisode);
         if (myLoadSeq !== loadPlayerSeq) return;
-        if (rec && (rec.kind === 'handle' || rec.kind === 'blob')) {
+        if (rec && rec.kind === 'desktop_path' && rec.filePath && isDesktopLocalBridgeAvailable()) {
+          activeVaultRecord = rec;
+          const resolvedDesk = await resolveDesktopLocalFilePath(rec.filePath);
+          if (myLoadSeq !== loadPlayerSeq) return;
+          if (resolvedDesk && resolvedDesk.exists && resolvedDesk.streamUrl) {
+            releaseLocalVideoUrl();
+            activeLocalObjectUrl = String(resolvedDesk.streamUrl);
+            activeLocalFileName = resolvedDesk.name || rec.name || 'Local Video';
+            activePlaybackMode = 'local';
+            if (rec.subtitleVtt) {
+              applySubtitleVttToPlayer(rec.subtitleVtt, rec.subtitleName || 'Subtitles.vtt');
+            }
+          }
+        } else if (rec && (rec.kind === 'handle' || rec.kind === 'blob')) {
           activeVaultRecord = rec;
           const resolvedVault = await window.WWLocalVault.resolveRecordToFile(rec, { requestPermission: false });
           if (myLoadSeq !== loadPlayerSeq) return;

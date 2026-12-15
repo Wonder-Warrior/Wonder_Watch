@@ -67,6 +67,30 @@
     });
   }
 
+  async function saveEpisodeDesktopPath(animeId, episode, filePath, meta = {}) {
+    const db = await openDb();
+    const key = makeKey(animeId, episode);
+    const record = {
+      key,
+      animeId: String(animeId || '0'),
+      episode: Math.max(1, parseInt(episode, 10) || 1),
+      kind: 'desktop_path',
+      filePath: String(filePath || ''),
+      name: String(meta.name || 'Local Video'),
+      size: Number(meta.size) || 0,
+      mimeType: String(meta.mimeType || 'video/mp4'),
+      subtitleVtt: meta.subtitleVtt || null,
+      subtitleName: meta.subtitleName || '',
+      savedAt: Date.now()
+    };
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_EPISODES, 'readwrite');
+      tx.objectStore(STORE_EPISODES).put(record);
+      tx.oncomplete = () => resolve(record);
+      tx.onerror = () => reject(tx.error || new Error('Failed to save local file path'));
+    });
+  }
+
   async function saveEpisodeBlob(animeId, episode, file, meta = {}) {
     const db = await openDb();
     const key = makeKey(animeId, episode);
@@ -156,7 +180,7 @@
         const idx = tx.objectStore(STORE_EPISODES).index('animeId');
         const req = idx.getAll(targetId);
         req.onsuccess = () => {
-          const rows = (req.result || []).filter(r => r && (r.kind === 'handle' || r.kind === 'blob'));
+          const rows = (req.result || []).filter(r => r && (r.kind === 'handle' || r.kind === 'blob' || r.kind === 'desktop_path'));
           resolve(rows);
         };
         req.onerror = () => reject(req.error);
@@ -173,7 +197,7 @@
         const tx = db.transaction(STORE_EPISODES, 'readonly');
         const req = tx.objectStore(STORE_EPISODES).getAll();
         req.onsuccess = () => {
-          const rows = (req.result || []).filter(r => r && (r.kind === 'handle' || r.kind === 'blob'));
+          const rows = (req.result || []).filter(r => r && (r.kind === 'handle' || r.kind === 'blob' || r.kind === 'desktop_path'));
           resolve(rows.length);
         };
         req.onerror = () => reject(req.error);
@@ -247,6 +271,7 @@
     makeKey,
     supportsFileSystemAccess,
     saveEpisodeHandle,
+    saveEpisodeDesktopPath,
     saveEpisodeBlob,
     saveEpisodeSubtitle,
     getEpisodeRecord,
