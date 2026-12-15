@@ -155,6 +155,13 @@
         transition: none !important;
       }
     }
+    html, body {
+      overflow-x: clip;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button, a, [role="button"] {
+      touch-action: manipulation;
+    }
   </style>
 </head>
 <body class="bg-surface-950 text-zinc-100 min-h-screen flex flex-col font-sans selection:bg-brand-500 selection:text-black">
@@ -229,22 +236,23 @@
 
         <!-- Tab Switcher: 3-col full-width segmented bar on mobile, inline pills on sm+ -->
         <div class="grid grid-cols-3 sm:inline-flex items-center gap-1 sm:gap-1.5 bg-surface-900 border border-zinc-800/90 p-1 rounded-2xl w-full sm:w-auto">
-          <button type="button" id="tabHistory" onclick="switchTab('history')" class="px-2 sm:px-3.5 py-2 rounded-xl text-[11px] sm:text-xs font-bold transition flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap">
-            <i class="fa-solid fa-clock-rotate-left text-brand-400 text-[10px] sm:text-[11px]"></i>
-            <span class="sm:hidden">Continue</span>
+          <button type="button" id="tabHistory" onclick="switchTab('history')" class="px-1.5 sm:px-3.5 py-2 rounded-xl text-[11px] sm:text-xs font-bold transition flex items-center justify-center gap-1 sm:gap-2 whitespace-nowrap min-w-0">
+            <i class="fa-solid fa-clock-rotate-left text-brand-400 text-[10px] sm:text-[11px] flex-shrink-0"></i>
+            <span class="sm:hidden truncate">Continue</span>
             <span class="hidden sm:inline">Continue Watching</span>
-            <span id="tabHistoryCount" class="px-1.5 py-0.5 rounded-md text-[10px] font-black bg-surface-800 text-zinc-400">0</span>
+            <span id="tabHistoryCount" class="px-1 sm:px-1.5 py-0.5 rounded-md text-[10px] font-black bg-surface-800 text-zinc-400 flex-shrink-0">0</span>
           </button>
-          <button type="button" id="tabWatchLater" onclick="switchTab('watchlater')" class="px-2 sm:px-3.5 py-2 rounded-xl text-[11px] sm:text-xs font-bold transition flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap">
-            <i class="fa-solid fa-bookmark text-amber-400 text-[10px] sm:text-[11px]"></i>
-            <span>Watch Later</span>
-            <span id="tabWatchLaterCount" class="px-1.5 py-0.5 rounded-md text-[10px] font-black bg-surface-800 text-zinc-400">0</span>
+          <button type="button" id="tabWatchLater" onclick="switchTab('watchlater')" class="px-1.5 sm:px-3.5 py-2 rounded-xl text-[11px] sm:text-xs font-bold transition flex items-center justify-center gap-1 sm:gap-2 whitespace-nowrap min-w-0">
+            <i class="fa-solid fa-bookmark text-amber-400 text-[10px] sm:text-[11px] flex-shrink-0"></i>
+            <span class="sm:hidden truncate">Later</span>
+            <span class="hidden sm:inline">Watch Later</span>
+            <span id="tabWatchLaterCount" class="px-1 sm:px-1.5 py-0.5 rounded-md text-[10px] font-black bg-surface-800 text-zinc-400 flex-shrink-0">0</span>
           </button>
-          <button type="button" id="tabFavorites" onclick="switchTab('favorites')" class="px-2 sm:px-3.5 py-2 rounded-xl text-[11px] sm:text-xs font-bold transition flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap">
-            <i class="fa-solid fa-heart text-red-500 text-[10px] sm:text-[11px]"></i>
-            <span class="sm:hidden">Favourites</span>
+          <button type="button" id="tabFavorites" onclick="switchTab('favorites')" class="px-1.5 sm:px-3.5 py-2 rounded-xl text-[11px] sm:text-xs font-bold transition flex items-center justify-center gap-1 sm:gap-2 whitespace-nowrap min-w-0">
+            <i class="fa-solid fa-heart text-red-500 text-[10px] sm:text-[11px] flex-shrink-0"></i>
+            <span class="sm:hidden truncate">Favs</span>
             <span class="hidden sm:inline">My Favourites</span>
-            <span id="tabFavoritesCount" class="px-1.5 py-0.5 rounded-md text-[10px] font-black bg-surface-800 text-zinc-400">0</span>
+            <span id="tabFavoritesCount" class="px-1 sm:px-1.5 py-0.5 rounded-md text-[10px] font-black bg-surface-800 text-zinc-400 flex-shrink-0">0</span>
           </button>
         </div>
       </div>

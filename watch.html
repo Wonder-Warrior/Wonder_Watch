@@ -289,6 +289,24 @@
         transition: none !important;
       }
     }
+    html, body {
+      overflow-x: clip;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button, a, [role="button"] {
+      touch-action: manipulation;
+    }
+    @media (max-width: 639px) {
+      .ww-player-shell {
+        clip-path: none;
+        -webkit-mask-image: none;
+        border-radius: 0;
+      }
+      .ww-player-shell iframe,
+      .ww-player-shell video {
+        border-radius: 0;
+      }
+    }
   </style>
 </head>
 <body class="bg-surface-950 text-zinc-100 min-h-screen flex flex-col font-sans selection:bg-brand-500 selection:text-black">
@@ -375,52 +393,52 @@
   </header>
 
   <!-- Main Watch Layout -->
-  <main class="relative z-10 flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 space-y-6 ww-fade-in">
+  <main class="relative z-10 flex-1 max-w-7xl w-full mx-auto px-3 pt-0 pb-6 sm:p-6 space-y-4 sm:space-y-6 ww-fade-in">
     
     <!-- Video Player + Stream Controls Row -->
-    <div id="watchLayoutGrid" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div id="watchLayoutGrid" class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
       
       <!-- Left 2 Cols: BYOS Cinema Player -->
-      <div id="watchLeftCol" class="lg:col-span-2 flex flex-col gap-4">
+      <div id="watchLeftCol" class="lg:col-span-2 flex flex-col gap-3 sm:gap-4">
         
         <!-- Hidden Local Video & Subtitle File Inputs -->
         <input type="file" id="localVideoFileInput" accept="video/mp4,video/webm,video/x-matroska,.mp4,.webm,.mkv" class="hidden" onchange="handleLocalFileSelected(event)">
         <input type="file" id="localSubtitleFileInput" accept=".vtt,.srt,text/vtt" class="hidden" onchange="handleLocalSubtitleSelected(event)">
 
         <!-- Player Viewport -->
-        <div id="playerViewport" class="ww-player-shell relative w-full aspect-video bg-black rounded-3xl overflow-hidden border border-zinc-800 shadow-2xl transition-all group">
+        <div id="playerViewport" class="ww-player-shell relative -mx-3 w-[calc(100%+1.5rem)] sm:mx-0 sm:w-full aspect-video bg-black rounded-none sm:rounded-3xl overflow-hidden border-y sm:border border-zinc-800 shadow-2xl transition-all group">
           <!-- Loading Skeleton -->
-          <div id="playerSkeleton" class="hidden absolute inset-0 z-20 ww-skeleton rounded-3xl flex flex-col items-center justify-center gap-3 pointer-events-none transition-opacity duration-300">
-            <div class="w-14 h-14 rounded-2xl bg-brand-500/15 border border-brand-500/30 flex items-center justify-center text-brand-400">
-              <i class="fa-solid fa-play text-xl ml-0.5 animate-pulse"></i>
+          <div id="playerSkeleton" class="hidden absolute inset-0 z-20 ww-skeleton rounded-none sm:rounded-3xl flex flex-col items-center justify-center gap-3 pointer-events-none transition-opacity duration-300">
+            <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-brand-500/15 border border-brand-500/30 flex items-center justify-center text-brand-400">
+              <i class="fa-solid fa-play text-lg sm:text-xl ml-0.5 animate-pulse"></i>
             </div>
             <span class="text-xs font-semibold text-zinc-400 tracking-wide">Loading media...</span>
           </div>
 
           <!-- Empty State (Shown when zero custom templates and no local file are active) -->
-          <div id="byosEmptyState" class="hidden absolute inset-0 z-10 bg-gradient-to-br from-surface-900 via-surface-950 to-black rounded-3xl flex flex-col items-center justify-center text-center p-5 sm:p-8 overflow-y-auto">
-            <div class="max-w-lg w-full space-y-4">
-              <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-brand-500/15 border border-brand-500/35 text-brand-400 flex items-center justify-center mx-auto text-lg sm:text-xl shadow-lg shadow-brand-500/15">
+          <div id="byosEmptyState" class="hidden absolute inset-0 z-10 bg-gradient-to-br from-surface-900 via-surface-950 to-black rounded-none sm:rounded-3xl flex flex-col items-center justify-center text-center p-3.5 sm:p-8 overflow-y-auto">
+            <div class="max-w-lg w-full space-y-2 sm:space-y-4">
+              <div class="hidden sm:flex w-14 h-14 rounded-2xl bg-brand-500/15 border border-brand-500/35 text-brand-400 items-center justify-center mx-auto text-xl shadow-lg shadow-brand-500/15">
                 <i class="fa-solid fa-film"></i>
               </div>
-              <div class="space-y-1.5">
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-heading font-extrabold uppercase tracking-wider bg-surface-850 border border-zinc-800 text-zinc-400">
+              <div class="space-y-1 sm:space-y-1.5">
+                <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-heading font-extrabold uppercase tracking-wider bg-surface-850 border border-zinc-800 text-zinc-400">
                   <i class="fa-solid fa-vault text-brand-400 text-[9px]"></i> Personal Anime Vault &amp; Cinema
                 </span>
-                <h2 class="text-base sm:text-xl font-heading font-black text-white">Your Episode Stage Is Ready</h2>
-                <p class="text-[11px] sm:text-xs text-zinc-400 leading-relaxed">
+                <h2 class="text-sm sm:text-xl font-heading font-black text-white">Your Episode Stage Is Ready</h2>
+                <p class="text-[11px] sm:text-xs text-zinc-400 leading-snug sm:leading-relaxed line-clamp-2 sm:line-clamp-none">
                   Attach a local video file to store it for this episode permanently in your browser vault, connect your personal media server (Jellyfin, Plex, NAS), or watch the official trailer.
                 </p>
               </div>
-              <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 pt-1">
-                <button type="button" onclick="triggerLocalFilePicker()" class="bg-brand-500 hover:bg-brand-400 text-black font-heading font-bold px-4 py-2.5 rounded-xl text-xs transition shadow-lg shadow-brand-500/20 inline-flex items-center gap-2">
-                  <i class="fa-solid fa-folder-open"></i> Store Local Episode File
+              <div class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2.5 pt-0.5 sm:pt-1">
+                <button type="button" onclick="triggerLocalFilePicker()" class="bg-brand-500 hover:bg-brand-400 text-black font-heading font-bold px-3 py-2 sm:px-4 sm:py-2.5 rounded-xl text-[11px] sm:text-xs transition shadow-lg shadow-brand-500/20 inline-flex items-center gap-1.5 sm:gap-2">
+                  <i class="fa-solid fa-folder-open"></i> <span class="sm:hidden">Local File</span><span class="hidden sm:inline">Store Local Episode File</span>
                 </button>
-                <button type="button" onclick="openMediaSourcesModal()" class="bg-surface-800 hover:bg-surface-750 border border-zinc-700/80 hover:border-brand-500/50 text-zinc-100 font-semibold px-4 py-2.5 rounded-xl text-xs transition inline-flex items-center gap-2">
-                  <i class="fa-solid fa-sliders text-brand-400"></i> Custom Media Server
+                <button type="button" onclick="openMediaSourcesModal()" class="bg-surface-800 hover:bg-surface-750 border border-zinc-700/80 hover:border-brand-500/50 text-zinc-100 font-semibold px-3 py-2 sm:px-4 sm:py-2.5 rounded-xl text-[11px] sm:text-xs transition inline-flex items-center gap-1.5 sm:gap-2">
+                  <i class="fa-solid fa-sliders text-brand-400"></i> <span class="sm:hidden">Media Server</span><span class="hidden sm:inline">Custom Media Server</span>
                 </button>
-                <button id="emptyStateTrailerBtn" type="button" onclick="playOfficialTrailer()" class="hidden bg-surface-900 hover:bg-surface-800 border border-zinc-700/80 hover:border-red-500/50 text-zinc-200 hover:text-white font-semibold px-3.5 py-2.5 rounded-xl text-xs transition inline-flex items-center gap-2">
-                  <i class="fa-brands fa-youtube text-red-500"></i> Official Trailer
+                <button id="emptyStateTrailerBtn" type="button" onclick="playOfficialTrailer()" class="hidden bg-surface-900 hover:bg-surface-800 border border-zinc-700/80 hover:border-red-500/50 text-zinc-200 hover:text-white font-semibold px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-xl text-[11px] sm:text-xs transition inline-flex items-center gap-1.5 sm:gap-2">
+                  <i class="fa-brands fa-youtube text-red-500"></i> Trailer
                 </button>
               </div>
               <p class="text-[10px] text-zinc-500 hidden sm:block">
@@ -430,47 +448,47 @@
           </div>
 
           <!-- Saved Local Vault File Permission Unlock Overlay (for FileSystemFileHandle after browser restart) -->
-          <div id="vaultPermissionState" class="hidden absolute inset-0 z-15 bg-gradient-to-br from-surface-900/95 via-surface-950/95 to-black/95 backdrop-blur-md rounded-3xl flex flex-col items-center justify-center text-center p-5 sm:p-8">
-            <div class="max-w-md w-full space-y-3.5">
-              <div class="w-12 h-12 rounded-2xl bg-brand-500/15 border border-brand-500/35 text-brand-400 flex items-center justify-center mx-auto text-lg">
+          <div id="vaultPermissionState" class="hidden absolute inset-0 z-15 bg-gradient-to-br from-surface-900/95 via-surface-950/95 to-black/95 backdrop-blur-md rounded-none sm:rounded-3xl flex flex-col items-center justify-center text-center p-3.5 sm:p-8">
+            <div class="max-w-md w-full space-y-2 sm:space-y-3.5">
+              <div class="hidden sm:flex w-12 h-12 rounded-2xl bg-brand-500/15 border border-brand-500/35 text-brand-400 items-center justify-center mx-auto text-lg">
                 <i class="fa-solid fa-key"></i>
               </div>
               <div class="space-y-1">
                 <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-heading font-extrabold uppercase tracking-wider bg-brand-500/15 border border-brand-500/30 text-brand-400">Saved in Local Vault</span>
-                <h3 class="text-base sm:text-lg font-heading font-black text-white">Resume Saved Episode File</h3>
-                <p id="vaultPermissionFileName" class="text-xs font-mono text-zinc-300 truncate"></p>
-                <p class="text-[11px] text-zinc-400">Your browser asks for a quick click to re-authorize read access to your saved local file.</p>
+                <h3 class="text-sm sm:text-lg font-heading font-black text-white">Resume Saved Episode File</h3>
+                <p id="vaultPermissionFileName" class="text-[11px] sm:text-xs font-mono text-zinc-300 truncate"></p>
+                <p class="hidden sm:block text-[11px] text-zinc-400">Your browser asks for a quick click to re-authorize read access to your saved local file.</p>
               </div>
-              <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
-                <button type="button" onclick="unlockSavedVaultEpisode()" class="bg-brand-500 hover:bg-brand-400 text-black font-heading font-bold px-4 py-2.5 rounded-xl text-xs transition shadow-lg shadow-brand-500/20 inline-flex items-center gap-2">
+              <div class="flex flex-wrap items-center justify-center gap-2 pt-0.5 sm:pt-1">
+                <button type="button" onclick="unlockSavedVaultEpisode()" class="bg-brand-500 hover:bg-brand-400 text-black font-heading font-bold px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl text-[11px] sm:text-xs transition shadow-lg shadow-brand-500/20 inline-flex items-center gap-1.5 sm:gap-2">
                   <i class="fa-solid fa-play"></i> Resume Saved File
                 </button>
-                <button type="button" onclick="triggerLocalFilePicker()" class="bg-surface-800 hover:bg-surface-750 border border-zinc-700/80 text-zinc-200 font-semibold px-3.5 py-2.5 rounded-xl text-xs transition inline-flex items-center gap-1.5">
-                  <i class="fa-solid fa-folder-open text-brand-400"></i> Choose Different File
+                <button type="button" onclick="triggerLocalFilePicker()" class="bg-surface-800 hover:bg-surface-750 border border-zinc-700/80 text-zinc-200 font-semibold px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-xl text-[11px] sm:text-xs transition inline-flex items-center gap-1.5">
+                  <i class="fa-solid fa-folder-open text-brand-400"></i> Different File
                 </button>
               </div>
             </div>
           </div>
 
           <!-- Playback Error / Troubleshooting Overlay -->
-          <div id="byosErrorState" class="hidden absolute inset-0 z-15 bg-surface-950/95 backdrop-blur-md rounded-3xl flex flex-col items-center justify-center text-center p-5 sm:p-8">
-            <div class="max-w-lg w-full space-y-3.5">
-              <div class="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/35 text-amber-400 flex items-center justify-center mx-auto text-lg">
+          <div id="byosErrorState" class="hidden absolute inset-0 z-15 bg-surface-950/95 backdrop-blur-md rounded-none sm:rounded-3xl flex flex-col items-center justify-center text-center p-3.5 sm:p-8">
+            <div class="max-w-lg w-full space-y-2 sm:space-y-3.5">
+              <div class="hidden sm:flex w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/35 text-amber-400 items-center justify-center mx-auto text-lg">
                 <i class="fa-solid fa-triangle-exclamation"></i>
               </div>
               <div class="space-y-1">
-                <h3 id="byosErrorTitle" class="text-base sm:text-lg font-heading font-black text-white">Could Not Load Media Source</h3>
-                <p id="byosErrorDesc" class="text-xs text-zinc-400 leading-relaxed">Verify your custom server URL, CORS headers, or episode path.</p>
+                <h3 id="byosErrorTitle" class="text-sm sm:text-lg font-heading font-black text-white">Could Not Load Media Source</h3>
+                <p id="byosErrorDesc" class="text-[11px] sm:text-xs text-zinc-400 leading-snug sm:leading-relaxed line-clamp-2 sm:line-clamp-none">Verify your custom server URL, CORS headers, or episode path.</p>
               </div>
-              <div id="byosErrorUrlBox" class="hidden bg-surface-900 border border-zinc-800 rounded-xl px-3 py-2 text-[11px] font-mono text-zinc-300 break-all max-h-16 overflow-y-auto"></div>
-              <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
-                <button type="button" onclick="loadPlayer()" class="bg-brand-500 hover:bg-brand-400 text-black font-heading font-bold px-4 py-2 rounded-xl text-xs transition inline-flex items-center gap-1.5">
+              <div id="byosErrorUrlBox" class="hidden bg-surface-900 border border-zinc-800 rounded-xl px-2.5 py-1.5 sm:px-3 sm:py-2 text-[10px] sm:text-[11px] font-mono text-zinc-300 break-all max-h-12 sm:max-h-16 overflow-y-auto"></div>
+              <div class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 pt-0.5 sm:pt-1">
+                <button type="button" onclick="loadPlayer()" class="bg-brand-500 hover:bg-brand-400 text-black font-heading font-bold px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl text-[11px] sm:text-xs transition inline-flex items-center gap-1.5">
                   <i class="fa-solid fa-rotate-right"></i> Retry
                 </button>
-                <button type="button" onclick="openMediaSourcesModal()" class="bg-surface-800 hover:bg-surface-750 border border-zinc-700/80 text-zinc-200 font-semibold px-3.5 py-2 rounded-xl text-xs transition inline-flex items-center gap-1.5">
-                  <i class="fa-solid fa-sliders text-brand-400"></i> Manage Sources
+                <button type="button" onclick="openMediaSourcesModal()" class="bg-surface-800 hover:bg-surface-750 border border-zinc-700/80 text-zinc-200 font-semibold px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-[11px] sm:text-xs transition inline-flex items-center gap-1.5">
+                  <i class="fa-solid fa-sliders text-brand-400"></i> Sources
                 </button>
-                <button type="button" onclick="triggerLocalFilePicker()" class="bg-surface-850 hover:bg-surface-800 border border-zinc-800 text-zinc-300 font-semibold px-3.5 py-2 rounded-xl text-xs transition inline-flex items-center gap-1.5">
+                <button type="button" onclick="triggerLocalFilePicker()" class="bg-surface-850 hover:bg-surface-800 border border-zinc-800 text-zinc-300 font-semibold px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-[11px] sm:text-xs transition inline-flex items-center gap-1.5">
                   <i class="fa-solid fa-folder-open text-brand-400"></i> Local File
                 </button>
               </div>
@@ -480,7 +498,7 @@
           <!-- Native HTML5 / HLS Video Player (Powered by WonderWatch Cinema Controls) -->
           <video
             id="byosVideoPlayer"
-            class="hidden w-full h-full bg-black rounded-3xl object-contain cursor-pointer"
+            class="hidden w-full h-full bg-black rounded-none sm:rounded-3xl object-contain cursor-pointer"
             playsinline
             preload="metadata">
           </video>
@@ -491,9 +509,9 @@
           </div>
 
           <!-- Custom WonderWatch Cinema Controls Overlay -->
-          <div id="cinemaControls" class="ww-cinema-bar hidden absolute inset-x-0 bottom-0 z-25 bg-gradient-to-t from-black/95 via-black/70 to-transparent pt-10 pb-3 px-3 sm:px-4 space-y-2.5 select-none">
+          <div id="cinemaControls" class="ww-cinema-bar hidden absolute inset-x-0 bottom-0 z-25 bg-gradient-to-t from-black/95 via-black/75 to-transparent pt-8 pb-2 px-2 sm:pt-10 sm:pb-3 sm:px-4 space-y-1.5 sm:space-y-2.5 select-none">
             <!-- Scrubbing Timeline -->
-            <div id="cinemaProgressWrap" class="relative group/prog py-1.5 cursor-pointer">
+            <div id="cinemaProgressWrap" class="relative group/prog py-2 sm:py-1.5 cursor-pointer touch-none">
               <div id="cinemaHoverTime" class="hidden absolute -top-7 -translate-x-1/2 px-2 py-0.5 rounded-md bg-surface-900/95 border border-zinc-700 text-[10px] font-mono font-bold text-white pointer-events-none shadow-lg">0:00</div>
               <div class="relative w-full h-1.5 group-hover/prog:h-2 transition-all bg-white/20 rounded-full overflow-hidden">
                 <div id="cinemaBufferedBar" class="absolute inset-y-0 left-0 bg-white/30 rounded-full" style="width: 0%"></div>
@@ -502,20 +520,20 @@
             </div>
 
             <!-- Controls Row -->
-            <div class="flex items-center justify-between gap-2 text-white">
+            <div class="flex items-center justify-between gap-1 sm:gap-2 text-white">
               <!-- Left Controls -->
-              <div class="flex items-center gap-1 sm:gap-2 min-w-0">
+              <div class="flex items-center gap-0.5 sm:gap-2 min-w-0">
                 <button type="button" id="cinemaPlayBtn" onclick="cinemaTogglePlay()" class="w-8 h-8 rounded-xl bg-brand-500 hover:bg-brand-400 text-black flex items-center justify-center text-xs transition flex-shrink-0" title="Play / Pause (Space)">
                   <i id="cinemaPlayIcon" class="fa-solid fa-play ml-0.5"></i>
                 </button>
-                <button type="button" onclick="cinemaSeekRelative(-10)" class="w-8 h-8 rounded-xl hover:bg-white/15 text-zinc-200 hover:text-white flex items-center justify-center text-xs transition flex-shrink-0" title="Back 10s (←)">
+                <button type="button" onclick="cinemaSeekRelative(-10)" class="hidden min-[400px]:flex w-8 h-8 rounded-xl hover:bg-white/15 text-zinc-200 hover:text-white items-center justify-center text-xs transition flex-shrink-0" title="Back 10s (←)">
                   <i class="fa-solid fa-rotate-left"></i>
                 </button>
-                <button type="button" onclick="cinemaSeekRelative(10)" class="w-8 h-8 rounded-xl hover:bg-white/15 text-zinc-200 hover:text-white flex items-center justify-center text-xs transition flex-shrink-0" title="Forward 10s (→)">
+                <button type="button" onclick="cinemaSeekRelative(10)" class="hidden min-[400px]:flex w-8 h-8 rounded-xl hover:bg-white/15 text-zinc-200 hover:text-white items-center justify-center text-xs transition flex-shrink-0" title="Forward 10s (→)">
                   <i class="fa-solid fa-rotate-right"></i>
                 </button>
-                <button type="button" onclick="cinemaSeekRelative(85)" class="px-2 py-1 rounded-lg bg-brand-500/20 hover:bg-brand-500/35 border border-brand-500/40 text-brand-300 hover:text-white text-[10px] font-heading font-extrabold uppercase tracking-wider transition flex-shrink-0" title="Skip Intro / OP (+85s, Shift+→)">
-                  +85s OP
+                <button type="button" onclick="cinemaSeekRelative(85)" class="px-1.5 sm:px-2 py-1 rounded-lg bg-brand-500/20 hover:bg-brand-500/35 border border-brand-500/40 text-brand-300 hover:text-white text-[10px] font-heading font-extrabold uppercase tracking-wider transition flex-shrink-0" title="Skip Intro / OP (+85s, Shift+→)">
+                  +85s<span class="hidden sm:inline"> OP</span>
                 </button>
                 <div class="hidden sm:flex items-center gap-1.5 pl-1">
                   <button type="button" id="cinemaMuteBtn" onclick="cinemaToggleMute()" class="w-7 h-7 rounded-lg hover:bg-white/15 text-zinc-200 hover:text-white flex items-center justify-center text-xs transition" title="Mute (M)">
@@ -523,16 +541,16 @@
                   </button>
                   <input type="range" id="cinemaVolumeSlider" min="0" max="1" step="0.02" value="1" oninput="cinemaSetVolume(this.value)" class="ww-cinema-range w-16 cursor-pointer" aria-label="Volume">
                 </div>
-                <span id="cinemaTimeLabel" class="text-[11px] font-mono text-zinc-300 pl-1 whitespace-nowrap">0:00 / 0:00</span>
+                <span id="cinemaTimeLabel" class="text-[10px] sm:text-[11px] font-mono text-zinc-300 pl-1 whitespace-nowrap truncate">0:00 / 0:00</span>
               </div>
 
               <!-- Right Controls -->
-              <div class="flex items-center gap-1 sm:gap-1.5 flex-shrink-0">
-                <button type="button" id="cinemaSubBtn" onclick="cinemaHandleSubtitleClick()" class="px-2 h-8 rounded-lg hover:bg-white/15 text-zinc-300 hover:text-white text-[11px] font-bold inline-flex items-center gap-1 transition" title="Load or toggle .vtt / .srt subtitles">
+              <div class="flex items-center gap-0.5 sm:gap-1.5 flex-shrink-0">
+                <button type="button" id="cinemaSubBtn" onclick="cinemaHandleSubtitleClick()" class="px-1.5 sm:px-2 h-8 rounded-lg hover:bg-white/15 text-zinc-300 hover:text-white text-[11px] font-bold inline-flex items-center gap-1 transition" title="Load or toggle .vtt / .srt subtitles">
                   <i class="fa-solid fa-closed-captioning"></i>
                   <span id="cinemaSubBadge" class="hidden sm:inline text-[10px]">CC</span>
                 </button>
-                <button type="button" id="cinemaSpeedBtn" onclick="cinemaCycleSpeed()" class="px-2 h-8 rounded-lg hover:bg-white/15 text-zinc-200 hover:text-white text-[11px] font-mono font-bold transition" title="Playback Speed">
+                <button type="button" id="cinemaSpeedBtn" onclick="cinemaCycleSpeed()" class="px-1.5 sm:px-2 h-8 rounded-lg hover:bg-white/15 text-zinc-200 hover:text-white text-[11px] font-mono font-bold transition" title="Playback Speed">
                   1x
                 </button>
                 <button type="button" onclick="cinemaTogglePiP()" class="hidden sm:flex w-8 h-8 rounded-lg hover:bg-white/15 text-zinc-200 hover:text-white items-center justify-center text-xs transition" title="Picture-in-Picture">
@@ -549,7 +567,7 @@
           <iframe
             id="playerFrame"
             src="about:blank"
-            class="hidden w-full h-full border-0 rounded-3xl"
+            class="hidden w-full h-full border-0 rounded-none sm:rounded-3xl"
             allow="fullscreen; autoplay; encrypted-media; picture-in-picture"
             allowfullscreen
             referrerpolicy="strict-origin-when-cross-origin"
@@ -558,11 +576,11 @@
         </div>
 
         <!-- Info & Controls Bar -->
-        <div class="bg-surface-900 border border-zinc-800/80 p-4 sm:p-5 rounded-2xl space-y-3.5 shadow-xl">
+        <div class="bg-surface-900 border border-zinc-800/80 p-3.5 sm:p-5 rounded-2xl space-y-3 sm:space-y-3.5 shadow-xl">
           <!-- Row 1: Title, Episode Status, & Primary Actions -->
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
             <div class="space-y-1 flex-1 min-w-0">
-              <h1 id="animeTitle" class="text-xl sm:text-2xl font-heading font-black tracking-tight text-white line-clamp-1">Loading Title...</h1>
+              <h1 id="animeTitle" class="text-lg sm:text-2xl font-heading font-black tracking-tight text-white line-clamp-1">Loading Title...</h1>
               <div class="flex items-center flex-wrap gap-2 text-xs text-zinc-400">
                 <span id="animeSubInfo" class="text-brand-400 font-bold">Episode 1</span>
                 <span>•</span>
@@ -570,34 +588,34 @@
               </div>
             </div>
 
-            <div class="flex items-center gap-2 flex-shrink-0">
+            <div class="flex items-center gap-2 w-full sm:w-auto flex-shrink-0">
               <!-- Watch Later toggle button -->
-              <button id="watchLaterBtn" onclick="toggleWatchLater()" class="w-9 h-9 rounded-xl bg-surface-800 border border-zinc-700/60 hover:border-amber-400 text-zinc-400 hover:text-amber-400 flex items-center justify-center transition flex-shrink-0" title="Add to Watch Later">
+              <button id="watchLaterBtn" onclick="toggleWatchLater()" class="w-10 h-10 sm:w-9 sm:h-9 rounded-xl bg-surface-800 border border-zinc-700/60 hover:border-amber-400 text-zinc-400 hover:text-amber-400 flex items-center justify-center transition flex-shrink-0" title="Add to Watch Later">
                 <i class="fa-regular fa-bookmark text-sm" id="watchLaterIcon"></i>
               </button>
 
               <!-- Favourite toggle button -->
-              <button id="watchFavBtn" onclick="toggleWatchFavorite()" class="w-9 h-9 rounded-xl bg-surface-800 border border-zinc-700/60 hover:border-red-500 text-zinc-400 hover:text-red-500 flex items-center justify-center transition flex-shrink-0" title="Add to Favourites">
+              <button id="watchFavBtn" onclick="toggleWatchFavorite()" class="w-10 h-10 sm:w-9 sm:h-9 rounded-xl bg-surface-800 border border-zinc-700/60 hover:border-red-500 text-zinc-400 hover:text-red-500 flex items-center justify-center transition flex-shrink-0" title="Add to Favourites">
                 <i class="fa-regular fa-heart text-sm" id="watchFavIcon"></i>
               </button>
 
               <!-- Next Episode Button -->
-              <button onclick="handleNextEpisode()" class="h-9 bg-brand-500 hover:bg-brand-400 text-black font-heading font-bold px-4 rounded-xl text-xs transition shadow-lg shadow-brand-500/20 inline-flex items-center gap-1.5 flex-shrink-0">
-                Next <i class="fa-solid fa-forward-step text-[10px]"></i>
+              <button onclick="handleNextEpisode()" class="flex-1 sm:flex-initial h-10 sm:h-9 bg-brand-500 hover:bg-brand-400 text-black font-heading font-bold px-4 rounded-xl text-xs transition shadow-lg shadow-brand-500/20 inline-flex items-center justify-center gap-1.5 flex-shrink-0">
+                Next Episode <i class="fa-solid fa-forward-step text-[10px]"></i>
               </button>
             </div>
           </div>
 
           <!-- Row 2: Media Source Controls & Extras -->
-          <div class="flex flex-wrap items-center gap-2 pt-3 border-t border-zinc-800/70">
+          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 pt-3 border-t border-zinc-800/70">
             <!-- Custom Media Source Selector (Populated dynamically from localStorage) -->
             <div class="relative inline-block" id="serverDropdownWrap">
-              <button id="serverDropdownBtn" type="button" onclick="toggleCustomDropdown('serverDropdownMenu', 'serverDropdownChevron', event)" class="h-9 bg-surface-800 hover:bg-surface-750 border border-zinc-700/80 hover:border-brand-500/50 text-xs font-semibold px-3 rounded-xl text-zinc-200 focus:outline-none focus:border-brand-500 transition cursor-pointer shadow-sm inline-flex items-center gap-2 whitespace-nowrap max-w-[200px]">
+              <button id="serverDropdownBtn" type="button" onclick="toggleCustomDropdown('serverDropdownMenu', 'serverDropdownChevron', event)" class="h-9 bg-surface-800 hover:bg-surface-750 border border-zinc-700/80 hover:border-brand-500/50 text-xs font-semibold px-2.5 sm:px-3 rounded-xl text-zinc-200 focus:outline-none focus:border-brand-500 transition cursor-pointer shadow-sm inline-flex items-center gap-1.5 sm:gap-2 whitespace-nowrap max-w-[165px] sm:max-w-[200px]">
                 <i id="serverDropdownIcon" class="fa-solid fa-photo-film text-[10px] text-brand-400 flex-shrink-0"></i>
                 <span id="serverDropdownLabel" class="truncate">No Source</span>
                 <i id="serverDropdownChevron" class="fa-solid fa-chevron-down text-[10px] text-zinc-400 transition-transform duration-200 flex-shrink-0"></i>
               </button>
-              <div id="serverDropdownMenu" class="hidden absolute left-0 mt-2 w-60 bg-surface-900/95 backdrop-blur-xl border border-zinc-700/80 rounded-2xl shadow-2xl p-1.5 z-50 space-y-0.5">
+              <div id="serverDropdownMenu" class="hidden absolute left-0 mt-2 w-60 max-w-[calc(100vw-2rem)] bg-surface-900/95 backdrop-blur-xl border border-zinc-700/80 rounded-2xl shadow-2xl p-1.5 z-50 space-y-0.5">
                 <!-- Populated dynamically by renderMediaSourceDropdown() -->
               </div>
             </div>
@@ -638,7 +656,7 @@
         </div>
 
         <!-- Series Overview & Metadata -->
-        <div class="relative bg-surface-900/90 border border-zinc-800/80 p-5 sm:p-6 rounded-3xl space-y-4 overflow-hidden shadow-xl backdrop-blur-xl">
+        <div class="relative bg-surface-900/90 border border-zinc-800/80 p-3.5 sm:p-6 rounded-2xl sm:rounded-3xl space-y-3 sm:space-y-4 overflow-hidden shadow-xl backdrop-blur-xl">
           <!-- Ambient decorative banner blur behind overview -->
           <div id="overviewAmbientBanner" class="absolute -top-12 -right-12 w-96 h-48 bg-cover bg-center rounded-full opacity-10 filter blur-2xl pointer-events-none transition-all duration-700"></div>
 
@@ -689,7 +707,7 @@
         <div id="wwPartySidebarMount" class="hidden"></div>
 
         <!-- Episode Selector Box -->
-        <div class="bg-surface-900 border border-zinc-800/80 rounded-2xl p-5 flex flex-col h-[520px] shadow-xl">
+        <div class="bg-surface-900 border border-zinc-800/80 rounded-2xl p-3.5 sm:p-5 flex flex-col max-h-[380px] lg:h-[520px] lg:max-h-none shadow-xl">
           <div class="flex justify-between items-center mb-3 pb-2 border-b border-zinc-800">
             <h2 class="font-heading font-bold text-xs tracking-wider text-zinc-300 uppercase flex items-center gap-2">
               <i class="fa-solid fa-list-ol text-brand-400"></i> Episodes
@@ -706,7 +724,7 @@
         </div>
 
         <!-- Series Franchise Seasons & Related Parts -->
-        <div id="seriesGroupSection" class="bg-surface-900 border border-zinc-800/80 rounded-2xl p-5 space-y-3 shadow-xl">
+        <div id="seriesGroupSection" class="bg-surface-900 border border-zinc-800/80 rounded-2xl p-3.5 sm:p-5 space-y-3 shadow-xl">
           <div class="flex justify-between items-center pb-2 border-b border-zinc-800">
             <h2 class="font-heading font-bold text-xs tracking-wider text-zinc-300 uppercase flex items-center gap-2">
               <i class="fa-solid fa-layer-group text-brand-400"></i> Series &amp; Seasons
@@ -2068,14 +2086,14 @@
         const card = document.createElement('button');
         card.type = 'button';
         card.style.contain = 'layout style paint';
-        card.className = `w-full text-left p-2.5 rounded-2xl transition flex items-center gap-3 border group ${
+        card.className = `w-full text-left p-2 sm:p-2.5 rounded-xl sm:rounded-2xl transition flex items-center gap-2.5 sm:gap-3 border group ${
           isCurrent 
             ? 'bg-brand-500/15 border-brand-500/60 shadow-lg shadow-brand-500/10 ring-1 ring-brand-500/30' 
             : 'bg-surface-850/80 hover:bg-surface-750 border-zinc-800/80 hover:border-zinc-700/90'
         }`;
 
         card.innerHTML = `
-          <div class="relative w-24 sm:w-28 h-16 sm:h-[68px] rounded-xl overflow-hidden bg-surface-950 flex-shrink-0 border border-zinc-800/80">
+          <div class="relative w-20 sm:w-28 h-12 sm:h-[68px] rounded-lg sm:rounded-xl overflow-hidden bg-surface-950 flex-shrink-0 border border-zinc-800/80">
             ${thumbUrl ? `<img src="${escapeHtml(thumbUrl)}" alt="Episode ${i}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" decoding="async" onerror="if(this.src!=='${escapeHtml(fallbackCover)}'){this.src='${escapeHtml(fallbackCover)}';}">` : `<div class="w-full h-full bg-surface-900 flex items-center justify-center text-zinc-600"><i class="fa-solid fa-play text-xs"></i></div>`}
             <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent"></div>
             <span class="absolute bottom-1 left-1.5 text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded shadow ${
@@ -2102,7 +2120,7 @@
           releaseSubtitleUrl();
           activeVaultRecord = null;
           activePlaybackMode = 'empty';
-          loadPlayer();
+          loadPlayer({ isEpisodeChange: true });
           renderEpisodes();
           autoSaveProgress(0);
           if (window.WWParty) window.WWParty.onLocalEpisodeChange(currentEpisode);
@@ -3504,13 +3522,6 @@
 
     function handleFullscreenMaskSync() {
       const fsEl = getActiveFullscreenEl();
-      if (fsEl) {
-        hadBrowserFs = true;
-      } else if (hadBrowserFs) {
-        hadBrowserFs = false;
-        lastBrowserFsExitAt = Date.now();
-      }
-
       const isNativeClient = Boolean(
         (window.chrome && window.chrome.webview && typeof window.chrome.webview.postMessage === 'function') ||
         (window.WonderWatchAndroid && typeof window.WonderWatchAndroid.simulatePlayerFullscreen === 'function')
@@ -3580,7 +3591,8 @@
     let lastPlayerPausedKnown = false;
     let lastPlayerBuffering = false;
 
-    async function loadPlayer(restoreFullscreen = false) {
+    async function loadPlayer(options = false) {
+      const isEpisodeChange = Boolean(options && typeof options === 'object' ? options.isEpisodeChange : options === true);
       const myLoadSeq = ++loadPlayerSeq;
       lastPlayerTelemetryAt = 0;
       lastPlayerTimeSec = 0;
@@ -3595,6 +3607,8 @@
       lastRpcDur = 0;
       if (animeMetadata) syncDiscordRpc(true);
       const currentFsEl = getActiveFullscreenEl();
+      const viewportEl = document.getElementById('playerViewport');
+      const isViewportFullscreen = Boolean(currentFsEl && viewportEl && currentFsEl === viewportEl);
       const isDesktopClient = Boolean(window.chrome && window.chrome.webview && typeof window.chrome.webview.postMessage === 'function');
       const isAndroidClient = Boolean(window.WonderWatchAndroid && typeof window.WonderWatchAndroid.simulatePlayerFullscreen === 'function');
       const isNativeClient = isDesktopClient || isAndroidClient;
@@ -3603,15 +3617,16 @@
         typeof window.WonderWatchAndroid.isFullscreen === 'function' &&
         window.WonderWatchAndroid.isFullscreen()
       );
-      const wasBrowserFs = Boolean(currentFsEl) || ((Date.now() - lastBrowserFsExitAt) < 1600);
-      // Auto-fullscreen is enabled on Desktop & Android native clients only (standard web browsers stay untouched)
-      const shouldRestore = isNativeClient && getUserSettings().autoFullscreen !== false && (restoreFullscreen || wasAndroidFs || wasBrowserFs);
+      const wasAlreadyFullscreen = Boolean(currentFsEl) || wasAndroidFs;
+      // Only keep/restore fullscreen when changing episodes AND the player was already in fullscreen before the change
+      const shouldRestore = isEpisodeChange && wasAlreadyFullscreen && getUserSettings().autoFullscreen !== false;
+      const needsNativeReenter = shouldRestore && isNativeClient && !isViewportFullscreen;
 
-      pendingSimFullscreen = shouldRestore;
+      pendingSimFullscreen = needsNativeReenter;
       lastSimTriggerAt = 0;
       clearTimeout(pendingSimFullscreenTimer);
       clearTimeout(episodeMaskSafetyTimer);
-      if (shouldRestore) {
+      if (needsNativeReenter) {
         pendingSimFullscreenTimer = setTimeout(() => { pendingSimFullscreen = false; }, 8500);
 
         // Mask the unfullscreen -> reload -> re-fullscreen transition behind a sleek dark curtain
@@ -3915,7 +3930,7 @@
         releaseSubtitleUrl();
         activeVaultRecord = null;
         activePlaybackMode = 'empty';
-        loadPlayer();
+        loadPlayer({ isEpisodeChange: true });
         renderEpisodes();
         autoSaveProgress();
         if (window.WWParty) window.WWParty.onLocalEpisodeChange(currentEpisode);
@@ -6060,7 +6075,7 @@
         releaseSubtitleUrl();
         activeVaultRecord = null;
         activePlaybackMode = 'empty';
-        loadPlayer();
+        loadPlayer({ isEpisodeChange: true });
         renderEpisodes();
         autoSaveProgress(savedResumeTime);
       },

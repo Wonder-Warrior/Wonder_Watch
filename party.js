@@ -641,8 +641,8 @@
     // Inject Watch Together Launcher Modal
     if (!document.getElementById('wwPartyModal')) {
       const modalHtml = `
-        <div id="wwPartyModal" onpointerdown="this._bdDown=(event.target===this)" onclick="if(event.target===this && this._bdDown) window.WWParty.closeModal(); this._bdDown=false;" class="fixed inset-0 bg-black/80 backdrop-blur-md z-[88] hidden items-center justify-center p-4">
-          <div class="relative w-full max-w-md bg-surface-900 border border-zinc-700/80 rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4 ring-1 ring-white/5 max-h-[92vh] overflow-y-auto">
+        <div id="wwPartyModal" onpointerdown="this._bdDown=(event.target===this)" onclick="if(event.target===this && this._bdDown) window.WWParty.closeModal(); this._bdDown=false;" class="fixed inset-0 bg-black/80 backdrop-blur-md z-[88] hidden items-center justify-center p-3 sm:p-4">
+          <div class="relative w-full max-w-md bg-surface-900 border border-zinc-700/80 rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-2xl space-y-4 ring-1 ring-white/5 max-h-[90dvh] overflow-y-auto">
             <button type="button" onclick="window.WWParty.closeModal()" class="absolute top-4 right-4 w-8 h-8 rounded-xl bg-surface-800 hover:bg-surface-750 border border-zinc-700/60 text-zinc-400 hover:text-white flex items-center justify-center text-xs transition" aria-label="Close">
               <i class="fa-solid fa-xmark"></i>
             </button>
@@ -670,7 +670,7 @@
             <!-- Display Name -->
             <div class="space-y-1.5">
               <label for="wwPartyNickInput" class="block text-[11px] font-heading font-bold uppercase tracking-wider text-zinc-400">Display Name</label>
-              <input id="wwPartyNickInput" type="text" maxlength="24" placeholder="Your name in the room" class="w-full bg-surface-950 border border-zinc-800 focus:border-brand-500 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none transition" />
+              <input id="wwPartyNickInput" type="text" maxlength="24" placeholder="Your name in the room" class="w-full bg-surface-950 border border-zinc-800 focus:border-brand-500 rounded-xl px-3.5 py-2.5 text-sm sm:text-xs text-white placeholder-zinc-500 focus:outline-none transition" />
             </div>
 
             <!-- Create Panel -->
@@ -4060,7 +4060,7 @@
             <div id="wwPartyChatTabView" class="px-4 py-2.5 flex flex-col gap-2">
               <div id="wwPartyChatFeed" class="h-44 overflow-y-auto pr-1 space-y-1.5 text-xs"></div>
               <div class="flex items-center gap-1.5">
-                <input id="wwPartyChatInput" type="text" maxlength="400" placeholder="Plain-text message..." class="flex-1 min-w-0 bg-surface-950 border border-zinc-800 focus:border-brand-500 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none transition" />
+                <input id="wwPartyChatInput" type="text" maxlength="400" placeholder="Plain-text message..." class="flex-1 min-w-0 bg-surface-950 border border-zinc-800 focus:border-brand-500 rounded-xl px-3 py-2 text-sm sm:text-xs text-white placeholder-zinc-500 focus:outline-none transition" />
                 <button type="button" onclick="window.WWParty.sendChatMessage()" class="w-8 h-8 rounded-xl bg-brand-500 hover:bg-brand-400 text-black flex items-center justify-center text-xs transition flex-shrink-0 shadow shadow-brand-500/20" title="Send">
                   <i class="fa-solid fa-paper-plane"></i>
                 </button>

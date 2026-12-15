@@ -697,9 +697,7 @@ public final class MainActivity extends Activity {
 
         @android.webkit.JavascriptInterface
         public boolean isFullscreen() {
-            return customFullscreenView != null
-                || isEpisodeFsTransition
-                || (android.os.SystemClock.uptimeMillis() - lastExitedFullscreenAt < 1800L);
+            return customFullscreenView != null || isEpisodeFsTransition;
         }
 
         @android.webkit.JavascriptInterface
