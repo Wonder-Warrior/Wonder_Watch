@@ -368,16 +368,12 @@
   }
 
   function canUseWatchTogether() {
-    return isNativeClient() && isLoggedIn();
+    return isLoggedIn();
   }
 
   function guardWatchTogetherAccess() {
-    if (!isNativeClient()) {
-      toast('<i class="fa-solid fa-desktop text-amber-400"></i> Watch Together is only available in the WonderWatch Desktop &amp; Android apps.');
-      return false;
-    }
     if (!isLoggedIn()) {
-      toast('<i class="fa-solid fa-user-lock text-amber-400"></i> Please log in to use Watch Together.');
+      toast('<i class="fa-solid fa-user-lock text-amber-400"></i> Sign in to use Watch Together.');
       const b = bridge();
       if (b && typeof b.openAuthLogin === 'function') b.openAuthLogin();
       return false;
@@ -3962,18 +3958,12 @@
     const lbl = document.getElementById('watchPartyBtnLabel');
     const dot = document.getElementById('watchPartyBtnDot');
     const countBadge = document.getElementById('watchPartyBtnCount');
-    const allowed = canUseWatchTogether();
 
     if (dropBtn) {
-      dropBtn.classList.toggle('hidden', !allowed);
-      dropBtn.classList.toggle('flex', allowed);
+      dropBtn.classList.remove('hidden');
+      dropBtn.classList.add('flex');
     }
     if (!btn) return;
-    if (!allowed) {
-      btn.classList.add('hidden');
-      btn.classList.remove('inline-flex');
-      return;
-    }
     btn.classList.remove('hidden');
 
     if (state.active) {
@@ -4551,13 +4541,6 @@
       }
     } catch (_) {}
 
-    if (!isNativeClient()) {
-      if (urlParty) {
-        toast('<i class="fa-solid fa-desktop text-amber-400"></i> Watch Together is available in the WonderWatch Desktop &amp; Android apps.');
-      }
-      return;
-    }
-
     const executeAutoJoin = (job) => {
       if (!job || !canUseWatchTogether()) return;
       if (job.kind === 'host') {
@@ -4627,7 +4610,7 @@
     }
 
     // Complete any queued invite/rejoin link now that Firebase Auth resolved as logged in!
-    if (state.pendingUrlJoin && !state.active && isNativeClient()) {
+    if (state.pendingUrlJoin && !state.active) {
       const job = state.pendingUrlJoin;
       state.pendingUrlJoin = null;
       if (job.kind === 'host') startHostRoom(job.opts);

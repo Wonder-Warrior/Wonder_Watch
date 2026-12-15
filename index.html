@@ -337,43 +337,31 @@
         </nav>
       </div>
 
-      <!-- Right Header Navigation: Search Shortcut, Log In / User State, Mobile Toggle -->
+      <!-- Right Header Navigation: Search Shortcut, Account Menu, Mobile Toggle -->
       <div class="flex items-center gap-1.5 sm:gap-2.5 flex-shrink-0">
-        <!-- How It Works Guide Button -->
-        <button type="button" onclick="playSoundCue('click'); if(window.WWGuide) window.WWGuide.open('watch');" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-surface-900 border border-zinc-800 hover:border-brand-500/50 text-zinc-400 hover:text-brand-400 flex items-center justify-center text-xs transition" title="How WonderWatch Works" aria-label="How WonderWatch Works">
-          <i class="fa-solid fa-circle-question"></i>
-        </button>
-
         <!-- Quick Focus Search Button -->
         <button onclick="playSoundCue('click'); focusMainSearch()" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-surface-900 border border-zinc-800 hover:border-brand-500/50 text-zinc-400 hover:text-white flex items-center justify-center text-xs transition" title="Search anime">
           <i class="fa-solid fa-magnifying-glass"></i>
         </button>
 
-        <!-- Guest State: Log In Button (hidden until auth resolves to prevent flash) -->
-        <div id="authGuestSection" class="hidden">
-          <button onclick="openAuthModal('login')" class="w-8 h-8 sm:w-auto inline-flex items-center justify-center sm:justify-start gap-1.5 text-xs sm:text-sm font-heading font-bold text-black bg-brand-500 hover:bg-brand-400 p-0 sm:px-4 sm:py-2 rounded-xl transition shadow-lg shadow-brand-500/20" title="Log In">
-            <i class="fa-solid fa-user text-xs"></i> <span class="hidden sm:inline">Log In</span>
-          </button>
-        </div>
-
-        <!-- Logged-In User Profile State -->
-        <div id="authUserSection" class="hidden relative">
-          <button onclick="toggleUserDropdown(event)" class="flex items-center gap-1.5 sm:gap-2 bg-surface-900 hover:bg-surface-850 border border-zinc-800/80 p-1 sm:px-3 sm:py-1.5 rounded-xl sm:rounded-2xl transition" title="User Menu">
-            <div class="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-brand-500 text-black flex items-center justify-center font-bold text-[11px] sm:text-xs shadow-sm overflow-hidden flex-shrink-0" id="userAvatarContainer">
-              <span id="userAvatarLetter">U</span>
+        <!-- Account Menu (Guest by default when signed out; Cloud profile when signed in) -->
+        <div id="authUserSection" class="relative">
+          <button onclick="toggleUserDropdown(event)" class="flex items-center gap-1.5 sm:gap-2 bg-surface-900 hover:bg-surface-850 border border-zinc-800/80 p-1 sm:px-3 sm:py-1.5 rounded-xl sm:rounded-2xl transition" title="Account Menu">
+            <div class="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-surface-800 border border-zinc-700 text-zinc-300 flex items-center justify-center font-bold text-[11px] sm:text-xs shadow-sm overflow-hidden flex-shrink-0" id="userAvatarContainer">
+              <i class="fa-solid fa-user text-[10px]"></i>
             </div>
-            <span id="headerUsername" class="text-xs font-semibold text-zinc-200 hidden sm:inline max-w-[90px] truncate">User</span>
+            <span id="headerUsername" class="text-xs font-semibold text-zinc-200 hidden sm:inline max-w-[90px] truncate">Guest</span>
             <i class="fa-solid fa-chevron-down text-[10px] text-zinc-500 hidden sm:inline"></i>
           </button>
 
           <!-- Dropdown Menu -->
           <div id="userDropdownMenu" class="hidden absolute right-0 mt-2 w-56 bg-surface-900/95 border border-zinc-700/80 rounded-2xl shadow-2xl py-2 z-50 divide-y divide-zinc-800/80 backdrop-blur-2xl ring-1 ring-black/40 transition-all">
             <div class="px-4 py-2.5">
-              <p class="text-xs font-bold text-white truncate" id="dropdownUserName">User</p>
-              <p class="text-[10px] text-zinc-400 truncate mt-0.5" id="dropdownUserEmail"></p>
-              <p class="text-[10px] text-brand-400 font-medium flex items-center gap-1.5 mt-1">
-                <span id="authProviderBadge" class="bg-brand-500/15 border border-brand-500/30 px-1.5 py-0.2 rounded text-[9px] uppercase tracking-wider font-bold">Standard</span>
-                <span class="flex items-center gap-1"><i class="fa-solid fa-cloud text-[9px]"></i> Cloud Synced</span>
+              <p class="text-xs font-bold text-white truncate" id="dropdownUserName">Guest</p>
+              <p class="text-[10px] text-zinc-400 truncate mt-0.5" id="dropdownUserEmail">Local session on this device</p>
+              <p id="dropdownSyncStatus" class="text-[10px] text-zinc-400 font-medium flex items-center gap-1.5 mt-1">
+                <span id="authProviderBadge" class="bg-zinc-800 border border-zinc-700 px-1.5 py-0.2 rounded text-[9px] uppercase tracking-wider font-bold text-zinc-300">Guest</span>
+                <span id="authSyncLabel" class="flex items-center gap-1"><i class="fa-solid fa-hard-drive text-[9px]"></i> Local Only</span>
               </p>
             </div>
             <div class="py-1">
@@ -386,15 +374,21 @@
               <button type="button" onclick="goToSection('favoritesSection', 'No favourites yet. Tap the heart on an anime to save it.')" class="w-full text-left px-4 py-2 text-xs font-medium text-zinc-300 hover:text-white hover:bg-surface-800 transition flex items-center gap-2">
                 <i class="fa-solid fa-heart text-red-500 text-xs"></i> My Favourites
               </button>
-              <button id="homeDropdownPartyBtn" type="button" onclick="playSoundCue('click'); document.getElementById('userDropdownMenu').classList.add('hidden'); openHomePartyModal();" class="hidden w-full text-left px-4 py-2 text-xs font-medium text-brand-400 hover:text-brand-300 hover:bg-surface-800 transition items-center gap-2">
+              <button id="homeDropdownPartyBtn" type="button" onclick="playSoundCue('click'); document.getElementById('userDropdownMenu').classList.add('hidden'); openHomePartyModal();" class="flex w-full text-left px-4 py-2 text-xs font-medium text-brand-400 hover:text-brand-300 hover:bg-surface-800 transition items-center gap-2">
                 <i class="fa-solid fa-users text-brand-400 text-xs"></i> Watch Together
+              </button>
+              <button type="button" onclick="playSoundCue('click'); document.getElementById('userDropdownMenu').classList.add('hidden'); if(window.WWGuide) window.WWGuide.open('watch');" class="w-full text-left px-4 py-2 text-xs font-medium text-zinc-300 hover:text-white hover:bg-surface-800 transition flex items-center gap-2">
+                <i class="fa-solid fa-circle-question text-brand-400 text-xs"></i> Guide
               </button>
               <a href="settings.html" onclick="playSoundCue('nav')" class="w-full text-left px-4 py-2 text-xs font-medium text-zinc-300 hover:text-white hover:bg-surface-800 transition flex items-center gap-2">
                 <i class="fa-solid fa-gear text-zinc-400 text-xs"></i> Settings
               </a>
             </div>
             <div class="py-1">
-              <button onclick="logoutUser()" class="w-full text-left px-4 py-2 text-xs font-semibold text-red-400 hover:text-red-300 hover:bg-surface-800 transition flex items-center gap-2">
+              <button id="dropdownSignInBtn" type="button" onclick="playSoundCue('click'); document.getElementById('userDropdownMenu').classList.add('hidden'); openAuthModal('login');" class="w-full text-left px-4 py-2 text-xs font-bold text-brand-400 hover:text-brand-300 hover:bg-surface-800 transition flex items-center gap-2">
+                <i class="fa-solid fa-right-to-bracket text-xs"></i> Sign In
+              </button>
+              <button id="dropdownLogoutBtn" type="button" onclick="logoutUser()" class="hidden w-full text-left px-4 py-2 text-xs font-semibold text-red-400 hover:text-red-300 hover:bg-surface-800 transition items-center gap-2">
                 <i class="fa-solid fa-arrow-right-from-bracket text-xs"></i> Log Out
               </button>
             </div>
@@ -458,11 +452,6 @@
         var mobApps = document.getElementById('mobileNavAppsLink');
         if (navApps) navApps.style.display = 'none';
         if (mobApps) mobApps.style.display = 'none';
-        var homePartyBtn = document.getElementById('homeDropdownPartyBtn');
-        if (homePartyBtn) {
-          homePartyBtn.classList.remove('hidden');
-          homePartyBtn.classList.add('flex');
-        }
       }
     })();
   </script>
@@ -1636,31 +1625,60 @@
     }
 
     function updateAuthUI(user) {
-      const guestSec = document.getElementById('authGuestSection');
-      const userSec = document.getElementById('authUserSection');
+      const avatarContainer = document.getElementById('userAvatarContainer');
+      const headerName = document.getElementById('headerUsername');
+      const dropName = document.getElementById('dropdownUserName');
+      const dropEmail = document.getElementById('dropdownUserEmail');
+      const badge = document.getElementById('authProviderBadge');
+      const syncStatus = document.getElementById('dropdownSyncStatus');
+      const syncLabel = document.getElementById('authSyncLabel');
+      const signInBtn = document.getElementById('dropdownSignInBtn');
+      const logoutBtn = document.getElementById('dropdownLogoutBtn');
 
       if (user) {
-        guestSec.classList.add('hidden');
-        userSec.classList.remove('hidden');
-
         const displayName = user.displayName || user.email?.split('@')[0] || 'User';
-        document.getElementById('headerUsername').innerText = displayName;
-        document.getElementById('dropdownUserName').innerText = displayName;
-        document.getElementById('dropdownUserEmail').innerText = user.email || '';
+        if (headerName) headerName.innerText = displayName;
+        if (dropName) dropName.innerText = displayName;
+        if (dropEmail) dropEmail.innerText = user.email || '';
 
         const provider = user.providerData?.[0]?.providerId;
-        document.getElementById('authProviderBadge').innerText = provider === 'google.com' ? 'Google' : 'Email';
-
-        const avatarContainer = document.getElementById('userAvatarContainer');
-        if (user.photoURL) {
-          avatarContainer.innerHTML = `<img src="${escapeHtml(user.photoURL)}" class="w-full h-full object-cover" referrerpolicy="no-referrer">`;
-        } else {
-          avatarContainer.innerHTML = `<span>${escapeHtml(displayName.charAt(0).toUpperCase())}</span>`;
+        if (badge) {
+          badge.innerText = provider === 'google.com' ? 'Google' : 'Email';
+          badge.className = 'bg-brand-500/15 border border-brand-500/30 px-1.5 py-0.2 rounded text-[9px] uppercase tracking-wider font-bold text-brand-400';
         }
+        if (syncStatus) syncStatus.className = 'text-[10px] text-brand-400 font-medium flex items-center gap-1.5 mt-1';
+        if (syncLabel) syncLabel.innerHTML = '<i class="fa-solid fa-cloud text-[9px]"></i> Cloud Synced';
+
+        if (avatarContainer) {
+          avatarContainer.className = 'w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-brand-500 text-black flex items-center justify-center font-bold text-[11px] sm:text-xs shadow-sm overflow-hidden flex-shrink-0';
+          if (user.photoURL) {
+            avatarContainer.innerHTML = `<img src="${escapeHtml(user.photoURL)}" class="w-full h-full object-cover" referrerpolicy="no-referrer">`;
+          } else {
+            avatarContainer.innerHTML = `<span>${escapeHtml(displayName.charAt(0).toUpperCase())}</span>`;
+          }
+        }
+        signInBtn?.classList.add('hidden');
+        signInBtn?.classList.remove('flex');
+        logoutBtn?.classList.remove('hidden');
+        logoutBtn?.classList.add('flex');
       } else {
-        guestSec.classList.remove('hidden');
-        userSec.classList.add('hidden');
-        document.getElementById('userDropdownMenu').classList.add('hidden');
+        if (headerName) headerName.innerText = 'Guest';
+        if (dropName) dropName.innerText = 'Guest';
+        if (dropEmail) dropEmail.innerText = 'Local session on this device';
+        if (badge) {
+          badge.innerText = 'Guest';
+          badge.className = 'bg-zinc-800 border border-zinc-700 px-1.5 py-0.2 rounded text-[9px] uppercase tracking-wider font-bold text-zinc-300';
+        }
+        if (syncStatus) syncStatus.className = 'text-[10px] text-zinc-400 font-medium flex items-center gap-1.5 mt-1';
+        if (syncLabel) syncLabel.innerHTML = '<i class="fa-solid fa-hard-drive text-[9px]"></i> Local Only';
+        if (avatarContainer) {
+          avatarContainer.className = 'w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-surface-800 border border-zinc-700 text-zinc-300 flex items-center justify-center font-bold text-[11px] sm:text-xs shadow-sm overflow-hidden flex-shrink-0';
+          avatarContainer.innerHTML = '<i class="fa-solid fa-user text-[10px]"></i>';
+        }
+        signInBtn?.classList.remove('hidden');
+        signInBtn?.classList.add('flex');
+        logoutBtn?.classList.add('hidden');
+        logoutBtn?.classList.remove('flex');
       }
     }
 
@@ -3363,6 +3381,11 @@
 
     // Join Watch Party Modal Helpers
     function openHomePartyModal() {
+      if (!currentUser) {
+        showToast('<i class="fa-solid fa-user-lock text-amber-400"></i> Sign in to use Watch Together');
+        openAuthModal('login');
+        return;
+      }
       const m = document.getElementById('homeJoinPartyModal');
       if (!m) return;
       const err = document.getElementById('homePartyError');
