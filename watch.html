@@ -686,10 +686,10 @@
               <span id="watchPartyBtnCount" class="hidden px-1.5 py-0.2 rounded-full bg-brand-500 text-black font-heading font-black text-[10px]">1</span>
             </button>
 
-            <!-- Anime4K Upscaler Control (Shown only on Desktop & Android Clients) -->
-            <button id="anime4kBtn" type="button" onclick="openAnime4kModal()" class="hidden h-9 bg-surface-800 hover:bg-surface-750 border border-zinc-700/80 hover:border-brand-500/50 text-xs font-semibold px-3 rounded-xl text-zinc-300 hover:text-white transition cursor-pointer shadow-sm items-center gap-1.5 whitespace-nowrap flex-shrink-0" title="Anime4K Real-Time Upscaling">
+            <!-- Real-Time Upscaler Control -->
+            <button id="anime4kBtn" type="button" onclick="openAnime4kModal()" class="hidden h-9 bg-surface-800 hover:bg-surface-750 border border-zinc-700/80 hover:border-brand-500/50 text-xs font-semibold px-3 rounded-xl text-zinc-300 hover:text-white transition cursor-pointer shadow-sm items-center gap-1.5 whitespace-nowrap flex-shrink-0" title="Real-Time Video Upscaler">
               <i id="anime4kBtnIcon" class="fa-solid fa-wand-magic-sparkles text-[11px] text-zinc-400"></i>
-              <span id="anime4kBtnLabel">Anime4K</span>
+              <span id="anime4kBtnLabel">Upscaler</span>
               <span id="anime4kBtnDot" class="hidden w-1.5 h-1.5 rounded-full bg-brand-400"></span>
             </button>
           </div>
@@ -838,7 +838,7 @@
         <div class="w-9 h-9 rounded-xl bg-brand-500/15 border border-brand-500/35 text-brand-400 flex items-center justify-center text-sm flex-shrink-0">
           <i class="fa-solid fa-wand-magic-sparkles"></i>
         </div>
-        <h3 class="text-base font-heading font-black text-white">Anime4K</h3>
+        <h3 class="text-base font-heading font-black text-white">Upscaler</h3>
         <span id="a4kLivePill" class="hidden px-2 py-0.5 rounded-full text-[10px] font-heading font-extrabold uppercase tracking-wider bg-brand-500/15 border border-brand-500/35 text-brand-400">Active</span>
       </div>
 
@@ -846,7 +846,7 @@
       <div id="a4kBenchCard" class="rounded-2xl bg-surface-950/90 border border-zinc-800/90 p-3 space-y-2">
         <!-- Untested -->
         <div id="a4kBenchUntested" class="space-y-2.5 text-center">
-          <p class="text-xs text-zinc-400">Run a quick GPU test to unlock Anime4K.</p>
+          <p class="text-xs text-zinc-400">Run a quick GPU test to unlock the Upscaler.</p>
           <button type="button" onclick="runAnime4kBenchmark()" class="w-full bg-brand-500 hover:bg-brand-400 text-black font-heading font-bold py-2 px-4 rounded-xl text-xs transition shadow-lg shadow-brand-500/20 flex items-center justify-center gap-1.5">
             <i class="fa-solid fa-bolt"></i> Run GPU Test
           </button>
@@ -876,7 +876,7 @@
               <i class="fa-solid fa-rotate-right text-[10px]"></i> Re-test
             </button>
           </div>
-          <p id="a4kMetricsLine" class="text-[11px] text-zinc-400 truncate">A: — • A+A: —</p>
+          <p id="a4kMetricsLine" class="text-[11px] text-zinc-400 truncate">Standard: — • Ultra: —</p>
           <p id="a4kResultNote" class="hidden text-[11px] text-amber-400/90 leading-snug"></p>
         </div>
       </div>
@@ -889,55 +889,55 @@
         </button>
 
         <div class="space-y-1.5">
-          <div class="text-[10px] font-heading font-bold uppercase tracking-wider text-zinc-500 px-0.5">Fast</div>
+          <div class="text-[10px] font-heading font-bold uppercase tracking-wider text-zinc-500 px-0.5">Standard</div>
           <div class="grid grid-cols-3 gap-1.5">
             <button type="button" data-a4k-mode="mode_a" onclick="selectAnime4kMode('mode_a')" class="p-2.5 rounded-xl bg-surface-850 hover:bg-surface-800 border border-zinc-800 transition text-left disabled:opacity-40 disabled:cursor-not-allowed">
               <div class="flex items-center justify-between gap-1">
-                <span class="text-xs font-heading font-bold text-white">Mode A</span>
+                <span class="text-xs font-heading font-bold text-white">Crisp</span>
                 <i data-a4k-icon class="fa-solid fa-lock text-zinc-500 text-[10px]"></i>
               </div>
-              <div class="text-[10px] text-zinc-400 mt-0.5">Sharp</div>
+              <div class="text-[10px] text-zinc-400 mt-0.5">Sharper lines</div>
             </button>
             <button type="button" data-a4k-mode="mode_b" onclick="selectAnime4kMode('mode_b')" class="p-2.5 rounded-xl bg-surface-850 hover:bg-surface-800 border border-zinc-800 transition text-left disabled:opacity-40 disabled:cursor-not-allowed">
               <div class="flex items-center justify-between gap-1">
-                <span class="text-xs font-heading font-bold text-white">Mode B</span>
+                <span class="text-xs font-heading font-bold text-white">Balanced</span>
                 <i data-a4k-icon class="fa-solid fa-lock text-zinc-500 text-[10px]"></i>
               </div>
-              <div class="text-[10px] text-zinc-400 mt-0.5">Soft</div>
+              <div class="text-[10px] text-zinc-400 mt-0.5">Natural detail</div>
             </button>
             <button type="button" data-a4k-mode="mode_c" onclick="selectAnime4kMode('mode_c')" class="p-2.5 rounded-xl bg-surface-850 hover:bg-surface-800 border border-zinc-800 transition text-left disabled:opacity-40 disabled:cursor-not-allowed">
               <div class="flex items-center justify-between gap-1">
-                <span class="text-xs font-heading font-bold text-white">Mode C</span>
+                <span class="text-xs font-heading font-bold text-white">Smooth</span>
                 <i data-a4k-icon class="fa-solid fa-lock text-zinc-500 text-[10px]"></i>
               </div>
-              <div class="text-[10px] text-zinc-400 mt-0.5">Clean</div>
+              <div class="text-[10px] text-zinc-400 mt-0.5">Less noise</div>
             </button>
           </div>
         </div>
 
         <div class="space-y-1.5">
-          <div class="text-[10px] font-heading font-bold uppercase tracking-wider text-purple-400/80 px-0.5">HQ (4K)</div>
+          <div class="text-[10px] font-heading font-bold uppercase tracking-wider text-purple-400/80 px-0.5">Ultra</div>
           <div class="grid grid-cols-3 gap-1.5">
             <button type="button" data-a4k-mode="mode_aa" onclick="selectAnime4kMode('mode_aa')" class="p-2.5 rounded-xl bg-surface-850 hover:bg-surface-800 border border-zinc-800 transition text-left disabled:opacity-40 disabled:cursor-not-allowed">
               <div class="flex items-center justify-between gap-1">
-                <span class="text-xs font-heading font-bold text-white">Mode A+A</span>
+                <span class="text-xs font-heading font-bold text-white">Ultra Crisp</span>
                 <i data-a4k-icon class="fa-solid fa-lock text-zinc-500 text-[10px]"></i>
               </div>
-              <div class="text-[10px] text-zinc-400 mt-0.5">Ultra</div>
+              <div class="text-[10px] text-zinc-400 mt-0.5">Max sharpness</div>
             </button>
             <button type="button" data-a4k-mode="mode_bb" onclick="selectAnime4kMode('mode_bb')" class="p-2.5 rounded-xl bg-surface-850 hover:bg-surface-800 border border-zinc-800 transition text-left disabled:opacity-40 disabled:cursor-not-allowed">
               <div class="flex items-center justify-between gap-1">
-                <span class="text-xs font-heading font-bold text-white">Mode B+B</span>
+                <span class="text-xs font-heading font-bold text-white">Ultra Balanced</span>
                 <i data-a4k-icon class="fa-solid fa-lock text-zinc-500 text-[10px]"></i>
               </div>
-              <div class="text-[10px] text-zinc-400 mt-0.5">Balanced</div>
+              <div class="text-[10px] text-zinc-400 mt-0.5">Cinema detail</div>
             </button>
             <button type="button" data-a4k-mode="mode_ca" onclick="selectAnime4kMode('mode_ca')" class="p-2.5 rounded-xl bg-surface-850 hover:bg-surface-800 border border-zinc-800 transition text-left disabled:opacity-40 disabled:cursor-not-allowed">
               <div class="flex items-center justify-between gap-1">
-                <span class="text-xs font-heading font-bold text-white">Mode C+A</span>
+                <span class="text-xs font-heading font-bold text-white">Ultra Smooth</span>
                 <i data-a4k-icon class="fa-solid fa-lock text-zinc-500 text-[10px]"></i>
               </div>
-              <div class="text-[10px] text-zinc-400 mt-0.5">Clean+</div>
+              <div class="text-[10px] text-zinc-400 mt-0.5">Clean &amp; sharp</div>
             </button>
           </div>
         </div>
@@ -949,10 +949,10 @@
           <i class="fa-solid fa-chevron-down text-[9px] text-zinc-500"></i>
         </summary>
         <div class="pt-2 mt-2 border-t border-zinc-800/80 space-y-1.5 leading-snug">
-          <p><strong class="text-white">Mode A / A+A:</strong> Best for most modern 1080p anime &amp; heavily compressed streams. Strongest line sharpening &amp; restoration.</p>
-          <p><strong class="text-white">Mode B / B+B:</strong> Best for softer 720p/older anime or shows with fine film grain. Restores without over-sharpening.</p>
-          <p><strong class="text-white">Mode C / C+A:</strong> Best for already-clean 1080p/Blu-ray sources. Pure upscaling with minimal alteration.</p>
-          <p class="text-[10px] text-zinc-500 pt-0.5">Use <strong class="text-zinc-300">Fast</strong> on laptops/phones or battery; use <strong class="text-purple-300">HQ (4K)</strong> on strong GPUs for maximum clarity.</p>
+          <p><strong class="text-white">Crisp / Ultra Crisp:</strong> Best for most modern 1080p anime &amp; compressed streams. Strongest line sharpening &amp; restoration.</p>
+          <p><strong class="text-white">Balanced / Ultra Balanced:</strong> Best for softer 720p, older anime, or shows with fine film grain. Restores without over-sharpening.</p>
+          <p><strong class="text-white">Smooth / Ultra Smooth:</strong> Best for already-clean 1080p or Blu-ray sources. Pure upscaling with minimal alteration.</p>
+          <p class="text-[10px] text-zinc-500 pt-0.5">Use <strong class="text-zinc-300">Standard</strong> on laptops, phones, or battery; use <strong class="text-purple-300">Ultra</strong> on strong GPUs for maximum clarity.</p>
         </div>
       </details>
 
@@ -5918,13 +5918,13 @@
     }
 
     const A4K_PRESETS = {
-      off:     { short: 'Anime4K', label: 'Off',      tier: 0 },
-      mode_a:  { short: '4K A',    label: 'Mode A',   tier: 1 },
-      mode_b:  { short: '4K B',    label: 'Mode B',   tier: 1 },
-      mode_c:  { short: '4K C',    label: 'Mode C',   tier: 1 },
-      mode_aa: { short: '4K A+A',  label: 'Mode A+A', tier: 2 },
-      mode_bb: { short: '4K B+B',  label: 'Mode B+B', tier: 2 },
-      mode_ca: { short: '4K C+A',  label: 'Mode C+A', tier: 2 }
+      off:     { short: 'Upscaler',       label: 'Off',            tier: 0 },
+      mode_a:  { short: 'Crisp',          label: 'Crisp',          tier: 1 },
+      mode_b:  { short: 'Balanced',       label: 'Balanced',       tier: 1 },
+      mode_c:  { short: 'Smooth',         label: 'Smooth',         tier: 1 },
+      mode_aa: { short: 'Ultra Crisp',    label: 'Ultra Crisp',    tier: 2 },
+      mode_bb: { short: 'Ultra Balanced', label: 'Ultra Balanced', tier: 2 },
+      mode_ca: { short: 'Ultra Smooth',   label: 'Ultra Smooth',   tier: 2 }
     };
 
     function normalizeA4kMode(mode) {
@@ -5973,7 +5973,7 @@
         if (icon) icon.className = (a4kBench && a4kBench.tier === 0)
           ? 'fa-solid fa-lock text-[10px] text-zinc-500'
           : 'fa-solid fa-wand-magic-sparkles text-[11px] text-zinc-400';
-        if (label) label.innerText = 'Anime4K';
+        if (label) label.innerText = 'Upscaler';
         if (dot) dot.classList.add('hidden');
         if (livePill) livePill.classList.add('hidden');
       }
@@ -5998,7 +5998,7 @@
         if (metricsLine) {
           const aTxt = a4kBench.fastMs != null ? `${a4kBench.fastMs.toFixed(1)} ms` : '—';
           const aaTxt = a4kBench.hqMs != null ? `${a4kBench.hqMs.toFixed(1)} ms` : (a4kBench.tier >= 1 ? 'Locked' : '—');
-          metricsLine.innerText = `Mode A: ${aTxt} • Mode A+A: ${aaTxt}`;
+          metricsLine.innerText = `Standard: ${aTxt} • Ultra: ${aaTxt}`;
         }
         if (tierBadge) {
           if (a4kBench.tier === 2) {
@@ -6006,7 +6006,7 @@
             tierBadge.innerHTML = '<i class="fa-solid fa-circle-check text-[9px]"></i> All Unlocked';
           } else if (a4kBench.tier === 1) {
             tierBadge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-heading font-extrabold uppercase tracking-wider bg-amber-500/15 border border-amber-500/35 text-amber-400';
-            tierBadge.innerHTML = '<i class="fa-solid fa-circle-check text-[9px]"></i> Fast Only';
+            tierBadge.innerHTML = '<i class="fa-solid fa-circle-check text-[9px]"></i> Standard Only';
           } else {
             tierBadge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-heading font-extrabold uppercase tracking-wider bg-red-500/15 border border-red-500/35 text-red-400';
             tierBadge.innerHTML = '<i class="fa-solid fa-shield-halved text-[9px]"></i> GPU Locked';
@@ -6173,8 +6173,8 @@
       const footer = document.getElementById('a4kStatusFooter');
       if (footer) {
         footer.innerText = mode === 'off'
-          ? 'Anime4K off.'
-          : `Anime4K ${A4K_PRESETS[mode].label} active (GPU Edge-Restore).`;
+          ? 'Upscaler off.'
+          : `Upscaler (${A4K_PRESETS[mode].label}) active.`;
       }
     }
 
@@ -6195,7 +6195,7 @@
       const footer = document.getElementById('a4kStatusFooter');
       if (footer) {
         footer.innerText = normalized === 'off'
-          ? 'Anime4K off.'
+          ? 'Upscaler off.'
           : `Applying ${lbl}...`;
       }
 
@@ -6203,8 +6203,8 @@
       a4kLastSyncAt = 0;
       syncAnime4kToActiveFrame(turningOnFromOff);
       showToast(normalized === 'off'
-        ? '<i class="fa-solid fa-wand-magic-sparkles text-zinc-400"></i> Anime4K off'
-        : `<i class="fa-solid fa-wand-magic-sparkles text-brand-400"></i> Anime4K ${lbl} enabled`);
+        ? '<i class="fa-solid fa-wand-magic-sparkles text-zinc-400"></i> Upscaler off'
+        : `<i class="fa-solid fa-wand-magic-sparkles text-brand-400"></i> Upscaler: ${lbl}`);
     }
 
     function notifyNativeAnime4kMode(mode) {
@@ -6227,7 +6227,7 @@
         a4kEngineConfirmedActive = true;
         clearTimeout(a4kFallbackTimer);
         applyFallbackIframeFilter('off');
-        if (footer) footer.innerText = data.detail || 'Anime4K WebGL active.';
+        if (footer) footer.innerText = `Upscaler (${A4K_PRESETS[anime4kMode]?.label || 'Active'}) active on GPU.`;
       } else if (st === 'stepdown_fast') {
         const nextMode = normalizeA4kMode(data.mode || 'mode_a');
         anime4kMode = nextMode;
@@ -6235,7 +6235,7 @@
         notifyNativeAnime4kMode(nextMode);
         updateAnime4kUI();
         const nextLbl = A4K_PRESETS[nextMode].label;
-        if (footer) footer.innerText = data.detail || `Stepped down to ${nextLbl}.`;
+        if (footer) footer.innerText = `Stepped down to ${nextLbl} for smooth playback.`;
         showToast(`<i class="fa-solid fa-gauge-high text-amber-400"></i> Stepped down to ${nextLbl} for smooth playback`);
       } else if (st === 'auto_disabled' || st === 'context_lost') {
         anime4kMode = 'off';
@@ -6245,8 +6245,8 @@
         notifyNativeAnime4kMode('off');
         applyFallbackIframeFilter('off');
         updateAnime4kUI();
-        if (footer) footer.innerText = data.detail || 'Anime4K auto-disabled to prevent lag.';
-        showToast('<i class="fa-solid fa-triangle-exclamation text-amber-400"></i> Anime4K auto-paused to prevent lag on this device');
+        if (footer) footer.innerText = 'Upscaler auto-disabled to prevent lag.';
+        showToast('<i class="fa-solid fa-triangle-exclamation text-amber-400"></i> Upscaler auto-paused to prevent lag on this device');
       } else if (st === 'off') {
         a4kEngineConfirmedActive = false;
         clearTimeout(a4kFallbackTimer);
@@ -6300,7 +6300,7 @@
       // Prefer real WebGPU Anime4K v4 CNN benchmark (ModeA & ModeAA) when WebGPU is available
       if (navigator.gpu) {
         try {
-          setProgress(12, 'Loading Anime4K v4 WebGPU CNN...', 'Fetching Mode A & Mode A+A compute shaders...');
+          setProgress(12, 'Loading WebGPU upscaler...', 'Preparing Standard & Ultra compute shaders...');
           let lib = (window.__WW_A4K_LIB__ && window.__WW_A4K_LIB__.ModeA && window.__WW_A4K_LIB__.ModeAA) ? window.__WW_A4K_LIB__ : null;
           if (!lib) {
             for (const url of ['https://cdn.jsdelivr.net/npm/anime4k-webgpu/+esm', 'https://esm.sh/anime4k-webgpu?bundle']) {
@@ -6317,7 +6317,7 @@
             if (/swiftshader|llvmpipe|softpipe|basic render driver|software/i.test(gpuLabel)) {
               finishBench({
                 tier: 0, gpu: gpuLabel, fastMs: null, hqMs: null,
-                reason: 'Locked: Software CPU renderer detected. Running Anime4K CNN without a hardware GPU would cause severe lag.'
+                reason: 'Locked: Software CPU renderer detected. Running the Upscaler without a hardware GPU would cause severe lag.'
               });
               return;
             }
@@ -6374,32 +6374,32 @@
 
             try {
               const aInW = isMobileClient ? 960 : 1280, aInH = isMobileClient ? 540 : 720;
-              const s1 = await runWebGpuStage(lib.ModeA, aInW, aInH, 1920, 1080, 12, 16, 42, 'Stage 1/2: Testing Mode A (WebGPU CNN)...');
+              const s1 = await runWebGpuStage(lib.ModeA, aInW, aInH, 1920, 1080, 12, 16, 42, 'Stage 1/2: Testing Standard tier (WebGPU)...');
               if (s1.aborted || s1.median > 28.0) {
                 try { device.destroy(); } catch (_) {}
                 finishBench({
                   tier: 0, gpu: `${gpuLabel} (WebGPU)`, fastMs: s1.median, hqMs: null,
                   reason: s1.aborted
-                    ? 'Locked: WebGPU CNN test aborted early to protect your device from lag or crashing.'
-                    : `Locked: Mode A CNN took ${s1.median.toFixed(1)} ms/frame (needs <= 28 ms for smooth 24fps anime).`
+                    ? 'Locked: WebGPU test aborted early to protect your device from lag or crashing.'
+                    : `Locked: Standard tier took ${s1.median.toFixed(1)} ms/frame (needs <= 28 ms for smooth 24fps playback).`
                 });
                 return;
               }
 
               if (s1.median <= 20.0) {
                 const aaInW = isMobileClient ? 1280 : 1280, aaInH = isMobileClient ? 720 : 720;
-                const s2 = await runWebGpuStage(lib.ModeAA, aaInW, aaInH, 2560, 1440, 10, 58, 42, 'Stage 2/2: Testing Mode A+A (WebGPU CNN ×2)...');
+                const s2 = await runWebGpuStage(lib.ModeAA, aaInW, aaInH, 2560, 1440, 10, 58, 42, 'Stage 2/2: Testing Ultra tier (WebGPU)...');
                 try { device.destroy(); } catch (_) {}
                 if (!s2.aborted && s2.median <= 32.0) {
                   finishBench({
                     tier: 2, gpu: `${gpuLabel} (WebGPU)`, fastMs: s1.median, hqMs: s2.median,
-                    reason: 'Your GPU passed both WebGPU CNN tiers! Real Mode A and Mode A+A are unlocked across all streams.'
+                    reason: 'Your GPU passed both tiers! Standard and Ultra presets are unlocked.'
                   });
                   return;
                 }
                 finishBench({
                   tier: 1, gpu: `${gpuLabel} (WebGPU)`, fastMs: s1.median, hqMs: s2.median,
-                  reason: `Mode A (CNN) is unlocked! Mode A+A stays locked (${s2.median.toFixed(1)} ms/frame) to prevent frame drops.`
+                  reason: `Standard presets are unlocked! Ultra stays locked (${s2.median.toFixed(1)} ms/frame) to prevent frame drops.`
                 });
                 return;
               }
@@ -6407,7 +6407,7 @@
               try { device.destroy(); } catch (_) {}
               finishBench({
                 tier: 1, gpu: `${gpuLabel} (WebGPU)`, fastMs: s1.median, hqMs: null,
-                reason: 'Mode A (CNN) is unlocked! Mode A+A stays locked on this GPU to keep playback smooth.'
+                reason: 'Standard presets are unlocked! Ultra stays locked on this GPU to keep playback smooth.'
               });
               return;
             } catch (_) {
@@ -6456,7 +6456,7 @@
         cleanupGl();
         finishBench({
           tier: 0, gpu: gpuRenderer, fastMs: null, hqMs: null,
-          reason: 'Locked: Software CPU renderer detected. Running Anime4K without a hardware GPU would cause severe lag.'
+          reason: 'Locked: Software CPU renderer detected. Running the Upscaler without a hardware GPU would cause severe lag.'
         });
         return;
       }
@@ -6494,7 +6494,7 @@
         cleanupGl();
         finishBench({
           tier: 0, gpu: gpuRenderer, fastMs: null, hqMs: null,
-          reason: 'Locked: GPU failed to compile Anime4K GLSL shaders.'
+          reason: 'Locked: GPU failed to compile upscaler shaders.'
         });
         return;
       }
@@ -6611,7 +6611,7 @@
         const fastProcW = isMobileClient ? 960 : 1280;
         const fastProcH = isMobileClient ? 540 : 720;
         const fastOutW = 1920, fastOutH = 1080;
-        const stage1 = await benchStage(false, fastProcW, fastProcH, fastOutW, fastOutH, 16, 12, 46, 'Stage 1/2: Testing Mode A (Fast)...');
+        const stage1 = await benchStage(false, fastProcW, fastProcH, fastOutW, fastOutH, 16, 12, 46, 'Stage 1/2: Testing Standard tier...');
 
         if (stage1.aborted || stage1.median > 24.0) {
           cleanupGl();
@@ -6622,18 +6622,18 @@
             hqMs: null,
             reason: stage1.aborted
               ? 'Locked: Benchmark aborted early to protect your device from lag or crashing.'
-              : `Locked: Mode A took ${stage1.median.toFixed(1)} ms/frame (needs <= 24 ms for smooth 24fps anime with safe headroom).`
+              : `Locked: Standard tier took ${stage1.median.toFixed(1)} ms/frame (needs <= 24 ms for smooth 24fps playback with safe headroom).`
           });
           return;
         }
 
-        // Stage 2: Mode B (HQ) benchmark (only run if Stage 1 had strong headroom <= 18ms)
+        // Stage 2: Ultra tier benchmark (only run if Stage 1 had strong headroom <= 18ms)
         if (stage1.median <= 18.0) {
           const hqProcW = isMobileClient ? 1280 : 1920;
           const hqProcH = isMobileClient ? 720 : 1080;
           const hqOutW = isMobileClient ? 2560 : 2560;
           const hqOutH = isMobileClient ? 1440 : 1440;
-          const stage2 = await benchStage(true, hqProcW, hqProcH, hqOutW, hqOutH, 12, 58, 42, 'Stage 2/2: Testing Mode B (HQ)...');
+          const stage2 = await benchStage(true, hqProcW, hqProcH, hqOutW, hqOutH, 12, 58, 42, 'Stage 2/2: Testing Ultra tier...');
 
           cleanupGl();
           if (!stage2.aborted && stage2.median <= 26.0) {
@@ -6642,7 +6642,7 @@
               gpu: gpuRenderer,
               fastMs: stage1.median,
               hqMs: stage2.median,
-              reason: 'Your GPU passed both tiers with plenty of headroom. Mode A (Fast) and Mode B (HQ) are unlocked!'
+              reason: 'Your GPU passed both tiers with plenty of headroom. Standard and Ultra presets are unlocked!'
             });
             return;
           } else {
@@ -6651,7 +6651,7 @@
               gpu: gpuRenderer,
               fastMs: stage1.median,
               hqMs: stage2.median,
-              reason: `Mode A (Fast) is unlocked! Mode B (HQ) stays locked (${stage2.median.toFixed(1)} ms/frame) to prevent frame drops.`
+              reason: `Standard presets are unlocked! Ultra stays locked (${stage2.median.toFixed(1)} ms/frame) to prevent frame drops.`
             });
             return;
           }
@@ -6663,7 +6663,7 @@
           gpu: gpuRenderer,
           fastMs: stage1.median,
           hqMs: null,
-          reason: 'Mode A (Fast) is unlocked! Mode B (HQ) stays locked on this GPU to keep playback smooth.'
+          reason: 'Standard presets are unlocked! Ultra stays locked on this GPU to keep playback smooth.'
         });
       } catch (err) {
         cleanupGl();

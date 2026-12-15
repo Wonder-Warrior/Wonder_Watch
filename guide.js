@@ -102,7 +102,7 @@
                 <span class="text-[11px] font-bold text-white">Direct Video Files</span>
               </div>
               <p class="text-[11px] text-zinc-400 leading-relaxed">
-                Select this mode when your source URL points directly to a media file (<code class="text-brand-300">.mp4</code>, <code class="text-brand-300">.webm</code>, <code class="text-brand-300">.mkv</code>, or <code class="text-brand-300">.m3u8</code>). Enables WonderWatch's Cinema Player with <strong class="text-zinc-200">Opening &amp; Ending Skip</strong>, <code class="text-zinc-200">.vtt/.srt</code> subtitles, playback speed, and Anime4K.
+                Select this mode when your source URL points directly to a media file (<code class="text-brand-300">.mp4</code>, <code class="text-brand-300">.webm</code>, <code class="text-brand-300">.mkv</code>, or <code class="text-brand-300">.m3u8</code>). Enables WonderWatch's Cinema Player with <strong class="text-zinc-200">Opening &amp; Ending Skip</strong>, <code class="text-zinc-200">.vtt/.srt</code> subtitles, playback speed, and the real-time Upscaler.
               </p>
             </div>
 
