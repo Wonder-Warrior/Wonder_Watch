@@ -624,7 +624,6 @@
                 <span id="animeSubInfo" class="text-brand-400 font-bold">Episode 1</span>
                 <span>•</span>
                 <span id="qualityIndicatorBadge" class="bg-brand-500/15 border border-brand-500/30 text-brand-400 text-[10px] font-black uppercase px-2 py-0.5 rounded">BYOS</span>
-                <span id="detectedSkipPill" class="hidden inline-flex items-center gap-1 bg-sky-500/12 border border-sky-500/30 text-sky-300 text-[10px] font-mono font-bold px-2 py-0.5 rounded" title="Detected Opening &amp; Ending timestamps via AniSkip"></span>
               </div>
             </div>
 
@@ -3221,23 +3220,9 @@
 
     function renderCinemaSkipMarkers() {
       const wrap = document.getElementById('cinemaSkipMarkers');
-      const pill = document.getElementById('detectedSkipPill');
       const dur = (byosVideoPlayer && Number.isFinite(byosVideoPlayer.duration) && byosVideoPlayer.duration > 0)
         ? byosVideoPlayer.duration
         : (rpcDurationSec > 0 ? rpcDurationSec : 0);
-
-      if (pill) {
-        if (!currentSkipSegments.length) {
-          pill.classList.add('hidden');
-          pill.innerText = '';
-        } else {
-          const parts = currentSkipSegments.map(s =>
-            `${s.kind === 'op' ? 'OP' : 'ED'} ${formatClock(s.startTime)}–${formatClock(s.endTime)}`
-          );
-          pill.innerText = parts.join(' • ');
-          pill.classList.remove('hidden');
-        }
-      }
 
       if (!wrap) return;
       if (!currentSkipSegments.length || dur <= 0) {
