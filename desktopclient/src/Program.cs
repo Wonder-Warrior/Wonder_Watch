@@ -874,13 +874,28 @@ namespace WonderWatchDesktop
             catch { }
         }
 
-        private void ApplyAnime4kToFrame(CoreWebView2Frame frame, string mode)
+        private async void ApplyAnime4kToFrame(CoreWebView2Frame frame, string mode)
         {
             if (frame == null) return;
             try
             {
                 if (frame.IsDestroyed() != 0) return;
-                frame.ExecuteScriptAsync(Anime4kEngine.GetApplyScript(mode));
+                string safeMode = Anime4kEngine.NormalizeMode(mode);
+                if (safeMode != "off")
+                {
+                    string probe = await frame.ExecuteScriptAsync("(function(){if(window.__WW_A4K_LIB__)return 'OK';var v=document.querySelector('video');return (v&&v.offsetWidth>16&&v.offsetHeight>16)?'NEED':'NO';})()");
+                    if (frame.IsDestroyed() != 0) return;
+                    if (probe != null && probe.Trim('"') == "NEED")
+                    {
+                        string libJs = Anime4kEngine.GetWebGpuLibScript();
+                        if (!string.IsNullOrEmpty(libJs))
+                        {
+                            await frame.ExecuteScriptAsync(libJs);
+                            if (frame.IsDestroyed() != 0) return;
+                        }
+                    }
+                }
+                await frame.ExecuteScriptAsync(Anime4kEngine.GetApplyScript(safeMode));
             }
             catch { }
         }
@@ -952,7 +967,7 @@ namespace WonderWatchDesktop
             catch { }
         }
 
-        private void ApplyAnime4kToAllFrames(string mode)
+        private async void ApplyAnime4kToAllFrames(string mode)
         {
             string safeMode = Anime4kEngine.NormalizeMode(mode);
             anime4kMode = safeMode;
@@ -969,8 +984,23 @@ namespace WonderWatchDesktop
             {
                 if (webView != null && webView.CoreWebView2 != null)
                 {
-                    webView.CoreWebView2.ExecuteScriptAsync(Anime4kEngine.GetApplyScript(safeMode));
-                    webView.CoreWebView2.ExecuteScriptAsync("(function(){var f=document.getElementById('playerFrame');if(f&&!f.classList.contains('hidden')&&f.contentWindow){try{f.contentWindow.postMessage({source:'wonderwatch_a4k',mode:'" + safeMode + "'},'*');}catch(_){}}})();");
+                    // Only inject and activate Anime4K on top-level watch.html when <video id="byosVideoPlayer"> is visibly active
+                    string topProbe = await webView.CoreWebView2.ExecuteScriptAsync("(function(){var v=document.getElementById('byosVideoPlayer');var vis=!!(v&&!v.classList.contains('hidden')&&v.offsetWidth>16&&v.offsetHeight>16);if(!vis)return 'HIDDEN';return window.__WW_A4K_LIB__?'OK':'NEED';})()");
+                    if (IsDisposed || webView.CoreWebView2 == null) return;
+                    string topState = topProbe != null ? topProbe.Trim('"') : "HIDDEN";
+                    if (safeMode != "off" && topState == "NEED")
+                    {
+                        string libJs = Anime4kEngine.GetWebGpuLibScript();
+                        if (!string.IsNullOrEmpty(libJs))
+                        {
+                            await webView.CoreWebView2.ExecuteScriptAsync(libJs);
+                            if (IsDisposed || webView.CoreWebView2 == null) return;
+                        }
+                    }
+                    string topMode = (topState == "HIDDEN") ? "off" : safeMode;
+                    await webView.CoreWebView2.ExecuteScriptAsync(Anime4kEngine.GetApplyScript(topMode));
+                    if (IsDisposed || webView.CoreWebView2 == null) return;
+                    await webView.CoreWebView2.ExecuteScriptAsync("(function(){var f=document.getElementById('playerFrame');if(f&&!f.classList.contains('hidden')&&f.contentWindow){try{f.contentWindow.postMessage({source:'wonderwatch_a4k',mode:'" + safeMode + "'},'*');}catch(_){}}})();");
                 }
             }
             catch { }

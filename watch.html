@@ -2030,6 +2030,7 @@
     let activeSubtitleName = '';
     let activeVaultRecord = null;
     let vaultedEpisodeSet = new Set();
+    let vaultedEpisodeNames = new Map();
     let userForcedTemplateForSession = false;
     let activeHlsInstance = null;
     let lastResolvedUrl = '';
@@ -2417,14 +2418,28 @@
         }
       }
 
-      items.push(`
-        <button type="button" onclick="closeAllCustomDropdowns(); triggerLocalFilePicker();" class="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between gap-2 transition ${
-          isLocalSel ? 'bg-brand-500/15 text-brand-400' : 'text-zinc-300 hover:bg-surface-800 hover:text-white'
-        }">
-          <span class="inline-flex items-center gap-2 truncate"><i class="fa-solid fa-folder-open text-[11px] text-brand-400"></i> ${isLocalSel ? escapeHtml(activeLocalFileName || 'Local Video File') : 'Store Local Episode File...'}</span>
-          <i class="fa-solid fa-check text-[10px] flex-shrink-0 ${isLocalSel ? '' : 'opacity-0'}"></i>
-        </button>
-      `);
+      const savedLocalLabel = (isLocalSel && activeLocalFileName)
+        || vaultedEpisodeNames.get(currentEpisode)
+        || activeLocalFileName
+        || `Local Episode ${currentEpisode}`;
+
+      if (hasSavedLocal) {
+        items.push(`
+          <button type="button" onclick="closeAllCustomDropdowns(); selectSavedLocalEpisodeSource();" class="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between gap-2 transition ${
+            isLocalSel ? 'bg-brand-500/15 text-brand-400' : 'text-zinc-300 hover:bg-surface-800 hover:text-white'
+          }">
+            <span class="inline-flex items-center gap-2 truncate"><i class="fa-solid fa-folder-open text-[11px] text-brand-400"></i> ${escapeHtml(savedLocalLabel)}</span>
+            <i class="fa-solid fa-check text-[10px] flex-shrink-0 ${isLocalSel ? '' : 'opacity-0'}"></i>
+          </button>
+        `);
+      } else {
+        items.push(`
+          <button type="button" onclick="closeAllCustomDropdowns(); triggerLocalFilePicker();" class="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between gap-2 transition text-zinc-300 hover:bg-surface-800 hover:text-white">
+            <span class="inline-flex items-center gap-2 truncate"><i class="fa-solid fa-folder-open text-[11px] text-brand-400"></i> Store Local Episode File...</span>
+            <i class="fa-solid fa-check text-[10px] flex-shrink-0 opacity-0"></i>
+          </button>
+        `);
+      }
 
       const ytTrailerId = getOfficialYouTubeTrailerId();
       if (ytTrailerId) {
@@ -2745,11 +2760,21 @@
       loadPlayer();
     }
 
+    function selectSavedLocalEpisodeSource() {
+      playSoundCue('click');
+      userForcedTemplateForSession = false;
+      activePlaybackMode = 'local';
+      closeAllCustomDropdowns();
+      updateMediaSourceDropdownUI();
+      loadPlayer();
+    }
+
     async function refreshAnimeVaultIndex() {
       if (!window.WWLocalVault) return;
       try {
         const rows = await window.WWLocalVault.listAnimeVaultEpisodes(animeId);
         vaultedEpisodeSet = new Set(rows.map(r => Number(r.episode)));
+        vaultedEpisodeNames = new Map(rows.map(r => [Number(r.episode), String(r.name || '')]));
         renderEpisodes();
         updateMediaSourceDropdownUI();
       } catch (_) {}
@@ -2859,6 +2884,7 @@
             });
           }
           vaultedEpisodeSet.add(currentEpisode);
+          vaultedEpisodeNames.set(currentEpisode, String(file.name || 'Local Video'));
           renderEpisodes();
         } catch (_) {}
       }
@@ -2907,6 +2933,7 @@
       playSoundCue('unfav');
       await window.WWLocalVault.deleteEpisodeRecord(animeId, currentEpisode);
       vaultedEpisodeSet.delete(currentEpisode);
+      vaultedEpisodeNames.delete(currentEpisode);
       activeVaultRecord = null;
       releaseLocalVideoUrl();
       releaseSubtitleUrl();
@@ -3435,6 +3462,8 @@
     function resetPlayerSurfaces() {
       destroyActiveHls();
       clearTimeout(playerSkeletonTimer);
+      clearTimeout(cinemaIdleTimer);
+      clearTimeout(cinemaFeedbackTimer);
       hidePlayerSkeleton();
       rpcDurationSec = 0;
       document.getElementById('byosEmptyState')?.classList.add('hidden');
@@ -3442,12 +3471,24 @@
       document.getElementById('vaultPermissionState')?.classList.add('hidden');
       document.getElementById('youtubeThemeState')?.classList.add('hidden');
       document.getElementById('cinemaControls')?.classList.add('hidden');
+      const fbBadge = document.getElementById('cinemaFeedbackBadge');
+      if (fbBadge) { fbBadge.classList.add('hidden'); fbBadge.classList.remove('flex'); }
       hideSkipOverlay();
+      // Tear down any top-level Anime4K canvas overlay before switching surfaces so a frozen local-video frame cannot cover an iframe source
+      if (typeof window.__wwSetAnime4kMode === 'function') {
+        try { window.__wwSetAnime4kMode('off'); } catch (_) {}
+      }
+      const vp = document.getElementById('playerViewport');
+      if (vp) {
+        vp.querySelectorAll('canvas[data-ww-anime4k]').forEach(c => { try { c.remove(); } catch (_) {} });
+      }
       if (byosVideoPlayer) {
+        byosVideoPlayer.classList.add('hidden');
         try { byosVideoPlayer.pause(); } catch (_) {}
         byosVideoPlayer.removeAttribute('src');
+        byosVideoPlayer.style.removeProperty('opacity');
+        byosVideoPlayer.style.removeProperty('filter');
         try { byosVideoPlayer.load(); } catch (_) {}
-        byosVideoPlayer.classList.add('hidden');
       }
       const frame = document.getElementById('playerFrame');
       if (frame) {
@@ -5916,9 +5957,10 @@
         localStorage.setItem(LS_A4K_MODE, mode);
       }
 
-      // Direct top-level Anime4K engine hook when playing via HTML5/HLS <video id="byosVideoPlayer">
+      // Only run top-level Anime4K when <video id="byosVideoPlayer"> is visibly active; disable top-level canvas for iframe sources
+      const isDirectVideoVisible = Boolean(byosVideoPlayer && !byosVideoPlayer.classList.contains('hidden'));
       if (typeof window.__wwSetAnime4kMode === 'function') {
-        try { window.__wwSetAnime4kMode(mode); } catch (_) {}
+        try { window.__wwSetAnime4kMode(isDirectVideoVisible ? mode : 'off'); } catch (_) {}
       }
 
       const isDesktop = Boolean(window.chrome && window.chrome.webview && typeof window.chrome.webview.postMessage === 'function');
