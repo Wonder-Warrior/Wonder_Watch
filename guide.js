@@ -37,7 +37,7 @@
           </div>
           <div>
             <h3 class="text-base sm:text-lg font-heading font-black text-white leading-tight">How WonderWatch Works</h3>
-            <p class="text-[11px] sm:text-xs text-zinc-400">Your personal anime vault, tracker, cinema player &amp; sync room — in plain English</p>
+            <p class="text-[11px] sm:text-xs text-zinc-400">Personal anime library, media player, and synchronized watch rooms</p>
           </div>
         </div>
 
@@ -87,7 +87,7 @@
               </div>
               <h4 class="font-heading font-black text-white text-xs">3. Official YouTube</h4>
               <p class="text-[11px] text-zinc-400 leading-relaxed">
-                Watch official <strong class="text-zinc-200">Trailers</strong>, <strong class="text-zinc-200">Opening (OP)</strong>, and <strong class="text-zinc-200">Outro (ED)</strong> themes from YouTube directly from the source dropdown or theme cards below the player.
+                Watch official <strong class="text-zinc-200">Trailers</strong>, <strong class="text-zinc-200">Opening (OP)</strong>, and <strong class="text-zinc-200">Ending (ED)</strong> themes from YouTube directly via the source menu or theme cards below the player.
               </p>
             </div>
           </div>
@@ -102,7 +102,7 @@
                 <span class="text-[11px] font-bold text-white">Direct Video Files</span>
               </div>
               <p class="text-[11px] text-zinc-400 leading-relaxed">
-                Pick this when your link points straight to a video file (<code class="text-brand-300">.mp4</code>, <code class="text-brand-300">.webm</code>, <code class="text-brand-300">.mkv</code>, or <code class="text-brand-300">.m3u8</code>). You get WonderWatch's custom Cinema Player with <strong class="text-zinc-200">Auto OP/ED Skip</strong>, <code class="text-zinc-200">.vtt/.srt</code> subtitles, speed controls, and Anime4K.
+                Select this mode when your source URL points directly to a media file (<code class="text-brand-300">.mp4</code>, <code class="text-brand-300">.webm</code>, <code class="text-brand-300">.mkv</code>, or <code class="text-brand-300">.m3u8</code>). Enables WonderWatch's Cinema Player with <strong class="text-zinc-200">Opening &amp; Ending Skip</strong>, <code class="text-zinc-200">.vtt/.srt</code> subtitles, playback speed, and Anime4K.
               </p>
             </div>
 
@@ -112,7 +112,7 @@
                 <span class="text-[11px] font-bold text-white">Web Player Pages</span>
               </div>
               <p class="text-[11px] text-zinc-400 leading-relaxed">
-                Pick this when your link is a <strong class="text-zinc-200">web page with its own built-in player</strong> — like a Jellyfin/Plex web UI, personal Google Drive <code class="text-sky-300">/preview</code>, PeerTube/Vimeo <code class="text-sky-300">/embed</code>, or official YouTube embed. Or leave it on <strong class="text-zinc-200">Auto Detect</strong>!
+                Select this mode when your source is a <strong class="text-zinc-200">web page with its own built-in player</strong>, such as a Jellyfin/Plex web interface, personal cloud <code class="text-sky-300">/preview</code>, PeerTube/Vimeo <code class="text-sky-300">/embed</code>, or official YouTube embed. Leave on <strong class="text-zinc-200">Auto Detect</strong> when unsure.
               </p>
             </div>
           </div>
@@ -141,9 +141,9 @@
               <i class="fa-solid fa-forward-fast"></i>
             </div>
             <div class="space-y-1">
-              <h4 class="font-heading font-bold text-white">Automatic Opening (OP) &amp; Outro (ED) Detection</h4>
+              <h4 class="font-heading font-bold text-white">Automatic Opening (OP) &amp; Ending (ED) Detection</h4>
               <p class="text-[11px] text-zinc-400 leading-relaxed">
-                WonderWatch fetches exact community OP &amp; ED timestamps via AniSkip (and reads embedded video chapters). Colored markers appear on your scrub bar and a <strong class="text-zinc-200">Skip Opening / Skip Outro</strong> button pops up automatically (press <kbd class="px-1.5 py-0.5 rounded bg-surface-800 border border-zinc-700 text-zinc-200 font-mono text-[10px]">S</kbd> or enable <strong class="text-zinc-200">Auto-Skip OP &amp; ED</strong> in Settings).
+                WonderWatch retrieves community Opening &amp; Ending timestamps via AniSkip (with embedded video chapter fallback). Markers appear on the timeline alongside a <strong class="text-zinc-200">Skip Opening / Skip Ending</strong> button (shortcut <kbd class="px-1.5 py-0.5 rounded bg-surface-800 border border-zinc-700 text-zinc-200 font-mono text-[10px]">S</kbd>, or enable <strong class="text-zinc-200">Auto-Skip Opening &amp; Ending</strong> in Settings).
               </p>
             </div>
           </div>
@@ -175,7 +175,7 @@
 
         <div class="flex items-center justify-end pt-1">
           <button type="button" id="wwGuideDoneBtn" class="px-4 py-2 rounded-xl bg-brand-500 hover:bg-brand-400 text-black font-heading font-bold text-xs transition shadow-lg shadow-brand-500/20">
-            Got It
+            Close
           </button>
         </div>
       </div>

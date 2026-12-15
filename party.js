@@ -4179,7 +4179,7 @@
         <summary class="cursor-pointer select-none text-zinc-500 hover:text-zinc-300 transition">Advanced: Force sync anyway</summary>
         <div class="mt-2 p-2.5 rounded-xl bg-surface-950/90 border border-zinc-800 space-y-2">
           <p class="text-[10px] text-zinc-400 leading-relaxed">
-            <strong class="text-amber-300">Warning:</strong> Forcing sync across mismatched sources or durations may cause persistent timestamp drift, out-of-sync scenes (different intros, recaps, or cuts), seeking past the end of your video, or repeated buffering loops.
+            <strong class="text-amber-300">Warning:</strong> Forcing sync across mismatched sources or durations may cause persistent timestamp drift, out-of-sync scenes (different openings, recaps, or cuts), seeking past the end of your video, or repeated buffering loops.
           </p>
           <button type="button" onclick="window.WWParty.enableForceSyncOverride()" class="w-full py-1.5 px-3 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-200 font-heading font-bold text-[10px] transition">
             I Understand — Enable Force Sync Anyway

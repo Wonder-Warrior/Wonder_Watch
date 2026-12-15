@@ -503,7 +503,7 @@
             </div>
           </div>
 
-          <!-- Official YouTube Opening / Outro Theme Launcher Overlay (when no direct YouTube video ID is linked yet) -->
+          <!-- YouTube Opening / Ending Theme Fallback -->
           <div id="youtubeThemeState" class="hidden absolute inset-0 z-15 bg-gradient-to-br from-surface-900 via-surface-950 to-black rounded-none sm:rounded-3xl flex flex-col items-center justify-center text-center p-3.5 sm:p-8 overflow-y-auto">
             <div class="max-w-md w-full space-y-2.5 sm:space-y-3.5">
               <div class="hidden sm:flex w-12 h-12 rounded-2xl bg-red-500/15 border border-red-500/35 text-red-400 items-center justify-center mx-auto text-lg shadow-lg shadow-red-500/15">
@@ -514,18 +514,18 @@
                   <i class="fa-brands fa-youtube text-[9px]"></i> Opening Theme (YouTube)
                 </span>
                 <h3 id="ytThemeSongTitle" class="text-sm sm:text-base font-heading font-black text-white line-clamp-2">Opening Theme</h3>
-                <p id="ytThemeSongSub" class="text-[11px] text-zinc-400 line-clamp-1">Open on YouTube or paste any official YouTube link below to play inside WonderWatch.</p>
+                <p id="ytThemeSongSub" class="text-[11px] text-zinc-400 line-clamp-1">Open on YouTube or enter an official YouTube source URL to play directly in the player.</p>
               </div>
               <div class="flex flex-wrap items-center justify-center gap-2">
                 <a id="ytThemeSearchLink" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" class="bg-red-600 hover:bg-red-500 text-white font-heading font-bold px-3.5 py-2 rounded-xl text-[11px] sm:text-xs transition shadow-lg shadow-red-600/25 inline-flex items-center gap-1.5">
-                  <i class="fa-brands fa-youtube"></i> Find on YouTube
+                  <i class="fa-brands fa-youtube"></i> Search on YouTube
                 </a>
                 <button type="button" onclick="returnToPrimaryMediaSource()" class="bg-surface-800 hover:bg-surface-750 border border-zinc-700/80 text-zinc-200 font-semibold px-3 py-2 rounded-xl text-[11px] sm:text-xs transition inline-flex items-center gap-1.5">
                   <i class="fa-solid fa-arrow-left text-[10px]"></i> Back to Episode
                 </button>
               </div>
               <form onsubmit="handleSaveCustomYtTheme(event)" class="flex items-center gap-1.5 pt-1">
-                <input id="ytThemeCustomUrlInput" type="url" placeholder="Paste official YouTube link to embed & save..." class="flex-1 min-w-0 bg-surface-900 border border-zinc-700/80 focus:border-red-500 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none">
+                <input id="ytThemeCustomUrlInput" type="url" placeholder="Paste official YouTube URL to play and save..." class="flex-1 min-w-0 bg-surface-900 border border-zinc-700/80 focus:border-red-500 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none">
                 <button type="submit" class="px-3 py-2 rounded-xl bg-brand-500 hover:bg-brand-400 text-black font-heading font-bold text-xs transition flex-shrink-0">
                   Play
                 </button>
@@ -533,7 +533,6 @@
             </div>
           </div>
 
-          <!-- Native HTML5 / HLS Video Player (Powered by WonderWatch Cinema Controls) -->
           <video
             id="byosVideoPlayer"
             class="hidden w-full h-full bg-black rounded-none sm:rounded-3xl object-contain cursor-pointer"
@@ -541,12 +540,11 @@
             preload="metadata">
           </video>
 
-          <!-- Center Action Pulse Feedback (Play / Pause / +10s / Skip OP & ED) -->
           <div id="cinemaFeedbackBadge" class="hidden pointer-events-none absolute inset-0 z-20 items-center justify-center">
             <div id="cinemaFeedbackPill" class="px-4 py-2.5 rounded-2xl bg-black/75 border border-white/15 backdrop-blur-md text-white font-heading font-bold text-sm flex items-center gap-2 shadow-2xl"></div>
           </div>
 
-          <!-- Floating Smart Opening / Outro Skip Button (Auto-detected via AniSkip + Local Chapters) -->
+          <!-- Detected Opening / Ending Skip Overlay -->
           <div id="cinemaSkipOverlay" class="hidden absolute right-3 sm:right-5 bottom-16 sm:bottom-20 z-30 pointer-events-auto">
             <button type="button" id="cinemaSkipBtn" onclick="skipCurrentDetectedSegment()" class="group/skip inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-surface-950/90 hover:bg-brand-500 border border-brand-500/70 text-white hover:text-black font-heading font-black text-xs sm:text-sm shadow-2xl shadow-black/80 backdrop-blur-md transition-all active:scale-95">
               <i class="fa-solid fa-forward-fast text-brand-400 group-hover/skip:text-black text-xs"></i>
@@ -630,7 +628,7 @@
                 <span id="animeSubInfo" class="text-brand-400 font-bold">Episode 1</span>
                 <span>•</span>
                 <span id="qualityIndicatorBadge" class="bg-brand-500/15 border border-brand-500/30 text-brand-400 text-[10px] font-black uppercase px-2 py-0.5 rounded">BYOS</span>
-                <span id="detectedSkipPill" class="hidden inline-flex items-center gap-1 bg-sky-500/12 border border-sky-500/30 text-sky-300 text-[10px] font-mono font-bold px-2 py-0.5 rounded" title="Auto-detected Opening &amp; Outro timestamps via AniSkip"></span>
+                <span id="detectedSkipPill" class="hidden inline-flex items-center gap-1 bg-sky-500/12 border border-sky-500/30 text-sky-300 text-[10px] font-mono font-bold px-2 py-0.5 rounded" title="Detected Opening &amp; Ending timestamps via AniSkip"></span>
               </div>
             </div>
 
@@ -730,11 +728,11 @@
           <p id="animeDescription" class="relative z-10 hidden text-xs sm:text-sm text-zinc-300 leading-relaxed font-normal"></p>
         </div>
 
-        <!-- Opening & Outro Themes (YouTube) -->
+        <!-- Opening & Ending Themes (YouTube) -->
         <div id="youtubeThemesSection" class="bg-surface-900/90 border border-zinc-800/80 p-3.5 sm:p-5 rounded-2xl sm:rounded-3xl space-y-3 shadow-xl">
           <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-zinc-800/80">
             <h3 class="text-xs font-heading font-bold uppercase tracking-wider text-zinc-200 flex items-center gap-2">
-              <i class="fa-brands fa-youtube text-red-500"></i> Opening &amp; Outro Themes (YouTube)
+              <i class="fa-brands fa-youtube text-red-500"></i> Opening &amp; Ending Themes (YouTube)
             </h3>
             <span class="text-[10px] text-zinc-500 font-medium">Official YouTube sources</span>
           </div>
@@ -750,8 +748,8 @@
             </div>
             <div class="p-3 rounded-2xl bg-surface-950/90 border border-zinc-800/80 flex items-center justify-between gap-2.5">
               <div class="min-w-0">
-                <div class="text-[10px] font-heading font-extrabold uppercase tracking-wider text-amber-400">Outro (ED)</div>
-                <div id="ytOutroName" class="text-xs font-semibold text-zinc-200 truncate mt-0.5">Episode Outro Theme</div>
+                <div class="text-[10px] font-heading font-extrabold uppercase tracking-wider text-amber-400">Ending (ED)</div>
+                <div id="ytEndingName" class="text-xs font-semibold text-zinc-200 truncate mt-0.5">Episode Ending Theme</div>
               </div>
               <button type="button" onclick="playYoutubeThemeSource('ed')" class="px-3 py-1.5 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/35 text-red-400 hover:text-red-300 text-[11px] font-heading font-bold inline-flex items-center gap-1.5 flex-shrink-0 transition">
                 <i class="fa-brands fa-youtube text-xs"></i> Play ED
@@ -2370,7 +2368,7 @@
         if (labelEl) labelEl.innerText = 'Opening (YouTube)';
         if (iconEl) iconEl.className = 'fa-brands fa-youtube text-[11px] text-red-500 flex-shrink-0';
       } else if (activePlaybackMode === 'yt_ed') {
-        if (labelEl) labelEl.innerText = 'Outro (YouTube)';
+        if (labelEl) labelEl.innerText = 'Ending (YouTube)';
         if (iconEl) iconEl.className = 'fa-brands fa-youtube text-[11px] text-red-500 flex-shrink-0';
       } else if (activeSrc) {
         if (labelEl) labelEl.innerText = activeSrc.name;
@@ -2453,7 +2451,7 @@
         <button type="button" onclick="closeAllCustomDropdowns(); playYoutubeThemeSource('ed');" class="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between gap-2 transition ${
           isEdSel ? 'bg-red-500/15 text-red-400' : 'text-zinc-300 hover:bg-surface-800 hover:text-white'
         }">
-          <span class="inline-flex items-center gap-2 truncate"><i class="fa-brands fa-youtube text-[11px] text-red-500"></i> Outro Theme (ED)</span>
+          <span class="inline-flex items-center gap-2 truncate"><i class="fa-brands fa-youtube text-[11px] text-red-500"></i> Ending Theme (ED)</span>
           <i class="fa-solid fa-check text-[10px] flex-shrink-0 ${isEdSel ? '' : 'opacity-0'}"></i>
         </button>
       `);
@@ -2970,8 +2968,7 @@
     }
 
     // ============================================================
-    //  AUTO OPENING (OP) & OUTRO (ED) DETECTION (AniSkip + Chapters)
-    //  & OFFICIAL YOUTUBE OPENING / OUTRO THEME SOURCES
+    //  OPENING (OP) & ENDING (ED) DETECTION AND YOUTUBE THEMES
     // ============================================================
     const YT_THEME_LS_KEY = 'ww_yt_themes_v1';
     const skipTimesCache = new Map();
@@ -3090,8 +3087,8 @@
       const matchedId = savedId || matchMusicVideoYoutubeId(kind, picked);
       return {
         kind: isOp ? 'op' : 'ed',
-        label: isOp ? 'Opening Theme (YouTube)' : 'Outro Theme (YouTube)',
-        badge: isOp ? 'OPENING' : 'OUTRO',
+        label: isOp ? 'Opening Theme (YouTube)' : 'Ending Theme (YouTube)',
+        badge: isOp ? 'OPENING' : 'ENDING',
         displayTitle,
         youtubeId: matchedId,
         searchUrl: `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`
@@ -3102,7 +3099,7 @@
       const opInfo = getYoutubeThemeInfo('op');
       const edInfo = getYoutubeThemeInfo('ed');
       const opEl = document.getElementById('ytOpeningName');
-      const edEl = document.getElementById('ytOutroName');
+      const edEl = document.getElementById('ytEndingName');
       if (opEl) opEl.innerText = opInfo.displayTitle;
       if (edEl) edEl.innerText = edInfo.displayTitle;
     }
@@ -3166,7 +3163,7 @@
       const kind = activePlaybackMode === 'yt_ed' ? 'ed' : 'op';
       saveCustomYtThemeId(kind, ytId);
       if (input) input.value = '';
-      showToast(`<i class="fa-brands fa-youtube text-red-500"></i> Saved ${kind === 'op' ? 'Opening' : 'Outro'} YouTube video locally!`);
+      showToast(`<i class="fa-brands fa-youtube text-red-500"></i> Saved ${kind === 'op' ? 'Opening' : 'Ending'} YouTube source`);
       loadPlayer();
     }
 
@@ -3224,7 +3221,7 @@
           if (/^(op|opening|intro)\b/i.test(txt)) {
             found.push({ kind: 'op', label: 'Opening', startTime: st, endTime: en, key: `ch_op_${Math.round(st)}` });
           } else if (/^(ed|ending|outro|credits)\b/i.test(txt)) {
-            found.push({ kind: 'ed', label: 'Outro', startTime: st, endTime: en, key: `ch_ed_${Math.round(st)}` });
+            found.push({ kind: 'ed', label: 'Ending', startTime: st, endTime: en, key: `ch_ed_${Math.round(st)}` });
           }
         }
       }
@@ -3274,7 +3271,7 @@
               const kind = rawType.includes('ed') ? 'ed' : 'op';
               return {
                 kind,
-                label: kind === 'op' ? 'Opening' : 'Outro',
+                label: kind === 'op' ? 'Opening' : 'Ending',
                 startTime: st,
                 endTime: en,
                 key: r.skipId || `${kind}_${idx}_${Math.round(st)}`
@@ -3317,8 +3314,8 @@
 
       if (lbl) {
         lbl.innerText = isEndingNearEof
-          ? 'Skip Outro • Next Ep'
-          : (match.kind === 'op' ? 'Skip Opening' : 'Skip Outro');
+          ? 'Skip Ending • Next Ep'
+          : (match.kind === 'op' ? 'Skip Opening' : 'Skip Ending');
       }
       ov.classList.remove('hidden');
     }
@@ -3329,13 +3326,13 @@
       const dur = Number.isFinite(byosVideoPlayer.duration) && byosVideoPlayer.duration > 0 ? byosVideoPlayer.duration : 0;
       const seg = activeSkipSegment || currentSkipSegments.find(s => cur >= s.startTime - 2 && cur < s.endTime - 1);
       if (!seg) {
-        if (!isAuto) showToast('<i class="fa-solid fa-circle-info text-zinc-400"></i> No Opening or Outro detected at this timestamp');
+        if (!isAuto) showToast('<i class="fa-solid fa-circle-info text-zinc-400"></i> No Opening or Ending detected at this timestamp');
         return;
       }
       autoSkippedKeys.add(seg.key);
       hideSkipOverlay();
       if (seg.goNextEpisode) {
-        showCinemaFeedback('<i class="fa-solid fa-forward-fast text-brand-400"></i> Skipped Outro → Next Ep');
+        showCinemaFeedback('<i class="fa-solid fa-forward-fast text-brand-400"></i> Skipped Ending → Next Ep');
         handleNextEpisode(false);
         return;
       }
@@ -4258,7 +4255,7 @@
         return;
       }
 
-      // Mode 2b: Official YouTube Opening (OP) / Outro (ED) Theme Source
+      // Mode 2b: Official YouTube Opening (OP) / Ending (ED) Theme Source
       if (activePlaybackMode === 'yt_op' || activePlaybackMode === 'yt_ed') {
         const themeKind = activePlaybackMode === 'yt_ed' ? 'ed' : 'op';
         const info = getYoutubeThemeInfo(themeKind);
