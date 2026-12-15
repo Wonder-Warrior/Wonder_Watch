@@ -204,6 +204,12 @@ Copy-Item (Join-Path $scriptDir "Microsoft.Web.WebView2.Core.dll") $appRoot -For
 Copy-Item (Join-Path $scriptDir "Microsoft.Web.WebView2.WinForms.dll") $appRoot -Force
 Copy-Item (Join-Path $scriptDir "WebView2Loader.dll") $appRoot -Force
 Copy-Item (Join-Path $scriptDir "README.md") $appRoot -Force
+if (Test-Path (Join-Path $repoRoot "LICENSE")) {
+    Copy-Item (Join-Path $repoRoot "LICENSE") $appRoot -Force
+}
+if (Test-Path (Join-Path $repoRoot "THIRD_PARTY_LICENSES.md")) {
+    Copy-Item (Join-Path $repoRoot "THIRD_PARTY_LICENSES.md") $appRoot -Force
+}
 if (Test-Path (Join-Path $scriptDir "extensions")) {
     Copy-Item (Join-Path $scriptDir "extensions") $appRoot -Recurse -Force
 }

@@ -4,7 +4,7 @@ Dedicated native Windows desktop companion for **WonderWatch**, a personal anime
 
 ## Features
 - **Bring-Your-Own-Stream (BYOS) & Local Video Playback**: Connect your own self-hosted media servers (Jellyfin, Plex, local NAS) via client-side `localStorage` templates, or play local `.mp4`, `.webm`, and `.mkv` files directly.
-- **Hardware-Accelerated Video & Anime4K Upscaling**: High-performance GPU preference enabled automatically for crisp playback and optional WebGPU/WebGL Anime4K upscaling.
+- **Hardware-Accelerated Video & Real-Time GPU Upscaler**: High-performance GPU preference enabled automatically for crisp playback and optional WebGPU/WebGL real-time upscaling (powered internally by Anime4K).
 - **Official Metadata & External Links**: Powered exclusively by the official AniList GraphQL API and Jikan/MyAnimeList API, with quick links to official platforms and trailers.
 - **Discord Rich Presence**: Displays the anime and episode you are currently watching on Discord.
 - **Watch Together & Voice Chat**: Sync episode timestamps with friends over WebRTC while each participant plays from their own local file or custom media source.
@@ -22,3 +22,6 @@ Dedicated native Windows desktop companion for **WonderWatch**, a personal anime
 
 ## Building from Source
 Run `powershell -ExecutionPolicy Bypass -File desktopclient\build.ps1` from the repository root to compile `WonderWatch.exe`, bump `version.json`, and package `WonderWatch-Setup-win-x64.exe`.
+
+## Licenses & Attribution
+See `LICENSE` and `THIRD_PARTY_LICENSES.md` included with this installation for open-source license notices (MIT, GPLv3) and API attributions.
