@@ -15,6 +15,7 @@
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="./theme.js"></script>
+  <script src="./guide.js"></script>
   <!-- FontAwesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
@@ -338,6 +339,11 @@
 
       <!-- Right Header Navigation: Search Shortcut, Log In / User State, Mobile Toggle -->
       <div class="flex items-center gap-1.5 sm:gap-2.5 flex-shrink-0">
+        <!-- How It Works Guide Button -->
+        <button type="button" onclick="playSoundCue('click'); if(window.WWGuide) window.WWGuide.open('watch');" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-surface-900 border border-zinc-800 hover:border-brand-500/50 text-zinc-400 hover:text-brand-400 flex items-center justify-center text-xs transition" title="How WonderWatch Works" aria-label="How WonderWatch Works">
+          <i class="fa-solid fa-circle-question"></i>
+        </button>
+
         <!-- Quick Focus Search Button -->
         <button onclick="playSoundCue('click'); focusMainSearch()" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-surface-900 border border-zinc-800 hover:border-brand-500/50 text-zinc-400 hover:text-white flex items-center justify-center text-xs transition" title="Search anime">
           <i class="fa-solid fa-magnifying-glass"></i>
@@ -429,6 +435,9 @@
       </button>
       <button type="button" data-cat="genresSection" onclick="smoothScrollToCategory('genresSection'); closeMobileNav();" class="ww-drawer-item w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-zinc-300 hover:text-white hover:bg-surface-900 text-xs font-medium transition text-left">
         <i class="fa-solid fa-shapes text-zinc-400 text-xs w-4"></i> Browse Genres
+      </button>
+      <button type="button" onclick="if(window.WWGuide) window.WWGuide.open('watch'); closeMobileNav();" class="ww-drawer-item w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-zinc-300 hover:text-brand-400 hover:bg-surface-900 text-xs font-medium transition text-left">
+        <i class="fa-solid fa-circle-question text-brand-400 text-xs w-4"></i> How It Works
       </button>
       <a id="mobileNavAppsLink" href="downloads.html" onclick="playSoundCue('nav')" class="ww-drawer-item w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-brand-400 hover:text-brand-300 hover:bg-surface-900 text-xs font-semibold transition text-left">
         <i class="fa-solid fa-download text-brand-400 text-xs w-4"></i> Download Apps
