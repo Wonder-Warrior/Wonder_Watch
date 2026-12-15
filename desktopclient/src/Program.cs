@@ -752,7 +752,6 @@ namespace WonderWatchDesktop
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
             SaveWindowState();
-            KillActiveYtDlp();
             localMediaServer.Dispose();
             discordRpc.Dispose();
             base.OnFormClosing(e);
@@ -915,15 +914,31 @@ namespace WonderWatchDesktop
                 string safeMode = Anime4kEngine.NormalizeMode(mode);
                 if (safeMode != "off")
                 {
-                    string probe = await frame.ExecuteScriptAsync("(function(){if(window.__WW_A4K_LIB__)return 'OK';if(window.__WW_A4K_LOADING__)return 'LOADING';var v=document.querySelector('video');return (v&&v.offsetWidth>16&&v.offsetHeight>16)?'NEED':'NO';})()");
+                    string probe = await frame.ExecuteScriptAsync("(function(){if(window.__WW_A4K_LIB__)return 'OK';if(window.__WW_A4K_LOADING__)return 'LOADING';var isYt=/(^|\\.)youtube(?:-nocookie)?\\.com$/i.test(location.hostname||'');var v=document.querySelector('video');if(!v)return 'NO';if(!isYt&&(v.offsetWidth<=16||v.offsetHeight<=16))return 'NO';if(isYt||window.__WW_A4K_CSP_BLOCKED__||typeof window.trustedTypes!=='undefined')return 'NEED_INLINE';return 'NEED';})()");
                     if (frame.IsDestroyed() != 0) return;
-                    if (probe != null && probe.Trim('"') == "NEED")
+                    string probeVal = probe != null ? probe.Trim('"') : "NO";
+                    if (probeVal == "NEED")
                     {
                         string a4kUrl = localMediaServer.GetAnime4kBundleUrl();
                         if (!string.IsNullOrEmpty(a4kUrl))
                         {
                             // Load 3.5MB WebGPU library asynchronously via loopback HTTP so Chromium parses it off the main thread
-                            await frame.ExecuteScriptAsync("(function(){if(window.__WW_A4K_LIB__||window.__WW_A4K_LOADING__)return;window.__WW_A4K_LOADING__=true;var s=document.createElement('script');s.async=true;s.src='" + EscapeJsString(a4kUrl) + "';s.onload=function(){window.__WW_A4K_LOADING__=false;if(typeof window.__wwSetAnime4kMode==='function')window.__wwSetAnime4kMode('" + safeMode + "');};s.onerror=function(){window.__WW_A4K_LOADING__=false;};(document.head||document.documentElement).appendChild(s);})();");
+                            await frame.ExecuteScriptAsync("(function(){if(window.__WW_A4K_LIB__||window.__WW_A4K_LOADING__)return;window.__WW_A4K_LOADING__=true;try{var s=document.createElement('script');s.async=true;s.src='" + EscapeJsString(a4kUrl) + "';s.onload=function(){window.__WW_A4K_LOADING__=false;if(typeof window.__wwSetAnime4kMode==='function')window.__wwSetAnime4kMode('" + safeMode + "');};s.onerror=function(){window.__WW_A4K_LOADING__=false;window.__WW_A4K_CSP_BLOCKED__=true;};(document.head||document.documentElement).appendChild(s);}catch(_){window.__WW_A4K_LOADING__=false;window.__WW_A4K_CSP_BLOCKED__=true;}})();");
+                            if (frame.IsDestroyed() != 0) return;
+                        }
+                    }
+                    else if (probeVal == "NEED_INLINE")
+                    {
+                        // Frames with strict CSP / Trusted Types (such as YouTube embeds) block <script src="http://127.0.0.1/...">;
+                        // CoreWebView2Frame.ExecuteScriptAsync evaluates directly without violating page CSP or Trusted Types.
+                        string webGpuLib = Anime4kEngine.GetWebGpuLibScript();
+                        if (!string.IsNullOrEmpty(webGpuLib))
+                        {
+                            await frame.ExecuteScriptAsync("window.__WW_A4K_LOADING__=true;");
+                            if (frame.IsDestroyed() != 0) return;
+                            await frame.ExecuteScriptAsync(webGpuLib);
+                            if (frame.IsDestroyed() != 0) return;
+                            await frame.ExecuteScriptAsync("window.__WW_A4K_LOADING__=false;");
                             if (frame.IsDestroyed() != 0) return;
                         }
                     }
@@ -1078,7 +1093,7 @@ namespace WonderWatchDesktop
                     childFrames.Remove(frame);
                 }
             };
-            int[] injectDelays = new int[] { 400, 1500, 3200 };
+            int[] injectDelays = new int[] { 400, 1500, 3200, 5500 };
             foreach (int d in injectDelays)
             {
                 int waitMs = d;
@@ -1324,20 +1339,6 @@ namespace WonderWatchDesktop
                         if (!IsDisposed)
                         {
                             BeginInvoke((Action)(() => HandleResolveLocalFile(filePath)));
-                        }
-                    }
-                    else if ((msg != null && msg.StartsWith("ww:resolve_youtube|", StringComparison.OrdinalIgnoreCase)) ||
-                             json.IndexOf("ww:resolve_youtube|", StringComparison.OrdinalIgnoreCase) >= 0)
-                    {
-                        string rawYt = !string.IsNullOrEmpty(msg) ? msg : json.Trim().Trim('"');
-                        int idx = rawYt.IndexOf("ww:resolve_youtube|", StringComparison.OrdinalIgnoreCase);
-                        string tail = idx >= 0 ? rawYt.Substring(idx + "ww:resolve_youtube|".Length) : "";
-                        string[] parts = tail.Split('|');
-                        string reqId = parts.Length >= 2 ? parts[0].Trim() : "";
-                        string ytId = parts.Length >= 2 ? parts[1].Trim() : tail.Trim();
-                        if (!IsDisposed)
-                        {
-                            HandleResolveYoutube(reqId, ytId);
                         }
                     }
                     else if (msg == "ww:sim_fullscreen" || json.IndexOf("ww:sim_fullscreen", StringComparison.OrdinalIgnoreCase) >= 0)
@@ -2123,232 +2124,6 @@ namespace WonderWatchDesktop
                 }
             }
             catch { }
-        }
-
-        private static readonly object ytDlpDownloadLock = new object();
-        private readonly object ytDlpProcLock = new object();
-        private Process activeYtDlpProc = null;
-
-        private static bool IsValidYoutubeId(string ytId)
-        {
-            if (string.IsNullOrEmpty(ytId) || ytId.Length < 8 || ytId.Length > 16) return false;
-            for (int i = 0; i < ytId.Length; i++)
-            {
-                char ch = ytId[i];
-                bool ok = (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') || (ch >= '0' && ch <= '9') || ch == '_' || ch == '-';
-                if (!ok) return false;
-            }
-            return true;
-        }
-
-        private void KillActiveYtDlp()
-        {
-            lock (ytDlpProcLock)
-            {
-                if (activeYtDlpProc != null)
-                {
-                    try
-                    {
-                        if (!activeYtDlpProc.HasExited) activeYtDlpProc.Kill();
-                    }
-                    catch { }
-                    try { activeYtDlpProc.Dispose(); } catch { }
-                    activeYtDlpProc = null;
-                }
-            }
-        }
-
-        private static string EnsureYtDlpBinary()
-        {
-            string binDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "WonderWatch", "bin");
-            string localBin = Path.Combine(binDir, "yt-dlp.exe");
-            if (File.Exists(localBin) && new FileInfo(localBin).Length > 100000) return localBin;
-
-            string appBin = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "yt-dlp.exe");
-            if (File.Exists(appBin) && new FileInfo(appBin).Length > 100000) return appBin;
-
-            string pathEnv = Environment.GetEnvironmentVariable("PATH") ?? "";
-            string[] dirs = pathEnv.Split(';');
-            for (int i = 0; i < dirs.Length; i++)
-            {
-                string d = dirs[i].Trim();
-                if (string.IsNullOrEmpty(d)) continue;
-                try
-                {
-                    string candidate = Path.Combine(d, "yt-dlp.exe");
-                    if (File.Exists(candidate)) return candidate;
-                }
-                catch { }
-            }
-
-            lock (ytDlpDownloadLock)
-            {
-                if (File.Exists(localBin) && new FileInfo(localBin).Length > 100000) return localBin;
-                try
-                {
-                    Directory.CreateDirectory(binDir);
-                    string tmpBin = localBin + ".tmp";
-                    if (File.Exists(tmpBin)) File.Delete(tmpBin);
-                    ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12 | (SecurityProtocolType)3072;
-                    using (WebClient wc = new WebClient())
-                    {
-                        wc.Headers.Add("User-Agent", "WonderWatchDesktop");
-                        wc.DownloadFile("https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe", tmpBin);
-                    }
-                    if (File.Exists(tmpBin) && new FileInfo(tmpBin).Length > 100000)
-                    {
-                        if (File.Exists(localBin)) File.Delete(localBin);
-                        File.Move(tmpBin, localBin);
-                        return localBin;
-                    }
-                }
-                catch { }
-            }
-            return null;
-        }
-
-        private static void PruneYoutubeCache(string cacheDir)
-        {
-            try
-            {
-                if (!Directory.Exists(cacheDir)) return;
-                DateTime cutoff = DateTime.UtcNow.AddHours(-24);
-                string[] files = Directory.GetFiles(cacheDir, "*.mp4");
-                for (int i = 0; i < files.Length; i++)
-                {
-                    try
-                    {
-                        if (File.GetLastWriteTimeUtc(files[i]) < cutoff) File.Delete(files[i]);
-                    }
-                    catch { }
-                }
-            }
-            catch { }
-        }
-
-        private void SendYoutubeResolveResult(string reqId, bool ok, string ytId, string streamUrl, string err)
-        {
-            if (IsDisposed) return;
-            try
-            {
-                string payload = "{\"reqId\":\"" + EscapeJsString(reqId ?? "")
-                    + "\",\"ok\":" + (ok ? "true" : "false")
-                    + ",\"ytId\":\"" + EscapeJsString(ytId ?? "")
-                    + "\",\"streamUrl\":\"" + EscapeJsString(streamUrl ?? "")
-                    + "\",\"error\":\"" + EscapeJsString(err ?? "") + "\"}";
-                BeginInvoke((Action)(() =>
-                {
-                    try
-                    {
-                        if (!IsDisposed && webView != null && webView.CoreWebView2 != null)
-                        {
-                            webView.CoreWebView2.ExecuteScriptAsync("if(typeof window.__wwOnDesktopYoutubeResolved==='function')window.__wwOnDesktopYoutubeResolved(" + payload + ");");
-                        }
-                    }
-                    catch { }
-                }));
-            }
-            catch { }
-        }
-
-        private void HandleResolveYoutube(string reqId, string ytId)
-        {
-            if (!IsValidYoutubeId(ytId))
-            {
-                SendYoutubeResolveResult(reqId, false, ytId, "", "Invalid YouTube ID");
-                return;
-            }
-
-            Task.Run(() =>
-            {
-                try
-                {
-                    string cacheDir = Path.Combine(Path.GetTempPath(), "WonderWatch_YT");
-                    Directory.CreateDirectory(cacheDir);
-                    PruneYoutubeCache(cacheDir);
-
-                    string finalMp4 = Path.Combine(cacheDir, ytId + ".mp4");
-                    if (File.Exists(finalMp4) && new FileInfo(finalMp4).Length > 10240)
-                    {
-                        try { File.SetLastWriteTimeUtc(finalMp4, DateTime.UtcNow); } catch { }
-                        string cachedUrl = localMediaServer.RegisterFile(finalMp4);
-                        SendYoutubeResolveResult(reqId, true, ytId, cachedUrl, "");
-                        return;
-                    }
-
-                    string ytDlpPath = EnsureYtDlpBinary();
-                    if (string.IsNullOrEmpty(ytDlpPath))
-                    {
-                        SendYoutubeResolveResult(reqId, false, ytId, "", "yt-dlp unavailable");
-                        return;
-                    }
-
-                    KillActiveYtDlp();
-
-                    string tmpMp4 = Path.Combine(cacheDir, ytId + "." + Guid.NewGuid().ToString("N").Substring(0, 6) + ".mp4");
-                    string ytUrl = "https://www.youtube.com/watch?v=" + ytId;
-                    string args = "--no-playlist --no-part --force-overwrites "
-                        + "-f \"bestvideo[height<=1080][vcodec^=avc1][ext=mp4]+bestaudio[ext=m4a]/bestvideo[height<=1080][ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]/best\" "
-                        + "--merge-output-format mp4 "
-                        + "-o \"" + tmpMp4 + "\" \"" + ytUrl + "\"";
-
-                    ProcessStartInfo psi = new ProcessStartInfo();
-                    psi.FileName = ytDlpPath;
-                    psi.Arguments = args;
-                    psi.UseShellExecute = false;
-                    psi.CreateNoWindow = true;
-                    psi.RedirectStandardOutput = true;
-                    psi.RedirectStandardError = true;
-
-                    Process proc = new Process();
-                    proc.StartInfo = psi;
-                    lock (ytDlpProcLock)
-                    {
-                        activeYtDlpProc = proc;
-                    }
-
-                    proc.Start();
-                    Task<string> stdOutTask = proc.StandardOutput.ReadToEndAsync();
-                    Task<string> stdErrTask = proc.StandardError.ReadToEndAsync();
-                    bool exited = proc.WaitForExit(45000);
-                    if (!exited)
-                    {
-                        try { proc.Kill(); } catch { }
-                    }
-
-                    int exitCode = exited ? proc.ExitCode : -1;
-                    lock (ytDlpProcLock)
-                    {
-                        if (activeYtDlpProc == proc) activeYtDlpProc = null;
-                    }
-                    try { proc.Dispose(); } catch { }
-
-                    if (exited && exitCode == 0 && File.Exists(tmpMp4) && new FileInfo(tmpMp4).Length > 10240)
-                    {
-                        try
-                        {
-                            if (File.Exists(finalMp4)) File.Delete(finalMp4);
-                            File.Move(tmpMp4, finalMp4);
-                        }
-                        catch
-                        {
-                            finalMp4 = tmpMp4;
-                        }
-                        string streamUrl = localMediaServer.RegisterFile(finalMp4);
-                        SendYoutubeResolveResult(reqId, true, ytId, streamUrl, "");
-                        return;
-                    }
-
-                    try { if (File.Exists(tmpMp4)) File.Delete(tmpMp4); } catch { }
-                    string errText = "";
-                    try { errText = stdErrTask.Wait(500) ? stdErrTask.Result : ""; } catch { }
-                    SendYoutubeResolveResult(reqId, false, ytId, "", string.IsNullOrEmpty(errText) ? "yt-dlp failed" : errText.Trim());
-                }
-                catch (Exception ex)
-                {
-                    SendYoutubeResolveResult(reqId, false, ytId, "", ex.Message);
-                }
-            });
         }
 
         private void HandleResolveLocalFile(string filePath)

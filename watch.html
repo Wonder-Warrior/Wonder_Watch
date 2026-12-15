@@ -4244,71 +4244,23 @@
     let lastPlayerPausedKnown = false;
     let lastPlayerBuffering = false;
 
-    function extractYoutubeVideoId(url) {
-      if (!url || typeof url !== 'string') return '';
-      const m = url.match(/(?:youtube(?:-nocookie)?\.com\/(?:embed\/|watch\?.*?v=|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{8,16})/i);
-      return m ? m[1] : '';
-    }
-
-    const pendingDesktopYtResolvers = new Map();
-    window.__wwOnDesktopYoutubeResolved = function(payload) {
-      if (!payload || !payload.reqId) return;
-      const entry = pendingDesktopYtResolvers.get(payload.reqId);
-      if (!entry) return;
-      pendingDesktopYtResolvers.delete(payload.reqId);
-      clearTimeout(entry.timer);
-      entry.resolve(payload);
-    };
-
-    function resolveYoutubeMp4Desktop(ytId) {
-      return new Promise((resolve) => {
-        if (!ytId || !(window.chrome && window.chrome.webview && typeof window.chrome.webview.postMessage === 'function')) {
-          resolve({ ok: false });
-          return;
-        }
-        const reqId = 'yt_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
-        const timer = setTimeout(() => {
-          pendingDesktopYtResolvers.delete(reqId);
-          resolve({ ok: false, error: 'timeout' });
-        }, 46000);
-        pendingDesktopYtResolvers.set(reqId, { resolve, timer });
-        try {
-          window.chrome.webview.postMessage('ww:resolve_youtube|' + reqId + '|' + ytId);
-        } catch (_) {
-          clearTimeout(timer);
-          pendingDesktopYtResolvers.delete(reqId);
-          resolve({ ok: false });
-        }
-      });
-    }
-
-    async function mountYoutubeVideo(ytId, myLoadSeq, skeletonLabel) {
-      const isDesktop = Boolean(window.chrome && window.chrome.webview && typeof window.chrome.webview.postMessage === 'function');
-      if (isDesktop && byosVideoPlayer) {
-        clearTimeout(playerSkeletonTimer);
-        showPlayerSkeleton(skeletonLabel || 'Preparing HD stream...');
-        const res = await resolveYoutubeMp4Desktop(ytId);
-        if (myLoadSeq !== loadPlayerSeq) return;
-        if (res && res.ok && res.streamUrl) {
-          byosVideoPlayer.classList.remove('hidden');
-          byosVideoPlayer.src = res.streamUrl;
-          byosVideoPlayer.load();
-          showCinemaControls(true);
-          syncCinemaUI();
-          hidePlayerSkeleton();
-          if (typeof syncAnime4kToActiveFrame === 'function') syncAnime4kToActiveFrame(false);
-          const p = byosVideoPlayer.play();
-          if (p && typeof p.catch === 'function') p.catch(() => {});
-          return;
-        }
-      }
+    function mountYoutubeVideo(ytId, myLoadSeq) {
       if (myLoadSeq !== loadPlayerSeq) return;
       const activeFrame = document.getElementById('playerFrame');
       if (activeFrame && activeFrame.parentNode) {
         const freshFrame = activeFrame.cloneNode(false);
         freshFrame.classList.remove('hidden');
         freshFrame.style.filter = '';
-        freshFrame.addEventListener('load', () => hidePlayerSkeleton());
+        const triggerUpscalerSync = () => {
+          if (myLoadSeq !== loadPlayerSeq) return;
+          if (typeof syncAnime4kToActiveFrame === 'function') syncAnime4kToActiveFrame(false);
+        };
+        freshFrame.addEventListener('load', () => {
+          hidePlayerSkeleton();
+          triggerUpscalerSync();
+          setTimeout(triggerUpscalerSync, 1400);
+          setTimeout(triggerUpscalerSync, 3200);
+        });
         const originParam = /^https?:/i.test(window.location.origin || '') ? `&origin=${encodeURIComponent(window.location.origin)}` : '';
         freshFrame.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(ytId)}?rel=0&autoplay=1${originParam}`;
         activeFrame.parentNode.replaceChild(freshFrame, activeFrame);
@@ -4495,7 +4447,7 @@
           badgeEl.className = 'bg-red-500/15 border border-red-500/35 text-red-400 text-[10px] font-black uppercase px-2 py-0.5 rounded';
         }
         updateMediaSourceDropdownUI();
-        await mountYoutubeVideo(ytId, myLoadSeq, 'Preparing HD trailer...');
+        mountYoutubeVideo(ytId, myLoadSeq);
         return;
       }
 
@@ -4516,7 +4468,7 @@
         const ytId = info.youtubeId || await resolveYoutubeThemeIdAuto(info);
         if (myLoadSeq !== loadPlayerSeq) return;
         if (ytId) {
-          await mountYoutubeVideo(ytId, myLoadSeq, `Preparing HD ${info.label}...`);
+          mountYoutubeVideo(ytId, myLoadSeq);
         } else {
           hidePlayerSkeleton();
           const pillEl = document.getElementById('ytThemeKindPill');
@@ -4577,12 +4529,6 @@
         badgeEl.className = 'bg-brand-500/15 border border-brand-500/30 text-brand-400 text-[10px] font-black uppercase px-2 py-0.5 rounded';
       }
       updateMediaSourceDropdownUI();
-
-      const ytCustomId = extractYoutubeVideoId(resolved.url);
-      if (ytCustomId && window.chrome && window.chrome.webview) {
-        await mountYoutubeVideo(ytCustomId, myLoadSeq, `Preparing HD ${activeSrc.name}...`);
-        return;
-      }
 
       if (playbackKind === 'hls' || playbackKind === 'video') {
         if (!byosVideoPlayer) return;
