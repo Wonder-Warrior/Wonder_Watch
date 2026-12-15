@@ -87,7 +87,7 @@
               </div>
               <h4 class="font-heading font-black text-white text-xs">3. Official YouTube</h4>
               <p class="text-[11px] text-zinc-400 leading-relaxed">
-                Watch official <strong class="text-zinc-200">Trailers</strong>, <strong class="text-zinc-200">Opening (OP)</strong>, and <strong class="text-zinc-200">Ending (ED)</strong> themes from YouTube directly via the source menu or theme cards below the player.
+                Watch official <strong class="text-zinc-200">Trailers</strong>, <strong class="text-zinc-200">Opening</strong>, and <strong class="text-zinc-200">Ending</strong> themes from YouTube directly via the source menu or theme cards below the player.
               </p>
             </div>
           </div>
@@ -141,7 +141,7 @@
               <i class="fa-solid fa-forward-fast"></i>
             </div>
             <div class="space-y-1">
-              <h4 class="font-heading font-bold text-white">Automatic Opening (OP) &amp; Ending (ED) Detection</h4>
+              <h4 class="font-heading font-bold text-white">Automatic Opening &amp; Ending Detection</h4>
               <p class="text-[11px] text-zinc-400 leading-relaxed">
                 WonderWatch retrieves community Opening &amp; Ending timestamps via AniSkip (with embedded video chapter fallback). Markers appear on the timeline alongside a <strong class="text-zinc-200">Skip Opening / Skip Ending</strong> button (shortcut <kbd class="px-1.5 py-0.5 rounded bg-surface-800 border border-zinc-700 text-zinc-200 font-mono text-[10px]">S</kbd>, or enable <strong class="text-zinc-200">Auto-Skip Opening &amp; Ending</strong> in Settings).
               </p>
