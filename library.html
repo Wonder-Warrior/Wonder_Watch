@@ -1006,7 +1006,7 @@
               ${posterHtml}
               <div class="absolute inset-0 bg-gradient-to-t from-surface-950 via-transparent to-transparent opacity-80"></div>
 
-              <span class="absolute top-2 left-2 bg-brand-500 text-black text-[10px] font-black uppercase px-2 py-0.5 rounded-md">EP ${escapeHtml(item.episode || 1)}</span>
+              <span class="absolute top-2 left-2 bg-brand-500 text-black text-[10px] font-black uppercase px-2 py-0.5 rounded-md">${item.format === 'MOVIE' ? 'MOVIE' : `EP ${escapeHtml(item.episode || 1)}`}</span>
               <button type="button" onclick="event.stopPropagation(); removeItem('history', ${Number(item.id)})" class="absolute top-2 right-2 w-7 h-7 rounded-lg bg-black/80 border border-zinc-700/80 text-zinc-300 hover:bg-red-500/20 hover:text-red-400 hover:border-red-500/60 flex items-center justify-center text-xs transition z-10 shadow-md" title="Remove from history" aria-label="Remove from history">
                 <i class="fa-solid fa-xmark"></i>
               </button>
@@ -1017,7 +1017,7 @@
 
             <div class="p-3 flex flex-col justify-between flex-1">
               <h3 class="text-xs sm:text-sm font-heading font-bold text-zinc-200 line-clamp-1 group-hover:text-brand-400 transition" title="${safeTitle}">${safeTitle}</h3>
-              <p class="text-[11px] text-zinc-500 mt-1 line-clamp-1">${escapeHtml(item.seasonLabel ? `${item.seasonLabel} • Ep ${item.episode || 1}` : `Resume Episode ${item.episode || 1}`)}</p>
+              <p class="text-[11px] text-zinc-500 mt-1 line-clamp-1">${escapeHtml(item.format === 'MOVIE' ? 'Resume Movie' : (item.seasonLabel ? `${item.seasonLabel} • Ep ${item.episode || 1}` : `Resume Episode ${item.episode || 1}`))}</p>
             </div>
           `;
           card.onclick = () => {

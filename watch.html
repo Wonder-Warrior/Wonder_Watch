@@ -2051,6 +2051,14 @@
     let activeSubtitleObjectUrl = '';
     let activeSubtitleName = '';
     let activeVaultRecord = null;
+    function isMovieEntry() {
+      return Boolean(animeMetadata && animeMetadata.format === 'MOVIE' && totalEpisodes <= 1);
+    }
+
+    function getEpisodeUnitLabel(epNum = currentEpisode) {
+      return isMovieEntry() ? 'Movie' : `Episode ${epNum}`;
+    }
+
     let vaultedEpisodeSet = new Set();
     let vaultedEpisodeNames = new Map();
     let userForcedTemplateForSession = false;
@@ -2159,7 +2167,10 @@
         // Title: unique episode title or Ep X
         let rawTitle = epData.title || streamingItem?.title || '';
         rawTitle = rawTitle.replace(/^episode\s*\d+\s*[-:.]?\s*/i, '').trim();
-        const titleText = rawTitle ? `Ep ${i}: ${rawTitle}` : `Episode ${i}`;
+        const isMovie = isMovieEntry();
+        const titleText = isMovie
+          ? (rawTitle || animeTitle || 'Movie')
+          : (rawTitle ? `Ep ${i}: ${rawTitle}` : `Episode ${i}`);
 
         // Unique per-episode one-liner (never repeat the same series description across all episodes)
         let summaryText = epData.overview || epData.summary || epData.synopsis || '';
@@ -2181,7 +2192,7 @@
           } else if (rawTitle) {
             summaryText = rawTitle;
           } else {
-            summaryText = `${animeTitle} — Episode ${i}`;
+            summaryText = isMovie ? `${animeTitle} — Feature Film` : `${animeTitle} — Episode ${i}`;
           }
         }
 
@@ -2201,7 +2212,7 @@
             <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent"></div>
             <span class="absolute bottom-1 left-1.5 text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded shadow ${
               isCurrent ? 'bg-brand-500 text-black' : 'bg-surface-900/90 text-zinc-200 border border-zinc-800'
-            }">EP ${i}</span>
+            }">${isMovie ? 'MOVIE' : `EP ${i}`}</span>
             ${vaultedEpisodeSet.has(i) ? `<span class="absolute top-1.5 left-1.5 text-[8px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-brand-500/90 text-black shadow" title="Saved in Local Vault">VAULT</span>` : ''}
             ${isCurrent ? `<span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-brand-400 animate-pulse shadow-sm shadow-brand-400"></span>` : ''}
           </div>
@@ -3621,7 +3632,7 @@
       activePlaybackMode = 'empty';
       document.getElementById('byosEmptyState')?.classList.remove('hidden');
       const sub = document.getElementById('animeSubInfo');
-      if (sub) sub.innerText = `Episode ${currentEpisode} • No Source Configured`;
+      if (sub) sub.innerText = `${getEpisodeUnitLabel(currentEpisode)} • No Source Configured`;
       const badge = document.getElementById('qualityIndicatorBadge');
       if (badge) {
         badge.innerText = 'BYOS';
@@ -4362,7 +4373,7 @@
             const fnEl = document.getElementById('vaultPermissionFileName');
             if (fnEl) fnEl.innerText = rec.name || `Episode ${currentEpisode}`;
             document.getElementById('vaultPermissionState')?.classList.remove('hidden');
-            if (subInfoEl) subInfoEl.innerText = `Episode ${currentEpisode} • Saved in Vault`;
+            if (subInfoEl) subInfoEl.innerText = `${getEpisodeUnitLabel(currentEpisode)} • Saved in Vault`;
             if (badgeEl) {
               badgeEl.innerText = 'VAULT';
               badgeEl.className = 'bg-brand-500/15 border border-brand-500/30 text-brand-400 text-[10px] font-black uppercase px-2 py-0.5 rounded';
@@ -4378,7 +4389,7 @@
         resetPlayerSurfaces();
         showPlayerSkeleton('Loading local video...');
         playerSkeletonTimer = setTimeout(hidePlayerSkeleton, 2500);
-        if (subInfoEl) subInfoEl.innerText = `Episode ${currentEpisode} • Local Vault`;
+        if (subInfoEl) subInfoEl.innerText = `${getEpisodeUnitLabel(currentEpisode)} • Local Vault`;
         if (badgeEl) {
           badgeEl.innerText = 'LOCAL';
           badgeEl.className = 'bg-brand-500/15 border border-brand-500/30 text-brand-400 text-[10px] font-black uppercase px-2 py-0.5 rounded';
@@ -4406,7 +4417,7 @@
         resetPlayerSurfaces();
         showPlayerSkeleton('Loading official trailer...');
         playerSkeletonTimer = setTimeout(hidePlayerSkeleton, 3500);
-        if (subInfoEl) subInfoEl.innerText = `Episode ${currentEpisode} • Official Trailer`;
+        if (subInfoEl) subInfoEl.innerText = `${getEpisodeUnitLabel(currentEpisode)} • Official Trailer`;
         if (badgeEl) {
           badgeEl.innerText = 'TRAILER';
           badgeEl.className = 'bg-red-500/15 border border-red-500/35 text-red-400 text-[10px] font-black uppercase px-2 py-0.5 rounded';
@@ -4430,7 +4441,7 @@
         const themeKind = activePlaybackMode === 'yt_ed' ? 'ed' : 'op';
         const info = getYoutubeThemeInfo(themeKind);
         resetPlayerSurfaces();
-        if (subInfoEl) subInfoEl.innerText = `Episode ${currentEpisode} • ${info.label}`;
+        if (subInfoEl) subInfoEl.innerText = `${getEpisodeUnitLabel(currentEpisode)} • ${info.label}`;
         if (badgeEl) {
           badgeEl.innerText = info.badge;
           badgeEl.className = 'bg-red-500/15 border border-red-500/35 text-red-400 text-[10px] font-black uppercase px-2 py-0.5 rounded';
@@ -4484,12 +4495,12 @@
           lastTemplateUsedMissingMeta = true;
           resetPlayerSurfaces();
           showPlayerSkeleton('Resolving anime metadata...');
-          if (subInfoEl) subInfoEl.innerText = `Episode ${currentEpisode} • ${activeSrc.name}`;
+          if (subInfoEl) subInfoEl.innerText = `${getEpisodeUnitLabel(currentEpisode)} • ${activeSrc.name}`;
           updateMediaSourceDropdownUI();
           return;
         }
         resetPlayerSurfaces();
-        if (subInfoEl) subInfoEl.innerText = `Episode ${currentEpisode} • ${activeSrc.name}`;
+        if (subInfoEl) subInfoEl.innerText = `${getEpisodeUnitLabel(currentEpisode)} • ${activeSrc.name}`;
         updateMediaSourceDropdownUI();
         showByosErrorState(
           'Template Could Not Be Resolved',
@@ -4505,7 +4516,7 @@
       showPlayerSkeleton(`Loading ${activeSrc.name}...`);
       playerSkeletonTimer = setTimeout(hidePlayerSkeleton, 4000);
 
-      if (subInfoEl) subInfoEl.innerText = `Episode ${currentEpisode} • ${activeSrc.name}`;
+      if (subInfoEl) subInfoEl.innerText = `${getEpisodeUnitLabel(currentEpisode)} • ${activeSrc.name}`;
       if (badgeEl) {
         const badgeLabel = playbackKind === 'hls' ? 'HLS' : (playbackKind === 'video' ? 'HTML5' : (activeSrc.name || 'Custom'));
         badgeEl.innerText = badgeLabel;
@@ -4741,6 +4752,7 @@
         watchMalId: currentMalId,
         watchTitle: animeTitle,
         watchEps: totalEpisodes,
+        format: animeMetadata?.format || '',
         seasonLabel: seasonLabel,
         franchiseIds: franchiseIds,
         episode: currentEpisode,
@@ -5080,8 +5092,16 @@
               epCountLabel.innerText = 'Not Yet Released';
             } else if (media.status === 'RELEASING' && media.episodes && media.episodes > totalEpisodes) {
               epCountLabel.innerText = `Aired: ${totalEpisodes} / ${media.episodes}`;
+            } else if (media.format === 'MOVIE' && totalEpisodes <= 1) {
+              epCountLabel.innerText = 'Movie';
             } else {
               epCountLabel.innerText = `Total: ${totalEpisodes}`;
+            }
+          }
+          if (isMovieEntry()) {
+            const subInfoNow = document.getElementById('animeSubInfo');
+            if (subInfoNow && subInfoNow.innerText.startsWith('Episode 1')) {
+              subInfoNow.innerText = subInfoNow.innerText.replace(/^Episode 1\b/, 'Movie');
             }
           }
 

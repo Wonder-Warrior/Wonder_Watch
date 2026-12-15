@@ -531,7 +531,8 @@
       const epNums = g.files.map(f => f.episode);
       const minEp = Math.min(...epNums);
       const maxEp = Math.max(...epNums);
-      const epRange = minEp === maxEp ? `Ep ${minEp}` : `Ep ${minEp}–${maxEp}`;
+      const isMovieMatch = Boolean(m && m.format === 'MOVIE' && g.files.length === 1);
+      const epRange = isMovieMatch ? 'Movie' : (minEp === maxEp ? `Ep ${minEp}` : `Ep ${minEp}–${maxEp}`);
       const subCount = g.files.filter(f => f.subtitlePath || f.subtitleHandle || f.subtitleFile).length;
 
       return `

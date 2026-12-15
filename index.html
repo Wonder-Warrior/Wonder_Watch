@@ -2391,7 +2391,7 @@
       }
       document.getElementById('heroTitle').innerText = title;
       document.getElementById('heroFormat').innerText = anime.format || 'TV';
-      document.getElementById('heroEpisodes').innerText = `${eps} Episodes`;
+      document.getElementById('heroEpisodes').innerText = anime.format === 'MOVIE' ? 'Movie' : (eps === 1 ? '1 Episode' : `${eps} Episodes`);
       document.getElementById('heroScore').innerHTML = `<i class="fa-solid fa-star text-xs"></i> ${score}`;
       document.getElementById('heroGenres').innerText = anime.genres?.slice(0, 3).join(', ') || 'Action, Fantasy';
       document.getElementById('spotlightCount').innerText = `${currentSpotlightIdx + 1} / ${spotlightList.length}`;
@@ -2639,7 +2639,7 @@
               ${imgHtml}
               <div class="absolute inset-0 bg-gradient-to-t from-surface-950 via-transparent to-transparent opacity-80"></div>
               
-              <span class="absolute top-2 left-2 bg-brand-500 text-black text-[10px] font-black uppercase px-2 py-0.5 rounded-md">EP ${escapeHtml(item.episode || 1)}</span>
+              <span class="absolute top-2 left-2 bg-brand-500 text-black text-[10px] font-black uppercase px-2 py-0.5 rounded-md">${item.format === 'MOVIE' ? 'MOVIE' : `EP ${escapeHtml(item.episode || 1)}`}</span>
               <button type="button" onclick="event.stopPropagation(); removeHistoryItem(${item.id})" class="absolute top-2 right-2 w-7 h-7 rounded-lg bg-black/80 border border-zinc-700/80 text-zinc-300 hover:bg-red-500/20 hover:text-red-400 hover:border-red-500/60 flex items-center justify-center text-xs transition z-10 shadow-md" title="Remove from history" aria-label="Remove from history">
                 <i class="fa-solid fa-xmark"></i>
               </button>
@@ -2649,7 +2649,7 @@
             </div>
             <div class="p-3">
               <h3 class="text-xs font-heading font-bold text-zinc-100 truncate group-hover:text-brand-400 transition">${escapeHtml(item.title || '')}</h3>
-              <p class="text-[10px] text-zinc-500 mt-0.5 truncate">${escapeHtml(item.seasonLabel ? `${item.seasonLabel} • Ep ${item.episode || 1}` : `Resume Episode ${item.episode || 1}`)}</p>
+              <p class="text-[10px] text-zinc-500 mt-0.5 truncate">${escapeHtml(item.format === 'MOVIE' ? 'Resume Movie' : (item.seasonLabel ? `${item.seasonLabel} • Ep ${item.episode || 1}` : `Resume Episode ${item.episode || 1}`))}</p>
             </div>
           `;
           card.onclick = () => {
