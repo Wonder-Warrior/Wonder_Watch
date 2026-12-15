@@ -1278,6 +1278,24 @@ namespace WonderWatchDesktop
                             BeginInvoke((Action)(() => SetFullscreen(isAppFullscreen || isElementFullscreen)));
                         }
                     }
+                    else if (msg == "ww:pick_local_folder" || json.IndexOf("ww:pick_local_folder", StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        if (!IsDisposed)
+                        {
+                            BeginInvoke((Action)(() => HandlePickLocalFolder()));
+                        }
+                    }
+                    else if ((msg != null && msg.StartsWith("ww:read_local_subtitle|", StringComparison.OrdinalIgnoreCase)) ||
+                             json.IndexOf("ww:read_local_subtitle|", StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        string rawSub = !string.IsNullOrEmpty(msg) ? msg : json.Trim().Trim('"');
+                        int idx = rawSub.IndexOf("ww:read_local_subtitle|", StringComparison.OrdinalIgnoreCase);
+                        string subPath = idx >= 0 ? rawSub.Substring(idx + "ww:read_local_subtitle|".Length) : "";
+                        if (!IsDisposed)
+                        {
+                            BeginInvoke((Action)(() => HandleReadLocalSubtitle(subPath)));
+                        }
+                    }
                     else if (msg == "ww:pick_local_file" || json.IndexOf("ww:pick_local_file", StringComparison.OrdinalIgnoreCase) >= 0)
                     {
                         if (!IsDisposed)
@@ -1927,6 +1945,131 @@ namespace WonderWatchDesktop
                 NativeMethods.ApplyDarkTitleBar(Handle);
             }
             ResumeLayout(true);
+        }
+
+        private static bool IsVideoExtension(string ext)
+        {
+            if (string.IsNullOrEmpty(ext)) return false;
+            string e = ext.ToLowerInvariant();
+            return e == ".mp4" || e == ".webm" || e == ".mkv" || e == ".m4v" || e == ".mov" || e == ".ogg" || e == ".ogv";
+        }
+
+        private static void CollectVideoFilesRecursive(string dir, string rootDir, System.Collections.Generic.List<string> results, int maxCount)
+        {
+            if (results.Count >= maxCount) return;
+            try
+            {
+                string[] files = Directory.GetFiles(dir);
+                for (int i = 0; i < files.Length && results.Count < maxCount; i++)
+                {
+                    if (IsVideoExtension(Path.GetExtension(files[i])))
+                    {
+                        results.Add(files[i]);
+                    }
+                }
+            }
+            catch { }
+            try
+            {
+                string[] subDirs = Directory.GetDirectories(dir);
+                for (int j = 0; j < subDirs.Length && results.Count < maxCount; j++)
+                {
+                    CollectVideoFilesRecursive(subDirs[j], rootDir, results, maxCount);
+                }
+            }
+            catch { }
+        }
+
+        private void HandlePickLocalFolder()
+        {
+            try
+            {
+                using (FolderBrowserDialog dlg = new FolderBrowserDialog())
+                {
+                    dlg.Description = "Select an anime folder to scan and import into your Local Vault";
+                    dlg.ShowNewFolderButton = false;
+                    if (dlg.ShowDialog(this) != DialogResult.OK || string.IsNullOrEmpty(dlg.SelectedPath))
+                    {
+                        if (webView != null && webView.CoreWebView2 != null)
+                        {
+                            webView.CoreWebView2.ExecuteScriptAsync("if(typeof window.__wwOnDesktopFolderPicked==='function')window.__wwOnDesktopFolderPicked({cancelled:true});");
+                        }
+                        return;
+                    }
+
+                    string rootPath = dlg.SelectedPath;
+                    string rootName = Path.GetFileName(rootPath.TrimEnd('\\', '/'));
+                    if (string.IsNullOrEmpty(rootName)) rootName = rootPath;
+
+                    System.Collections.Generic.List<string> videoFiles = new System.Collections.Generic.List<string>();
+                    CollectVideoFilesRecursive(rootPath, rootPath, videoFiles, 1500);
+
+                    StringBuilder sb = new StringBuilder();
+                    sb.Append("{\"cancelled\":false,\"rootName\":\"").Append(EscapeJsString(rootName))
+                      .Append("\",\"rootPath\":\"").Append(EscapeJsString(rootPath)).Append("\",\"files\":[");
+
+                    string normRoot = rootPath.TrimEnd('\\', '/') + Path.DirectorySeparatorChar;
+                    for (int i = 0; i < videoFiles.Count; i++)
+                    {
+                        if (i > 0) sb.Append(',');
+                        string full = videoFiles[i];
+                        FileInfo fi = new FileInfo(full);
+                        string rel = full.StartsWith(normRoot, StringComparison.OrdinalIgnoreCase)
+                            ? full.Substring(normRoot.Length).Replace('\\', '/')
+                            : fi.Name;
+                        string dir = fi.DirectoryName ?? "";
+                        string stem = Path.GetFileNameWithoutExtension(full);
+                        string subPath = "";
+                        string subName = "";
+                        string vttCandidate = Path.Combine(dir, stem + ".vtt");
+                        string srtCandidate = Path.Combine(dir, stem + ".srt");
+                        if (File.Exists(vttCandidate)) { subPath = vttCandidate; subName = Path.GetFileName(vttCandidate); }
+                        else if (File.Exists(srtCandidate)) { subPath = srtCandidate; subName = Path.GetFileName(srtCandidate); }
+
+                        sb.Append("{\"path\":\"").Append(EscapeJsString(full))
+                          .Append("\",\"relativePath\":\"").Append(EscapeJsString(rel))
+                          .Append("\",\"name\":\"").Append(EscapeJsString(fi.Name))
+                          .Append("\",\"size\":").Append(fi.Length)
+                          .Append(",\"mimeType\":\"").Append(EscapeJsString(LocalMediaServer.GetMimeType(full)))
+                          .Append("\",\"subtitlePath\":\"").Append(EscapeJsString(subPath))
+                          .Append("\",\"subtitleName\":\"").Append(EscapeJsString(subName)).Append("\"}");
+                    }
+                    sb.Append("]}");
+
+                    if (webView != null && webView.CoreWebView2 != null)
+                    {
+                        webView.CoreWebView2.ExecuteScriptAsync("if(typeof window.__wwOnDesktopFolderPicked==='function')window.__wwOnDesktopFolderPicked(" + sb.ToString() + ");");
+                    }
+                }
+            }
+            catch { }
+        }
+
+        private void HandleReadLocalSubtitle(string subPath)
+        {
+            try
+            {
+                string ext = Path.GetExtension(subPath ?? "").ToLowerInvariant();
+                if ((ext == ".vtt" || ext == ".srt") && File.Exists(subPath))
+                {
+                    FileInfo fi = new FileInfo(subPath);
+                    if (fi.Length <= 4 * 1024 * 1024)
+                    {
+                        string text = File.ReadAllText(subPath, Encoding.UTF8);
+                        string payload = "{\"ok\":true,\"path\":\"" + EscapeJsString(subPath) + "\",\"text\":\"" + EscapeJsString(text) + "\"}";
+                        if (webView != null && webView.CoreWebView2 != null)
+                        {
+                            webView.CoreWebView2.ExecuteScriptAsync("if(typeof window.__wwOnDesktopSubtitleRead==='function')window.__wwOnDesktopSubtitleRead(" + payload + ");");
+                        }
+                        return;
+                    }
+                }
+                if (webView != null && webView.CoreWebView2 != null)
+                {
+                    webView.CoreWebView2.ExecuteScriptAsync("if(typeof window.__wwOnDesktopSubtitleRead==='function')window.__wwOnDesktopSubtitleRead({ok:false});");
+                }
+            }
+            catch { }
         }
 
         private void HandlePickLocalFile()

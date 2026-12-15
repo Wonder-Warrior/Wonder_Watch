@@ -15,6 +15,8 @@
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="./theme.js"></script>
+  <script src="./local-vault.js"></script>
+  <script src="./folder-scanner.js"></script>
   <script src="./guide.js"></script>
   <!-- FontAwesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -376,6 +378,9 @@
               </button>
               <button id="homeDropdownPartyBtn" type="button" onclick="playSoundCue('click'); document.getElementById('userDropdownMenu').classList.add('hidden'); openHomePartyModal();" class="flex w-full text-left px-4 py-2 text-xs font-medium text-brand-400 hover:text-brand-300 hover:bg-surface-800 transition items-center gap-2">
                 <i class="fa-solid fa-users text-brand-400 text-xs"></i> Watch Together
+              </button>
+              <button type="button" onclick="playSoundCue('click'); document.getElementById('userDropdownMenu').classList.add('hidden'); if(window.WWFolderScanner) window.WWFolderScanner.open({ onImported: () => { if(typeof renderWatchLaterSection==='function') renderWatchLaterSection(); } });" class="w-full text-left px-4 py-2 text-xs font-medium text-zinc-300 hover:text-white hover:bg-surface-800 transition flex items-center gap-2">
+                <i class="fa-solid fa-folder-tree text-brand-400 text-xs"></i> Import Folder
               </button>
               <button type="button" onclick="playSoundCue('click'); document.getElementById('userDropdownMenu').classList.add('hidden'); if(window.WWGuide) window.WWGuide.open('watch');" class="w-full text-left px-4 py-2 text-xs font-medium text-zinc-300 hover:text-white hover:bg-surface-800 transition flex items-center gap-2">
                 <i class="fa-solid fa-circle-question text-brand-400 text-xs"></i> Guide

@@ -18,6 +18,7 @@
   <!-- Client-Side BYOS Media Sources (localStorage only) & Persistent Local Media Vault (IndexedDB) -->
   <script src="./media-sources.js"></script>
   <script src="./local-vault.js"></script>
+  <script src="./folder-scanner.js"></script>
   <script src="./guide.js"></script>
   <!-- HLS.js for user-provided .m3u8 media streams -->
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.18/dist/hls.min.js" defer></script>
@@ -1040,6 +1041,9 @@
             </button>
             <button type="button" onclick="handleExportSources()" class="px-2.5 py-1 rounded-lg bg-surface-850 hover:bg-surface-800 border border-zinc-800 text-[10px] font-bold text-zinc-300 hover:text-white inline-flex items-center gap-1 transition" title="Export sources as JSON">
               <i class="fa-solid fa-file-export text-sky-400 text-[9px]"></i> Export
+            </button>
+            <button type="button" onclick="closeMediaSourcesModal(); if(window.WWFolderScanner) window.WWFolderScanner.open({ onImported: () => { refreshAnimeVaultIndex(); if(activePlaybackMode==='empty') loadPlayer(); } });" class="px-2.5 py-1 rounded-lg bg-brand-500/15 hover:bg-brand-500/25 border border-brand-500/30 text-[10px] font-bold text-brand-400 inline-flex items-center gap-1 transition" title="Scan an anime folder and assign episodes automatically">
+              <i class="fa-solid fa-folder-tree text-[9px]"></i> Import Folder
             </button>
             <button type="button" onclick="triggerLocalFilePicker(); closeMediaSourcesModal();" class="px-2.5 py-1 rounded-lg bg-brand-500/15 hover:bg-brand-500/25 border border-brand-500/30 text-[10px] font-bold text-brand-400 inline-flex items-center gap-1 transition">
               <i class="fa-solid fa-folder-open text-[9px]"></i> Local File

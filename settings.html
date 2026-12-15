@@ -14,6 +14,8 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="./theme.js"></script>
   <script src="./media-sources.js"></script>
+  <script src="./local-vault.js"></script>
+  <script src="./folder-scanner.js"></script>
   <script src="./guide.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <script>
@@ -209,7 +211,10 @@
           </h2>
           <p class="text-xs text-zinc-400 mt-0.5">Configure your own self-hosted media server templates (Jellyfin, Plex, local NAS). Local video files can also be opened directly on the player page.</p>
         </div>
-        <div class="flex items-center gap-2 self-start sm:self-auto flex-shrink-0">
+        <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto flex-shrink-0">
+          <button type="button" onclick="playSoundCue('click'); if(window.WWFolderScanner) window.WWFolderScanner.open();" class="px-3 py-1.5 rounded-xl bg-brand-500/15 hover:bg-brand-500/25 border border-brand-500/40 text-[11px] font-bold text-brand-400 hover:text-brand-300 inline-flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-folder-tree text-[10px]"></i> Import Folder
+          </button>
           <input type="file" id="settingsImportSourcesInput" accept=".json,application/json" class="hidden" onchange="handleSettingsImportSources(event)">
           <button type="button" onclick="triggerSettingsImportSources()" class="px-3 py-1.5 rounded-xl bg-surface-950 hover:bg-surface-850 border border-zinc-800 text-[11px] font-bold text-zinc-300 hover:text-white inline-flex items-center gap-1.5 transition">
             <i class="fa-solid fa-file-import text-brand-400 text-[10px]"></i> Import JSON
