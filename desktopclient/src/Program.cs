@@ -1161,7 +1161,7 @@ namespace WonderWatchDesktop
                 "}catch(e){return '';}" +
                 "})()";
 
-            int[] delays = new int[] { 450, 600, 750, 900, 1000, 1100 };
+            int[] delays = new int[] { 150, 350, 600, 900, 1200 };
             for (int attempt = 0; attempt < delays.Length; attempt++)
             {
                 await System.Threading.Tasks.Task.Delay(delays[attempt]);
@@ -1282,7 +1282,7 @@ namespace WonderWatchDesktop
                         {
                             BeginInvoke((Action)(() => SetFullscreen(true)));
                         }
-                        System.Threading.Tasks.Task.Delay(8500).ContinueWith(_ =>
+                        System.Threading.Tasks.Task.Delay(4500).ContinueWith(_ =>
                         {
                             if (!IsDisposed && episodeFsTransitionSeq == tSeq && isEpisodeFsTransition)
                             {

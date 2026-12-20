@@ -632,7 +632,7 @@ public final class MainActivity extends Activity {
                                     }
                                 }
                             }
-                        }, 8500);
+                        }, 4500);
                     }
                 }
             });
@@ -644,7 +644,7 @@ public final class MainActivity extends Activity {
                 @Override
                 public void run() {
                     final int seq = ++simFullscreenSeq;
-                    final int[] delays = new int[] { 550, 1450, 2500, 3700 };
+                    final int[] delays = new int[] { 250, 750, 1400, 2200 };
                     for (final int delay : delays) {
                         webView.postDelayed(new Runnable() {
                             @Override

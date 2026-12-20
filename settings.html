@@ -17,6 +17,7 @@
   <script src="./tailwind.config.js"></script>
   <link rel="stylesheet" href="./design-tokens.css">
   <script src="./theme.js"></script>
+  <script src="./sound.js"></script>
   <script src="./media-sources.js"></script>
   <script src="./local-vault.js"></script>
   <script src="./folder-scanner.js"></script>
@@ -31,7 +32,7 @@
   <!-- Header -->
   <header class="pm-header px-4 sm:px-8 py-3 w-full">
     <div class="max-w-4xl mx-auto flex items-center justify-between gap-3 w-full">
-      <a href="index.html" onclick="event.preventDefault(); playSoundCue('logo'); setTimeout(() => { window.location.href = 'index.html'; }, 180);" class="flex items-center gap-2.5 flex-shrink-0 min-w-0">
+      <a href="index.html" onclick="event.preventDefault(); playSoundCue('logo'); setTimeout(() => { window.location.href = 'index.html'; }, 95);" class="flex items-center gap-2.5 flex-shrink-0 min-w-0">
         <div class="w-7 h-7 rounded-control bg-accent flex items-center justify-center text-ink-inverse flex-shrink-0">
           <i class="fa-solid fa-play text-[10px] ml-0.5"></i>
         </div>
@@ -384,31 +385,7 @@
       document.documentElement.setAttribute('data-reduced-motion', settings.reducedMotion ? 'true' : 'false');
     }
 
-    // Sound cues
-    let audioCtx = null;
-    function playSoundCue(type = 'click') {
-      if (!settings.soundCues) return;
-      try {
-        if (!audioCtx) {
-          const Ctx = window.AudioContext || window.webkitAudioContext;
-          if (Ctx) audioCtx = new Ctx();
-        }
-        if (!audioCtx) return;
-        if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
-        const now = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.type = type === 'logo' ? 'sine' : 'triangle';
-        osc.frequency.setValueAtTime(type === 'logo' ? 620 : 520, now);
-        osc.frequency.exponentialRampToValueAtTime(type === 'logo' ? 1080 : 680, now + 0.06);
-        gain.gain.setValueAtTime(0.06, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
-        osc.start(now);
-        osc.stop(now + 0.08);
-      } catch (_) {}
-    }
+    // Sound cues are provided by ./sound.js (window.playSoundCue)
 
     let toastTimer = null;
     function showToast(html) {

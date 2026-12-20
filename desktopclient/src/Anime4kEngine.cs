@@ -509,25 +509,7 @@ function syncCanvasLayout(){
 }
 
 function handleSlowFrame(elapsed){
-  if(elapsed>38){
-    state.slowStreak++;
-    if(state.slowStreak>=30){
-      state.slowStreak=0;
-      if(isHqTier(state.mode)){
-        var down={mode_aa:'mode_a',mode_bb:'mode_b',mode_ca:'mode_c'}[state.mode]||'mode_a';
-        state.mode=down;
-        state.lastStatusAt=0;
-        notifyHost('stepdown_fast','Stepped down to '+presetLabel(down)+' for smooth playback');
-      }else{
-        state.mode='off';
-        teardownEngine(true);
-        notifyHost('auto_disabled','Auto-disabled to prevent lag');
-        return true;
-      }
-    }
-  }else{
-    state.slowStreak=Math.max(0,state.slowStreak-2);
-  }
+  // Do not auto-step-down or auto-disable Anime4K when GPU load spikes; respect the user's selected preset.
   return false;
 }
 
