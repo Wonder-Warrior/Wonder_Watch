@@ -3,17 +3,19 @@
 <head>
   <link rel="icon" type="image/x-icon" href="./favicon.ico">
   <link rel="icon" type="image/png" sizes="128x128" href="./favicon.png">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='100%25' x2='100%25' y2='0%25'%3E%3Cstop offset='0%25' stop-color='%2322cc37'/%3E%3Cstop offset='55%25' stop-color='%233BFF53'/%3E%3Cstop offset='100%25' stop-color='%239effab'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='2' y='2' width='96' height='96' rx='26' fill='url(%23g)'/%3E%3Cpath d='M38 30 L72 50 L38 70 Z' fill='%23080a0c' stroke='%23080a0c' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='2' y='2' width='96' height='96' rx='14' fill='%23B4F030'/%3E%3Cpath d='M38 30 L72 50 L38 70 Z' fill='%230C0D0C' stroke='%230C0D0C' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="apple-touch-icon" href="./favicon.png">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>WonderWatch | Store, Organize, Watch &amp; Track Your Anime Vault</title>
-  <!-- Google Fonts: Plus Jakarta Sans & Outfit -->
+  <!-- Google Fonts: Instrument Sans & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <!-- Tailwind CSS CDN -->
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS CDN & Centralized Precision Matte Tokens -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="./tailwind.config.js"></script>
+  <link rel="stylesheet" href="./design-tokens.css">
   <script src="./theme.js"></script>
   <script src="./local-vault.js"></script>
   <script src="./folder-scanner.js"></script>
@@ -26,382 +28,108 @@
   <script src="https://www.gstatic.com/firebasejs/11.3.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/11.3.0/firebase-firestore-compat.js"></script>
 
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-            heading: ['"Outfit"', 'sans-serif'],
-          },
-          colors: {
-            brand: {
-              300: '#9effab',
-              400: '#6aff7f',
-              500: '#3BFF53',
-              600: '#22cc37',
-            },
-            surface: {
-              750: '#20222a',
-              800: '#171821',
-              850: '#111218',
-              900: '#0b0c10',
-              950: '#050608',
-            }
-          }
-        }
-      }
-    }
-  </script>
   <style>
-    *, *::before, *::after {
-      -webkit-user-select: none;
-      -moz-user-select: none;
-      -ms-user-select: none;
-      user-select: none;
-      -webkit-touch-callout: none;
-    }
-    input, textarea, [contenteditable="true"] {
-      -webkit-user-select: text;
-      -moz-user-select: text;
-      -ms-user-select: text;
-      user-select: text;
-      -webkit-touch-callout: default;
-    }
-    html {
-      background-color: #050608;
-      -webkit-tap-highlight-color: transparent;
-      overscroll-behavior-y: contain;
-    }
-    body {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      background-color: #050608;
-      -webkit-overflow-scrolling: touch;
-      touch-action: manipulation;
-    }
-    .overflow-x-auto, .overflow-y-auto {
-      -webkit-overflow-scrolling: touch;
-    }
-    /* Infinite seamless top bar extension on overscroll */
-    .ww-sticky-header {
-      background: rgba(5, 6, 8, 0.96);
-      box-shadow: 0 -240px 0 0 rgba(5, 6, 8, 0.98);
-      transform: translateZ(0);
-    }
-    @media (hover: none) {
-      .ww-sticky-header {
-        backdrop-filter: none !important;
-        -webkit-backdrop-filter: none !important;
-        background: #050608 !important;
-      }
-    }
-    /* Animated hamburger icon */
-    .ww-burger {
-      width: 16px;
-      height: 12px;
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-    .ww-burger span {
-      display: block;
-      width: 100%;
-      height: 2px;
-      background: currentColor;
-      border-radius: 9999px;
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, background-color 0.2s ease;
-      transform-origin: center;
-    }
-    .ww-burger.is-open span {
-      background: #3BFF53;
-    }
-    .ww-burger.is-open span:nth-child(1) {
-      transform: translateY(5px) rotate(45deg);
-    }
-    .ww-burger.is-open span:nth-child(2) {
-      opacity: 0;
-      transform: scaleX(0);
-    }
-    .ww-burger.is-open span:nth-child(3) {
-      transform: translateY(-5px) rotate(-45deg);
-    }
-    /* Animated mobile category drawer */
-    .ww-mobile-drawer {
-      display: grid;
-      grid-template-rows: 0fr;
-      opacity: 0;
-      pointer-events: none;
-      transition: grid-template-rows 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
-    }
-    .ww-mobile-drawer.is-open {
-      grid-template-rows: 1fr;
-      opacity: 1;
-      pointer-events: auto;
-    }
-    .ww-mobile-drawer-inner {
-      overflow: hidden;
-    }
-    .ww-mobile-drawer .ww-drawer-item {
-      opacity: 0;
-      transform: translate3d(0, -6px, 0);
-      transition: opacity 0.24s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .ww-mobile-drawer.is-open .ww-drawer-item {
-      opacity: 1;
-      transform: translate3d(0, 0, 0);
-    }
-    .ww-mobile-drawer.is-open .ww-drawer-item:nth-child(1) { transition-delay: 0.03s; }
-    .ww-mobile-drawer.is-open .ww-drawer-item:nth-child(2) { transition-delay: 0.06s; }
-    .ww-mobile-drawer.is-open .ww-drawer-item:nth-child(3) { transition-delay: 0.09s; }
-    .ww-mobile-drawer.is-open .ww-drawer-item:nth-child(4) { transition-delay: 0.12s; }
-    .ww-mobile-drawer.is-open .ww-drawer-item:nth-child(5) { transition-delay: 0.15s; }
-    .ww-mobile-drawer.is-open .ww-drawer-item:nth-child(6) { transition-delay: 0.18s; }
-    .ww-mobile-drawer.is-open .ww-drawer-item:nth-child(7) { transition-delay: 0.21s; }
-    /* Modal & popup entrance */
-    @keyframes wwPopModalIn {
-      from { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.96); }
-      to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-    }
-    .ww-modal-card {
-      animation: wwPopModalIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
-    }
-    /* High-refresh-rate scroll optimization for anime sections & cards */
     main > section {
       content-visibility: auto;
       contain-intrinsic-size: auto 420px;
     }
-    h1, h2, h3, h4, .font-heading {
-      font-family: 'Outfit', sans-serif;
-    }
-    @keyframes wwFadeUp {
-      from { opacity: 0; transform: translate3d(0, 8px, 0); }
-      to { opacity: 1; transform: translate3d(0, 0, 0); }
-    }
-    .ww-fade-in {
-      animation: wwFadeUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
-    }
-    .cat-pill, button, a {
-      transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .cat-pill:active, button:active {
-      transform: scale(0.97);
-    }
-    @media (max-width: 767px) {
-      .ww-sticky-header,
-      #mobileNavDrawer,
-      #heroSection .backdrop-blur-md {
-        backdrop-filter: none !important;
-        -webkit-backdrop-filter: none !important;
-      }
-      .ww-sticky-header {
-        background-color: rgba(5, 6, 8, 0.98) !important;
-      }
-      #heroSection.ww-fade-in {
-        animation: none !important;
-      }
-      #heroSection .shadow-2xl,
-      #heroSection .shadow-lg {
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45) !important;
-      }
-    }
-    @media (hover: none), (pointer: coarse) {
-      .group:hover img,
-      .group:hover [class*="group-hover:scale-"],
-      [class*="hover:scale-"]:hover {
-        transform: none !important;
-      }
-      [class*="hover:"]:hover {
-        transition: none !important;
-      }
-      ::-webkit-scrollbar-thumb:hover {
-        background: #1f212a !important;
-      }
-    }
-    html, body {
-      overflow-x: clip;
-      -webkit-tap-highlight-color: transparent;
-    }
-    button, a, [role="button"] {
-      touch-action: manipulation;
-    }
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #050608;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #1f212a;
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #3BFF53;
-    }
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
-    /* Toast notification / Flyout */
-    .ww-toast {
-      position: fixed;
-      bottom: max(1.35rem, env(safe-area-inset-bottom));
-      left: 50%;
-      transform: translateX(-50%) translateY(120%) scale(0.96);
-      background: rgba(15, 16, 22, 0.94);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(59, 255, 83, 0.32);
-      color: #f4f4f5;
-      padding: 0.7rem 1.25rem;
-      border-radius: 9999px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      z-index: 999;
-      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease, border-color 0.3s;
-      opacity: 0;
-      pointer-events: none;
-      box-shadow: 0 14px 36px -8px rgba(0, 0, 0, 0.85), 0 0 22px -6px rgba(59, 255, 83, 0.25);
-      display: inline-flex;
-      align-items: center;
-      gap: 0.55rem;
-      max-width: calc(100vw - 2rem);
-    }
-    .ww-toast.show {
-      transform: translateX(-50%) translateY(0) scale(1);
-      opacity: 1;
-    }
-    .spinner {
-      display: inline-block;
-      width: 1rem;
-      height: 1rem;
-      border: 2px solid #3BFF53;
-      border-top: 2px solid transparent;
-      border-radius: 50%;
-      animation: spin 0.6s linear infinite;
-      vertical-align: middle;
-    }
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-    .ww-skeleton {
-      position: relative;
-      overflow: hidden;
-      background: #14151c;
-    }
-    .ww-skeleton::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      transform: translateX(-100%);
-      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.055), transparent);
-      animation: ww-shimmer 1.4s infinite;
-    }
-    @keyframes ww-shimmer {
-      100% { transform: translateX(100%); }
-    }
   </style>
 </head>
-<body class="bg-surface-950 text-zinc-100 min-h-screen flex flex-col font-sans selection:bg-brand-500 selection:text-black">
+<body class="bg-canvas text-ink-primary min-h-screen flex flex-col font-sans">
 
   <!-- Toast -->
   <div id="toastNotif" class="ww-toast"></div>
 
   <!-- Header / Navigation Bar -->
-  <header class="ww-sticky-header border-b border-zinc-900/90 backdrop-blur-md sticky top-0 z-50 px-3 sm:px-8 py-2.5 sm:py-3 w-full">
+  <header class="ww-sticky-header pm-header px-3 sm:px-8 py-2.5 sm:py-3 w-full">
     <div class="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-4 w-full">
-      <div class="flex items-center gap-4 lg:gap-8 min-w-0 flex-shrink">
-        <a href="index.html" onclick="event.preventDefault(); playSoundCue('logo'); setTimeout(() => { window.location.href = 'index.html'; }, 220);" class="flex items-center gap-2 group flex-shrink-0">
-          <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-brand-500 to-brand-300 flex items-center justify-center text-black font-black text-xs shadow-lg shadow-brand-500/25 group-hover:scale-105 transition">
+      <div class="flex items-center gap-4 lg:gap-6 min-w-0 flex-shrink">
+        <a href="index.html" onclick="event.preventDefault(); playSoundCue('logo'); setTimeout(() => { window.location.href = 'index.html'; }, 220);" class="flex items-center gap-2.5 flex-shrink-0">
+          <div class="w-7 h-7 rounded-control bg-accent flex items-center justify-center text-ink-inverse">
             <i class="fa-solid fa-play text-[10px] ml-0.5"></i>
           </div>
-          <span class="text-base sm:text-xl font-heading font-black tracking-wider text-white truncate">WONDER<span class="text-brand-400">WATCH</span></span>
+          <span class="text-base sm:text-lg font-semibold tracking-display text-ink-primary truncate">WONDER<span class="text-accent">WATCH</span></span>
         </a>
 
         <!-- Desktop Nav -->
-        <nav id="desktopCategoryNav" class="hidden md:flex items-center gap-1 bg-surface-900/90 border border-zinc-800/80 p-1 rounded-2xl backdrop-blur-md shadow-inner overflow-x-auto no-scrollbar">
-          <button type="button" data-cat="continueWatchingSection" onclick="smoothScrollToCategory('continueWatchingSection', this)" id="navContinueLink" class="cat-pill hidden px-2.5 py-1.5 rounded-xl text-xs font-semibold text-zinc-300 hover:text-white hover:bg-surface-800/90 transition flex items-center gap-1.5 whitespace-nowrap"><i class="fa-solid fa-clock-rotate-left text-brand-400 text-[11px]"></i> Continue</button>
-          <button type="button" data-cat="watchLaterSection" onclick="smoothScrollToCategory('watchLaterSection', this)" id="navWatchLaterLink" class="cat-pill hidden px-2.5 py-1.5 rounded-xl text-xs font-semibold text-zinc-300 hover:text-white hover:bg-surface-800/90 transition flex items-center gap-1.5 whitespace-nowrap"><i class="fa-solid fa-bookmark text-amber-400 text-[11px]"></i> Watch Later</button>
-          <button type="button" data-cat="favoritesSection" onclick="smoothScrollToCategory('favoritesSection', this)" id="navFavoritesLink" class="cat-pill hidden px-2.5 py-1.5 rounded-xl text-xs font-semibold text-zinc-300 hover:text-white hover:bg-surface-800/90 transition flex items-center gap-1.5 whitespace-nowrap"><i class="fa-solid fa-heart text-red-500 text-[11px]"></i> Favourites</button>
-          <button type="button" data-cat="trending" onclick="smoothScrollToCategory('trending', this)" class="cat-pill px-3 py-1.5 rounded-xl text-xs font-semibold text-zinc-300 hover:text-white hover:bg-surface-800/90 transition flex items-center gap-1.5 whitespace-nowrap"><i class="fa-solid fa-fire text-amber-400 text-[11px]"></i> Trending</button>
-          <button type="button" data-cat="airing" onclick="smoothScrollToCategory('airing', this)" class="cat-pill px-3 py-1.5 rounded-xl text-xs font-semibold text-zinc-300 hover:text-white hover:bg-surface-800/90 transition flex items-center gap-1.5 whitespace-nowrap"><i class="fa-solid fa-tower-broadcast text-brand-400 text-[11px]"></i> Airing</button>
-          <button type="button" data-cat="popular" onclick="smoothScrollToCategory('popular', this)" class="cat-pill px-3 py-1.5 rounded-xl text-xs font-semibold text-zinc-300 hover:text-white hover:bg-surface-800/90 transition flex items-center gap-1.5 whitespace-nowrap"><i class="fa-solid fa-star text-yellow-400 text-[11px]"></i> Popular</button>
-          <button type="button" data-cat="movies" onclick="smoothScrollToCategory('movies', this)" class="cat-pill px-3 py-1.5 rounded-xl text-xs font-semibold text-zinc-300 hover:text-white hover:bg-surface-800/90 transition flex items-center gap-1.5 whitespace-nowrap"><i class="fa-solid fa-film text-sky-400 text-[11px]"></i> Movies</button>
-          <button type="button" data-cat="genresSection" onclick="smoothScrollToCategory('genresSection', this)" class="cat-pill px-3 py-1.5 rounded-xl text-xs font-semibold text-zinc-300 hover:text-white hover:bg-surface-800/90 transition flex items-center gap-1.5 whitespace-nowrap"><i class="fa-solid fa-shapes text-purple-400 text-[11px]"></i> Genres</button>
-          <a id="navAppsLink" href="downloads.html" onclick="playSoundCue('nav')" class="cat-pill px-3 py-1.5 rounded-xl text-xs font-semibold text-brand-400 hover:text-brand-300 hover:bg-brand-500/10 transition flex items-center gap-1.5 whitespace-nowrap border border-brand-500/20" title="Download Desktop & Android Apps">
-            <i class="fa-solid fa-download text-[11px]"></i> Apps
+        <nav id="desktopCategoryNav" class="hidden md:flex items-center gap-1 border-l border-hairline pl-4 lg:pl-6 overflow-x-auto no-scrollbar">
+          <button type="button" data-cat="continueWatchingSection" onclick="smoothScrollToCategory('continueWatchingSection', this)" id="navContinueLink" class="cat-pill pm-nav-link hidden">Continue</button>
+          <button type="button" data-cat="watchLaterSection" onclick="smoothScrollToCategory('watchLaterSection', this)" id="navWatchLaterLink" class="cat-pill pm-nav-link hidden">Watch Later</button>
+          <button type="button" data-cat="favoritesSection" onclick="smoothScrollToCategory('favoritesSection', this)" id="navFavoritesLink" class="cat-pill pm-nav-link hidden">Favourites</button>
+          <button type="button" data-cat="trending" onclick="smoothScrollToCategory('trending', this)" class="cat-pill pm-nav-link">Trending</button>
+          <button type="button" data-cat="airing" onclick="smoothScrollToCategory('airing', this)" class="cat-pill pm-nav-link">Airing</button>
+          <button type="button" data-cat="popular" onclick="smoothScrollToCategory('popular', this)" class="cat-pill pm-nav-link">Popular</button>
+          <button type="button" data-cat="movies" onclick="smoothScrollToCategory('movies', this)" class="cat-pill pm-nav-link">Movies</button>
+          <button type="button" data-cat="genresSection" onclick="smoothScrollToCategory('genresSection', this)" class="cat-pill pm-nav-link">Genres</button>
+          <a id="navAppsLink" href="downloads.html" onclick="playSoundCue('nav')" class="cat-pill pm-nav-link text-accent border-accent-border bg-accent-tint ml-1" title="Download Desktop & Android Apps">
+            <i class="fa-solid fa-download text-[10px]"></i> Apps
           </a>
         </nav>
       </div>
 
       <!-- Right Header Navigation: Search Shortcut, Account Menu, Mobile Toggle -->
-      <div class="flex items-center gap-1.5 sm:gap-2.5 flex-shrink-0">
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
         <!-- Quick Focus Search Button -->
-        <button onclick="playSoundCue('click'); focusMainSearch()" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-surface-900 border border-zinc-800 hover:border-brand-500/50 text-zinc-400 hover:text-white flex items-center justify-center text-xs transition" title="Search anime">
+        <button onclick="playSoundCue('click'); focusMainSearch()" class="pm-btn pm-btn-secondary w-8 h-8 sm:w-9 sm:h-9 p-0 text-xs text-ink-secondary hover:text-ink-primary" title="Search anime">
           <i class="fa-solid fa-magnifying-glass"></i>
         </button>
 
-        <!-- Account Menu (Guest by default when signed out; Cloud profile when signed in) -->
+        <!-- Account Menu -->
         <div id="authUserSection" class="relative">
-          <button onclick="toggleUserDropdown(event)" class="flex items-center gap-1.5 sm:gap-2 bg-surface-900 hover:bg-surface-850 border border-zinc-800/80 p-1 sm:px-3 sm:py-1.5 rounded-xl sm:rounded-2xl transition" title="Account Menu">
-            <div class="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-surface-800 border border-zinc-700 text-zinc-300 flex items-center justify-center font-bold text-[11px] sm:text-xs shadow-sm overflow-hidden flex-shrink-0" id="userAvatarContainer">
-              <i class="fa-solid fa-user text-[10px]"></i>
+          <button onclick="toggleUserDropdown(event)" class="pm-btn pm-btn-secondary h-8 sm:h-9 px-1.5 sm:px-2.5 gap-2" title="Account Menu">
+            <div class="w-5 h-5 sm:w-6 sm:h-6 rounded-tag bg-surface-1 border border-hairline text-ink-secondary flex items-center justify-center font-mono font-semibold text-[10px] overflow-hidden flex-shrink-0" id="userAvatarContainer">
+              <i class="fa-solid fa-user text-[9px]"></i>
             </div>
-            <span id="headerUsername" class="text-xs font-semibold text-zinc-200 hidden sm:inline max-w-[90px] truncate">Guest</span>
-            <i class="fa-solid fa-chevron-down text-[10px] text-zinc-500 hidden sm:inline"></i>
+            <span id="headerUsername" class="text-xs font-medium text-ink-primary hidden sm:inline max-w-[90px] truncate">Guest</span>
+            <i class="fa-solid fa-chevron-down text-[9px] text-ink-muted hidden sm:inline"></i>
           </button>
 
           <!-- Dropdown Menu -->
-          <div id="userDropdownMenu" class="hidden absolute right-0 mt-2 w-56 bg-surface-900/95 border border-zinc-700/80 rounded-2xl shadow-2xl py-2 z-50 divide-y divide-zinc-800/80 backdrop-blur-2xl ring-1 ring-black/40 transition-all">
-            <div class="px-4 py-2.5">
-              <p class="text-xs font-bold text-white truncate" id="dropdownUserName">Guest</p>
-              <p class="text-[10px] text-zinc-400 truncate mt-0.5" id="dropdownUserEmail">Local session on this device</p>
-              <p id="dropdownSyncStatus" class="text-[10px] text-zinc-400 font-medium flex items-center gap-1.5 mt-1">
-                <span id="authProviderBadge" class="bg-zinc-800 border border-zinc-700 px-1.5 py-0.2 rounded text-[9px] uppercase tracking-wider font-bold text-zinc-300">Guest</span>
+          <div id="userDropdownMenu" class="hidden pm-popover absolute right-0 mt-2 w-56 py-1.5 z-50 divide-y divide-hairline">
+            <div class="px-3.5 py-2.5">
+              <p class="text-xs font-semibold text-ink-primary truncate" id="dropdownUserName">Guest</p>
+              <p class="text-[11px] text-ink-muted truncate mt-0.5" id="dropdownUserEmail">Local session on this device</p>
+              <p id="dropdownSyncStatus" class="font-mono text-[10px] text-ink-secondary flex items-center gap-1.5 mt-1.5">
+                <span id="authProviderBadge" class="pm-tag text-[9px]">Guest</span>
                 <span id="authSyncLabel" class="flex items-center gap-1"><i class="fa-solid fa-hard-drive text-[9px]"></i> Local Only</span>
               </p>
             </div>
             <div class="py-1">
-              <button type="button" onclick="goToSection('continueWatchingSection', 'No watch history yet. Start watching something!')" class="w-full text-left px-4 py-2 text-xs font-medium text-zinc-300 hover:text-white hover:bg-surface-800 transition flex items-center gap-2">
-                <i class="fa-solid fa-clock-rotate-left text-zinc-400 text-xs"></i> Watch History
+              <button type="button" onclick="goToSection('continueWatchingSection', 'No watch history yet. Start watching something!')" class="w-full text-left px-3.5 py-2 text-xs font-medium text-ink-secondary hover:text-ink-primary hover:bg-surface-2 transition flex items-center gap-2.5">
+                <i class="fa-solid fa-clock-rotate-left text-ink-muted text-[11px] w-3.5"></i> Watch History
               </button>
-              <button type="button" onclick="goToSection('watchLaterSection', 'No anime in Watch Later yet. Tap the bookmark on an anime to save it.')" class="w-full text-left px-4 py-2 text-xs font-medium text-zinc-300 hover:text-white hover:bg-surface-800 transition flex items-center gap-2">
-                <i class="fa-solid fa-bookmark text-amber-400 text-xs"></i> Watch Later
+              <button type="button" onclick="goToSection('watchLaterSection', 'No anime in Watch Later yet. Tap the bookmark on an anime to save it.')" class="w-full text-left px-3.5 py-2 text-xs font-medium text-ink-secondary hover:text-ink-primary hover:bg-surface-2 transition flex items-center gap-2.5">
+                <i class="fa-solid fa-bookmark text-semantic-warning text-[11px] w-3.5"></i> Watch Later
               </button>
-              <button type="button" onclick="goToSection('favoritesSection', 'No favourites yet. Tap the heart on an anime to save it.')" class="w-full text-left px-4 py-2 text-xs font-medium text-zinc-300 hover:text-white hover:bg-surface-800 transition flex items-center gap-2">
-                <i class="fa-solid fa-heart text-red-500 text-xs"></i> My Favourites
+              <button type="button" onclick="goToSection('favoritesSection', 'No favourites yet. Tap the heart on an anime to save it.')" class="w-full text-left px-3.5 py-2 text-xs font-medium text-ink-secondary hover:text-ink-primary hover:bg-surface-2 transition flex items-center gap-2.5">
+                <i class="fa-solid fa-heart text-semantic-danger text-[11px] w-3.5"></i> My Favourites
               </button>
-              <button id="homeDropdownPartyBtn" type="button" onclick="playSoundCue('click'); document.getElementById('userDropdownMenu').classList.add('hidden'); openHomePartyModal();" class="flex w-full text-left px-4 py-2 text-xs font-medium text-brand-400 hover:text-brand-300 hover:bg-surface-800 transition items-center gap-2">
-                <i class="fa-solid fa-users text-brand-400 text-xs"></i> Watch Together
+              <button id="homeDropdownPartyBtn" type="button" onclick="playSoundCue('click'); document.getElementById('userDropdownMenu').classList.add('hidden'); openHomePartyModal();" class="flex w-full text-left px-3.5 py-2 text-xs font-medium text-accent hover:bg-surface-2 transition items-center gap-2.5">
+                <i class="fa-solid fa-users text-accent text-[11px] w-3.5"></i> Watch Together
               </button>
-              <button type="button" onclick="playSoundCue('click'); document.getElementById('userDropdownMenu').classList.add('hidden'); if(window.WWFolderScanner) window.WWFolderScanner.open({ onImported: () => { if(typeof renderWatchLaterSection==='function') renderWatchLaterSection(); } });" class="w-full text-left px-4 py-2 text-xs font-medium text-zinc-300 hover:text-white hover:bg-surface-800 transition flex items-center gap-2">
-                <i class="fa-solid fa-folder-tree text-brand-400 text-xs"></i> Import Folder
+              <button type="button" onclick="playSoundCue('click'); document.getElementById('userDropdownMenu').classList.add('hidden'); if(window.WWFolderScanner) window.WWFolderScanner.open({ onImported: () => { if(typeof renderWatchLaterSection==='function') renderWatchLaterSection(); } });" class="w-full text-left px-3.5 py-2 text-xs font-medium text-ink-secondary hover:text-ink-primary hover:bg-surface-2 transition flex items-center gap-2.5">
+                <i class="fa-solid fa-folder-tree text-accent text-[11px] w-3.5"></i> Import Folder
               </button>
-              <button type="button" onclick="playSoundCue('click'); document.getElementById('userDropdownMenu').classList.add('hidden'); if(window.WWGuide) window.WWGuide.open('watch');" class="w-full text-left px-4 py-2 text-xs font-medium text-zinc-300 hover:text-white hover:bg-surface-800 transition flex items-center gap-2">
-                <i class="fa-solid fa-circle-question text-brand-400 text-xs"></i> Guide
+              <button type="button" onclick="playSoundCue('click'); document.getElementById('userDropdownMenu').classList.add('hidden'); if(window.WWGuide) window.WWGuide.open('watch');" class="w-full text-left px-3.5 py-2 text-xs font-medium text-ink-secondary hover:text-ink-primary hover:bg-surface-2 transition flex items-center gap-2.5">
+                <i class="fa-solid fa-circle-question text-ink-muted text-[11px] w-3.5"></i> Guide
               </button>
-              <a href="settings.html" onclick="playSoundCue('nav')" class="w-full text-left px-4 py-2 text-xs font-medium text-zinc-300 hover:text-white hover:bg-surface-800 transition flex items-center gap-2">
-                <i class="fa-solid fa-gear text-zinc-400 text-xs"></i> Settings
+              <a href="settings.html" onclick="playSoundCue('nav')" class="w-full text-left px-3.5 py-2 text-xs font-medium text-ink-secondary hover:text-ink-primary hover:bg-surface-2 transition flex items-center gap-2.5">
+                <i class="fa-solid fa-gear text-ink-muted text-[11px] w-3.5"></i> Settings
               </a>
             </div>
             <div class="py-1">
-              <button id="dropdownSignInBtn" type="button" onclick="playSoundCue('click'); document.getElementById('userDropdownMenu').classList.add('hidden'); openAuthModal('login');" class="w-full text-left px-4 py-2 text-xs font-bold text-brand-400 hover:text-brand-300 hover:bg-surface-800 transition flex items-center gap-2">
-                <i class="fa-solid fa-right-to-bracket text-xs"></i> Sign In
+              <button id="dropdownSignInBtn" type="button" onclick="playSoundCue('click'); document.getElementById('userDropdownMenu').classList.add('hidden'); openAuthModal('login');" class="w-full text-left px-3.5 py-2 text-xs font-semibold text-accent hover:bg-surface-2 transition flex items-center gap-2.5">
+                <i class="fa-solid fa-right-to-bracket text-[11px] w-3.5"></i> Sign In
               </button>
-              <button id="dropdownLogoutBtn" type="button" onclick="logoutUser()" class="hidden w-full text-left px-4 py-2 text-xs font-semibold text-red-400 hover:text-red-300 hover:bg-surface-800 transition items-center gap-2">
-                <i class="fa-solid fa-arrow-right-from-bracket text-xs"></i> Log Out
+              <button id="dropdownLogoutBtn" type="button" onclick="logoutUser()" class="hidden w-full text-left px-3.5 py-2 text-xs font-medium text-semantic-danger hover:bg-surface-2 transition items-center gap-2.5">
+                <i class="fa-solid fa-arrow-right-from-bracket text-[11px] w-3.5"></i> Log Out
               </button>
             </div>
           </div>
         </div>
 
         <!-- Mobile Menu Toggle Button -->
-        <button onclick="toggleMobileNav(event)" class="md:hidden w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-surface-900 border border-zinc-800 hover:border-zinc-700 text-zinc-300 hover:text-white flex items-center justify-center text-xs sm:text-sm transition flex-shrink-0" title="Menu" aria-label="Toggle navigation menu">
+        <button onclick="toggleMobileNav(event)" class="md:hidden pm-btn pm-btn-secondary w-8 h-8 sm:w-9 sm:h-9 p-0 text-ink-secondary hover:text-ink-primary flex-shrink-0" title="Menu" aria-label="Toggle navigation menu">
           <span class="ww-burger" id="mobileMenuIcon" aria-hidden="true"><span></span><span></span><span></span></span>
         </button>
       </div>
@@ -409,37 +137,37 @@
   </header>
 
   <!-- Mobile Collapsible Navigation Drawer -->
-  <div id="mobileNavDrawer" class="ww-mobile-drawer md:hidden bg-surface-950/96 border-b border-zinc-900 backdrop-blur-md sticky top-[53px] z-40 w-full">
+  <div id="mobileNavDrawer" class="ww-mobile-drawer md:hidden bg-surface-1 border-b border-hairline sticky top-[52px] z-40 w-full">
     <div class="ww-mobile-drawer-inner px-4 py-2.5 space-y-1">
-      <button type="button" data-cat="continueWatchingSection" onclick="smoothScrollToCategory('continueWatchingSection'); closeMobileNav();" id="mobileNavContinueLink" class="ww-drawer-item hidden w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-zinc-300 hover:text-white hover:bg-surface-900 text-xs font-medium transition text-left">
-        <i class="fa-solid fa-clock-rotate-left text-brand-400 text-xs w-4"></i> Continue Watching
+      <button type="button" data-cat="continueWatchingSection" onclick="smoothScrollToCategory('continueWatchingSection'); closeMobileNav();" id="mobileNavContinueLink" class="ww-drawer-item hidden w-full flex items-center gap-2.5 px-3 py-2 rounded-control text-ink-secondary hover:text-ink-primary hover:bg-surface-2 text-xs font-medium transition text-left">
+        <i class="fa-solid fa-clock-rotate-left text-accent text-xs w-4"></i> Continue Watching
       </button>
-      <button type="button" data-cat="watchLaterSection" onclick="smoothScrollToCategory('watchLaterSection'); closeMobileNav();" id="mobileNavWatchLaterLink" class="ww-drawer-item hidden w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-zinc-300 hover:text-white hover:bg-surface-900 text-xs font-medium transition text-left">
-        <i class="fa-solid fa-bookmark text-amber-400 text-xs w-4"></i> Watch Later
+      <button type="button" data-cat="watchLaterSection" onclick="smoothScrollToCategory('watchLaterSection'); closeMobileNav();" id="mobileNavWatchLaterLink" class="ww-drawer-item hidden w-full flex items-center gap-2.5 px-3 py-2 rounded-control text-ink-secondary hover:text-ink-primary hover:bg-surface-2 text-xs font-medium transition text-left">
+        <i class="fa-solid fa-bookmark text-semantic-warning text-xs w-4"></i> Watch Later
       </button>
-      <button type="button" data-cat="favoritesSection" onclick="smoothScrollToCategory('favoritesSection'); closeMobileNav();" id="mobileNavFavoritesLink" class="ww-drawer-item hidden w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-zinc-300 hover:text-white hover:bg-surface-900 text-xs font-medium transition text-left">
-        <i class="fa-solid fa-heart text-red-500 text-xs w-4"></i> My Favourites
+      <button type="button" data-cat="favoritesSection" onclick="smoothScrollToCategory('favoritesSection'); closeMobileNav();" id="mobileNavFavoritesLink" class="ww-drawer-item hidden w-full flex items-center gap-2.5 px-3 py-2 rounded-control text-ink-secondary hover:text-ink-primary hover:bg-surface-2 text-xs font-medium transition text-left">
+        <i class="fa-solid fa-heart text-semantic-danger text-xs w-4"></i> My Favourites
       </button>
-      <button type="button" data-cat="trending" onclick="smoothScrollToCategory('trending'); closeMobileNav();" class="ww-drawer-item w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-zinc-300 hover:text-white hover:bg-surface-900 text-xs font-medium transition text-left">
-        <i class="fa-solid fa-fire text-amber-500 text-xs w-4"></i> Trending
+      <button type="button" data-cat="trending" onclick="smoothScrollToCategory('trending'); closeMobileNav();" class="ww-drawer-item w-full flex items-center gap-2.5 px-3 py-2 rounded-control text-ink-secondary hover:text-ink-primary hover:bg-surface-2 text-xs font-medium transition text-left">
+        <i class="fa-solid fa-arrow-trend-up text-accent text-xs w-4"></i> Trending
       </button>
-      <button type="button" data-cat="airing" onclick="smoothScrollToCategory('airing'); closeMobileNav();" class="ww-drawer-item w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-zinc-300 hover:text-white hover:bg-surface-900 text-xs font-medium transition text-left">
-        <i class="fa-solid fa-tower-broadcast text-brand-400 text-xs w-4"></i> Airing
+      <button type="button" data-cat="airing" onclick="smoothScrollToCategory('airing'); closeMobileNav();" class="ww-drawer-item w-full flex items-center gap-2.5 px-3 py-2 rounded-control text-ink-secondary hover:text-ink-primary hover:bg-surface-2 text-xs font-medium transition text-left">
+        <i class="fa-solid fa-tower-broadcast text-accent text-xs w-4"></i> Airing
       </button>
-      <button type="button" data-cat="popular" onclick="smoothScrollToCategory('popular'); closeMobileNav();" class="ww-drawer-item w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-zinc-300 hover:text-white hover:bg-surface-900 text-xs font-medium transition text-left">
-        <i class="fa-solid fa-star text-yellow-400 text-xs w-4"></i> Popular
+      <button type="button" data-cat="popular" onclick="smoothScrollToCategory('popular'); closeMobileNav();" class="ww-drawer-item w-full flex items-center gap-2.5 px-3 py-2 rounded-control text-ink-secondary hover:text-ink-primary hover:bg-surface-2 text-xs font-medium transition text-left">
+        <i class="fa-solid fa-star text-semantic-warning text-xs w-4"></i> Popular
       </button>
-      <button type="button" data-cat="movies" onclick="smoothScrollToCategory('movies'); closeMobileNav();" class="ww-drawer-item w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-zinc-300 hover:text-white hover:bg-surface-900 text-xs font-medium transition text-left">
-        <i class="fa-solid fa-film text-brand-400 text-xs w-4"></i> Movies
+      <button type="button" data-cat="movies" onclick="smoothScrollToCategory('movies'); closeMobileNav();" class="ww-drawer-item w-full flex items-center gap-2.5 px-3 py-2 rounded-control text-ink-secondary hover:text-ink-primary hover:bg-surface-2 text-xs font-medium transition text-left">
+        <i class="fa-solid fa-film text-ink-secondary text-xs w-4"></i> Movies
       </button>
-      <button type="button" data-cat="genresSection" onclick="smoothScrollToCategory('genresSection'); closeMobileNav();" class="ww-drawer-item w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-zinc-300 hover:text-white hover:bg-surface-900 text-xs font-medium transition text-left">
-        <i class="fa-solid fa-shapes text-zinc-400 text-xs w-4"></i> Browse Genres
+      <button type="button" data-cat="genresSection" onclick="smoothScrollToCategory('genresSection'); closeMobileNav();" class="ww-drawer-item w-full flex items-center gap-2.5 px-3 py-2 rounded-control text-ink-secondary hover:text-ink-primary hover:bg-surface-2 text-xs font-medium transition text-left">
+        <i class="fa-solid fa-shapes text-ink-muted text-xs w-4"></i> Browse Genres
       </button>
-      <button type="button" onclick="if(window.WWGuide) window.WWGuide.open('watch'); closeMobileNav();" class="ww-drawer-item w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-zinc-300 hover:text-brand-400 hover:bg-surface-900 text-xs font-medium transition text-left">
-        <i class="fa-solid fa-circle-question text-brand-400 text-xs w-4"></i> How It Works
+      <button type="button" onclick="if(window.WWGuide) window.WWGuide.open('watch'); closeMobileNav();" class="ww-drawer-item w-full flex items-center gap-2.5 px-3 py-2 rounded-control text-ink-secondary hover:text-accent hover:bg-surface-2 text-xs font-medium transition text-left">
+        <i class="fa-solid fa-circle-question text-accent text-xs w-4"></i> How It Works
       </button>
-      <a id="mobileNavAppsLink" href="downloads.html" onclick="playSoundCue('nav')" class="ww-drawer-item w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-brand-400 hover:text-brand-300 hover:bg-surface-900 text-xs font-semibold transition text-left">
-        <i class="fa-solid fa-download text-brand-400 text-xs w-4"></i> Download Apps
+      <a id="mobileNavAppsLink" href="downloads.html" onclick="playSoundCue('nav')" class="ww-drawer-item w-full flex items-center gap-2.5 px-3 py-2 rounded-control text-accent hover:bg-surface-2 text-xs font-medium transition text-left">
+        <i class="fa-solid fa-download text-accent text-xs w-4"></i> Download Apps
       </a>
     </div>
   </div>
@@ -461,117 +189,129 @@
     })();
   </script>
 
-  <!-- Hero Spotlight Section (Curated Top 1 of 6 Major Categories) -->
-  <section id="heroSection" class="relative max-w-7xl mx-auto w-full px-3 sm:px-6 pt-3 sm:pt-5 ww-fade-in">
-    
-    <!-- Spotlight Banner Container -->
-    <div id="heroCard" class="group relative min-h-[320px] sm:min-h-[460px] rounded-2xl sm:rounded-3xl overflow-hidden border border-zinc-800/80 bg-surface-900 shadow-2xl flex flex-col justify-end p-4 sm:p-12 transition-all duration-700">
-      <div id="heroBannerBg" class="absolute inset-0 bg-cover bg-center opacity-30 scale-105 transition-all duration-1000"></div>
-      <div class="absolute inset-0 bg-gradient-to-t from-surface-950 via-surface-950/75 to-transparent"></div>
-      <div class="absolute inset-0 bg-gradient-to-r from-surface-950 via-surface-950/50 to-transparent"></div>
+  <!-- Editorial Split Spotlight Section (Curated Top 1 of 6 Major Categories) -->
+  <section id="heroSection" class="relative max-w-7xl mx-auto w-full px-3 sm:px-6 pt-4 sm:pt-6 ww-fade-in">
+    <div id="heroCard" class="pm-panel relative overflow-hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12">
 
-      <!-- Slide Indicator & Minimalist Next / Prev Arrows -->
-      <div class="absolute top-3.5 right-3.5 sm:top-8 sm:right-8 z-20 flex items-center gap-1.5 sm:gap-2">
-        <span id="spotlightCount" class="text-[11px] sm:text-xs font-bold text-zinc-400 bg-surface-950/90 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl border border-zinc-800 backdrop-blur-md">
-          1 / 6
-        </span>
-        <button onclick="playSoundCue('click'); prevSpotlight(); resetAutoSlide();" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-surface-900/90 border border-zinc-800 text-zinc-300 hover:text-brand-400 hover:border-brand-500/50 flex items-center justify-center transition backdrop-blur-md shadow-lg" title="Previous Spotlight">
-          <i class="fa-solid fa-chevron-left text-xs"></i>
-        </button>
-        <button onclick="playSoundCue('click'); nextSpotlight(); resetAutoSlide();" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-surface-900/90 border border-zinc-800 text-zinc-300 hover:text-brand-400 hover:border-brand-500/50 flex items-center justify-center transition backdrop-blur-md shadow-lg" title="Next Spotlight">
-          <i class="fa-solid fa-chevron-right text-xs"></i>
-        </button>
-      </div>
+        <!-- Artwork Frame (Top on Mobile, Right 5 Cols on Desktop) -->
+        <div class="lg:col-span-5 lg:order-2 relative min-h-[190px] sm:min-h-[250px] lg:min-h-[380px] bg-canvas border-b lg:border-b-0 lg:border-l border-hairline overflow-hidden">
+          <div id="heroBannerBg" class="absolute inset-0 bg-cover bg-center transition-opacity duration-150"></div>
+        </div>
 
-      <!-- Hero Details Content -->
-      <div id="heroContent" class="relative z-10 max-w-2xl space-y-2.5 sm:space-y-3 hidden pt-10 sm:pt-0">
-        <div class="inline-flex items-center gap-2 bg-brand-500/15 border border-brand-500/30 text-brand-400 text-[11px] sm:text-xs font-bold px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full uppercase tracking-wider backdrop-blur-md">
-          <i class="fa-solid fa-crown text-brand-400 text-xs"></i> <span id="heroRankTag">#1 Spotlight Anime</span>
-        </div>
-        <h1 id="heroTitle" class="text-2xl sm:text-4xl md:text-5xl font-heading font-black text-white tracking-tight line-clamp-2 leading-tight">
-          Loading Spotlight...
-        </h1>
-        <div id="heroMeta" class="flex flex-wrap items-center gap-2 sm:gap-3 text-xs sm:text-sm text-zinc-300">
-          <span class="bg-zinc-800/90 px-2 sm:px-2.5 py-0.5 rounded-lg font-semibold text-zinc-200 border border-zinc-700/50" id="heroFormat">TV</span>
-          <span class="text-zinc-400" id="heroEpisodes">24 Episodes</span>
-          <span>•</span>
-          <span class="text-brand-400 font-bold flex items-center gap-1" id="heroScore"><i class="fa-solid fa-star text-xs"></i> 8.9</span>
-          <span>•</span>
-          <span class="text-zinc-400 line-clamp-1" id="heroGenres">Action, Fantasy</span>
-        </div>
-        <p id="heroDescription" class="text-xs sm:text-sm text-zinc-400 line-clamp-2 sm:line-clamp-3 leading-relaxed max-w-xl">
-          Loading description...
-        </p>
-        <div class="pt-1.5 sm:pt-2 flex items-center gap-2 sm:gap-3">
-          <a id="heroWatchBtn" href="#" onclick="playSoundCue('watch')" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 sm:gap-2.5 bg-brand-500 hover:bg-brand-400 text-black font-heading font-bold px-5 sm:px-6 py-3 sm:py-3.5 rounded-xl text-sm transition shadow-lg shadow-brand-500/25">
-            <i class="fa-solid fa-play text-xs sm:text-sm"></i> Watch Now
-          </a>
-          <button id="heroWatchLaterBtn" onclick="toggleSpotlightWatchLater()" class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-surface-800/90 border border-zinc-700/60 hover:border-amber-400 text-zinc-300 hover:text-amber-400 flex items-center justify-center transition flex-shrink-0" title="Save to Watch Later">
-            <i class="fa-regular fa-bookmark text-base" id="heroWatchLaterIcon"></i>
-          </button>
-          <button id="heroFavBtn" onclick="toggleSpotlightFavorite()" class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-surface-800/90 border border-zinc-700/60 hover:border-brand-500 text-zinc-300 hover:text-red-500 flex items-center justify-center transition flex-shrink-0" title="Save to Favourites">
-            <i class="fa-regular fa-heart text-base" id="heroFavIcon"></i>
-          </button>
-        </div>
-      </div>
+        <!-- Editorial Details Pane (Bottom on Mobile, Left 7 Cols on Desktop) -->
+        <div class="lg:col-span-7 lg:order-1 p-5 sm:p-8 lg:p-10 flex flex-col justify-between gap-6">
+          <!-- Top Control Bar -->
+          <div class="flex items-center justify-between gap-3 pb-4 border-b border-hairline">
+            <span class="pm-tag pm-tag-accent">
+              <span class="pm-status-dot"></span>
+              <span id="heroRankTag">#01 SPOTLIGHT</span>
+            </span>
+            <div class="flex items-center gap-1.5">
+              <span id="spotlightCount" class="pm-tag mr-1">1 / 6</span>
+              <button onclick="playSoundCue('click'); prevSpotlight(); resetAutoSlide();" class="pm-btn pm-btn-secondary w-8 h-8 p-0 text-xs" title="Previous Spotlight" aria-label="Previous Spotlight">
+                <i class="fa-solid fa-chevron-left text-[10px]"></i>
+              </button>
+              <button onclick="playSoundCue('click'); nextSpotlight(); resetAutoSlide();" class="pm-btn pm-btn-secondary w-8 h-8 p-0 text-xs" title="Next Spotlight" aria-label="Next Spotlight">
+                <i class="fa-solid fa-chevron-right text-[10px]"></i>
+              </button>
+            </div>
+          </div>
 
-      <!-- Hero Skeleton -->
-      <div id="heroSkeleton" class="relative z-10 max-w-2xl space-y-4">
-        <div class="w-40 h-6 rounded-full ww-skeleton border border-zinc-800/60"></div>
-        <div class="space-y-2">
-          <div class="w-3/4 h-9 sm:h-11 rounded-xl ww-skeleton"></div>
-          <div class="w-1/2 h-9 sm:h-11 rounded-xl ww-skeleton"></div>
-        </div>
-        <div class="flex items-center gap-3">
-          <div class="w-14 h-6 rounded-lg ww-skeleton"></div>
-          <div class="w-24 h-5 rounded-lg ww-skeleton"></div>
-          <div class="w-16 h-5 rounded-lg ww-skeleton"></div>
-        </div>
-        <div class="space-y-2 max-w-xl">
-          <div class="w-full h-4 rounded-lg ww-skeleton"></div>
-          <div class="w-5/6 h-4 rounded-lg ww-skeleton"></div>
-        </div>
-        <div class="pt-2 flex items-center gap-3">
-          <div class="w-36 h-12 rounded-xl ww-skeleton"></div>
-          <div class="w-12 h-12 rounded-xl ww-skeleton"></div>
+          <!-- Hero Details Content -->
+          <div id="heroContent" class="space-y-4 hidden">
+            <div class="space-y-2.5">
+              <h1 id="heroTitle" class="pm-display text-2xl sm:text-4xl text-ink-primary line-clamp-2">
+                Loading Spotlight...
+              </h1>
+              <div id="heroMeta" class="flex flex-wrap items-center gap-2 text-xs text-ink-secondary">
+                <span class="pm-tag text-ink-primary" id="heroFormat">TV</span>
+                <span class="font-mono text-[11px] uppercase tracking-micro text-ink-secondary tabular-nums" id="heroEpisodes">24 Episodes</span>
+                <span class="text-ink-muted">/</span>
+                <span class="font-mono text-[11px] text-accent font-medium tabular-nums flex items-center gap-1" id="heroScore"><i class="fa-solid fa-star text-[10px]"></i> 8.9</span>
+                <span class="text-ink-muted">/</span>
+                <span class="text-xs text-ink-secondary line-clamp-1" id="heroGenres">Action, Fantasy</span>
+              </div>
+            </div>
+
+            <p id="heroDescription" class="text-sm text-ink-secondary line-clamp-3 leading-body max-w-2xl">
+              Loading description...
+            </p>
+
+            <div class="pt-1 flex items-center gap-2">
+              <a id="heroWatchBtn" href="#" onclick="playSoundCue('watch')" class="pm-btn pm-btn-primary py-2.5 px-5 text-sm">
+                <i class="fa-solid fa-play text-xs"></i> Open Player
+              </a>
+              <button id="heroWatchLaterBtn" onclick="toggleSpotlightWatchLater()" class="pm-btn pm-btn-secondary w-10 h-10 p-0 text-ink-secondary hover:text-semantic-warning" title="Save to Watch Later">
+                <i class="fa-regular fa-bookmark text-sm" id="heroWatchLaterIcon"></i>
+              </button>
+              <button id="heroFavBtn" onclick="toggleSpotlightFavorite()" class="pm-btn pm-btn-secondary w-10 h-10 p-0 text-ink-secondary hover:text-semantic-danger" title="Save to Favourites">
+                <i class="fa-regular fa-heart text-sm" id="heroFavIcon"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Hero Skeleton -->
+          <div id="heroSkeleton" class="space-y-4">
+            <div class="space-y-2">
+              <div class="w-4/5 h-9 pm-skeleton"></div>
+              <div class="w-1/2 h-9 pm-skeleton"></div>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="w-12 h-5 pm-skeleton"></div>
+              <div class="w-24 h-5 pm-skeleton"></div>
+              <div class="w-16 h-5 pm-skeleton"></div>
+            </div>
+            <div class="space-y-2 max-w-xl">
+              <div class="w-full h-4 pm-skeleton"></div>
+              <div class="w-5/6 h-4 pm-skeleton"></div>
+            </div>
+            <div class="pt-1 flex items-center gap-2">
+              <div class="w-36 h-10 pm-skeleton"></div>
+              <div class="w-10 h-10 pm-skeleton"></div>
+              <div class="w-10 h-10 pm-skeleton"></div>
+            </div>
+          </div>
         </div>
       </div>
 
       <!-- Auto slide progress bar line -->
-      <div class="absolute bottom-0 left-0 right-0 h-1 bg-surface-800">
-        <div id="slideProgressBar" class="h-full bg-brand-500 w-0 transition-all duration-100 ease-linear"></div>
+      <div class="h-[2px] w-full bg-surface-2">
+        <div id="slideProgressBar" class="h-full bg-accent w-0 transition-all duration-100 ease-linear"></div>
       </div>
     </div>
   </section>
 
-  <!-- PRIMARY FOCUS: High-Impact Central Search Bar -->
-  <section class="max-w-4xl mx-auto w-full px-3 sm:px-6 pt-6 sm:pt-9 pb-2 sm:pb-3">
-    <div class="relative">
-      <div class="text-center space-y-1 mb-3.5 sm:mb-4">
-        <h2 class="text-lg sm:text-3xl font-heading font-black text-white tracking-tight">Find Any Anime in Seconds</h2>
-        <p class="text-xs sm:text-sm text-zinc-400">Search across thousands of episodes, franchise movies, and seasons</p>
+  <!-- Catalog Command Search Strip -->
+  <section class="max-w-7xl mx-auto w-full px-3 sm:px-6 pt-6 sm:pt-8 pb-2">
+    <div class="relative pm-panel p-4 sm:p-5 space-y-3">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <span class="pm-mono-label text-accent">Catalog Index</span>
+          <span class="text-ink-muted">/</span>
+          <span class="text-xs text-ink-secondary">Search AniList titles, romaji, franchise movies, and seasons</span>
+        </div>
       </div>
 
-      <!-- Large High-Focus Search Bar -->
-      <div class="relative flex items-center group">
-        <div class="absolute left-3.5 sm:left-5 text-zinc-400 group-focus-within:text-brand-400 transition pointer-events-none">
-          <i class="fa-solid fa-magnifying-glass text-base sm:text-xl"></i>
+      <!-- Search Input -->
+      <div class="relative flex items-center">
+        <div class="absolute left-3.5 text-ink-muted pointer-events-none">
+          <i class="fa-solid fa-magnifying-glass text-sm"></i>
         </div>
-        
-        <input 
-          type="text" 
-          id="searchInput" 
-          placeholder="Search by anime name, romaji, character, or genre..." 
-          class="w-full bg-surface-900 border-2 border-zinc-800 pl-11 sm:pl-16 pr-12 sm:pr-16 py-3.5 sm:py-5 rounded-2xl sm:rounded-3xl text-base font-medium focus:outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 transition shadow-2xl placeholder-zinc-500 text-zinc-100"
+
+        <input
+          type="text"
+          id="searchInput"
+          placeholder="Search anime by title, romaji, or genre..."
+          class="pm-input pl-10 pr-11 py-3 text-sm"
           autocomplete="off"
         >
 
-        <!-- Right Side Controls (Clear Button) -->
-        <div class="absolute right-3.5 sm:right-4 flex items-center gap-2">
-          <button 
-            id="searchClearBtn" 
+        <div class="absolute right-2.5 flex items-center">
+          <button
+            id="searchClearBtn"
             type="button"
-            class="hidden w-8 h-8 rounded-full bg-surface-800 hover:bg-zinc-700 text-zinc-400 hover:text-white flex items-center justify-center text-xs transition" 
+            class="hidden w-7 h-7 rounded-tag bg-surface-3 text-ink-secondary hover:text-ink-primary items-center justify-center text-xs transition"
             title="Clear search"
           >
             <i class="fa-solid fa-xmark"></i>
@@ -579,232 +319,190 @@
         </div>
       </div>
 
-      <!-- Quick Search Suggestions beneath Search -->
-      <div class="flex items-center gap-2 mt-3.5 overflow-x-auto no-scrollbar pb-1 text-xs">
-        <span class="text-zinc-500 font-semibold flex items-center gap-1 pl-1 flex-shrink-0">
-          <i class="fa-solid fa-tag text-[10px]"></i> Quick:
-        </span>
-        <button onclick="playSoundCue('click'); triggerQuickSearch('Demon Slayer')" class="bg-surface-900 hover:bg-brand-500 hover:text-black border border-zinc-800/80 px-3.5 py-1.5 rounded-xl text-zinc-400 hover:border-brand-500 transition whitespace-nowrap font-medium">Demon Slayer</button>
-        <button onclick="playSoundCue('click'); triggerQuickSearch('Attack on Titan')" class="bg-surface-900 hover:bg-brand-500 hover:text-black border border-zinc-800/80 px-3.5 py-1.5 rounded-xl text-zinc-400 hover:border-brand-500 transition whitespace-nowrap font-medium">Attack on Titan</button>
-        <button onclick="playSoundCue('click'); triggerQuickSearch('Jujutsu Kaisen')" class="bg-surface-900 hover:bg-brand-500 hover:text-black border border-zinc-800/80 px-3.5 py-1.5 rounded-xl text-zinc-400 hover:border-brand-500 transition whitespace-nowrap font-medium">Jujutsu Kaisen</button>
-        <button onclick="playSoundCue('click'); triggerQuickSearch('One Piece')" class="bg-surface-900 hover:bg-brand-500 hover:text-black border border-zinc-800/80 px-3.5 py-1.5 rounded-xl text-zinc-400 hover:border-brand-500 transition whitespace-nowrap font-medium">One Piece</button>
-        <button onclick="playSoundCue('click'); triggerQuickSearch('Solo Leveling')" class="bg-surface-900 hover:bg-brand-500 hover:text-black border border-zinc-800/80 px-3.5 py-1.5 rounded-xl text-zinc-400 hover:border-brand-500 transition whitespace-nowrap font-medium">Solo Leveling</button>
+      <!-- Quick Search Suggestions -->
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
+        <span class="pm-mono-label text-ink-muted mr-1 flex-shrink-0">Quick:</span>
+        <button onclick="playSoundCue('click'); triggerQuickSearch('Demon Slayer')" class="pm-tag hover:border-hairline-hover hover:text-ink-primary cursor-pointer transition whitespace-nowrap">Demon Slayer</button>
+        <button onclick="playSoundCue('click'); triggerQuickSearch('Attack on Titan')" class="pm-tag hover:border-hairline-hover hover:text-ink-primary cursor-pointer transition whitespace-nowrap">Attack on Titan</button>
+        <button onclick="playSoundCue('click'); triggerQuickSearch('Jujutsu Kaisen')" class="pm-tag hover:border-hairline-hover hover:text-ink-primary cursor-pointer transition whitespace-nowrap">Jujutsu Kaisen</button>
+        <button onclick="playSoundCue('click'); triggerQuickSearch('One Piece')" class="pm-tag hover:border-hairline-hover hover:text-ink-primary cursor-pointer transition whitespace-nowrap">One Piece</button>
+        <button onclick="playSoundCue('click'); triggerQuickSearch('Solo Leveling')" class="pm-tag hover:border-hairline-hover hover:text-ink-primary cursor-pointer transition whitespace-nowrap">Solo Leveling</button>
       </div>
 
       <!-- Live Search Results Dropdown -->
-      <div id="searchResults" class="absolute left-0 right-0 mt-2.5 sm:mt-3 bg-surface-900/98 border border-zinc-800/90 rounded-2xl sm:rounded-3xl shadow-2xl max-h-[60vh] sm:max-h-[500px] overflow-y-auto hidden z-50 divide-y divide-zinc-800/60 backdrop-blur-2xl"></div>
+      <div id="searchResults" class="pm-popover absolute left-0 right-0 mt-2 max-h-[60vh] sm:max-h-[480px] overflow-y-auto hidden z-50 divide-y divide-hairline"></div>
     </div>
   </section>
 
-  <!-- PERSONALIZED USER SECTIONS (CONTINUE WATCHING & FAVOURITES) -->
-  <div class="max-w-7xl w-full mx-auto px-3 py-4 sm:p-6 space-y-8 sm:space-y-12">
-    
+  <!-- PERSONALIZED USER SECTIONS (CONTINUE WATCHING, WATCH LATER, FAVOURITES & RECOMMENDED) -->
+  <div class="max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 space-y-10">
+
     <!-- Continue Watching with Timestamps -->
     <section id="continueWatchingSection" class="hidden space-y-4">
-      <div class="flex justify-between items-center gap-3">
-        <div class="flex items-center gap-2.5">
-          <div class="w-2.5 h-6 bg-brand-400 rounded-full"></div>
-          <div>
-            <h2 class="text-lg sm:text-xl font-heading font-bold tracking-wide uppercase text-zinc-100 flex items-center gap-2">
-              <i class="fa-solid fa-clock-rotate-left text-brand-400 text-sm"></i> Continue Watching
-            </h2>
-            <p class="text-xs text-zinc-500">Pick up right where you left off with saved timestamps</p>
-          </div>
+      <div class="flex items-end justify-between gap-3 pb-3 border-b border-hairline">
+        <div class="space-y-0.5">
+          <span class="pm-mono-label text-accent">Vault / Active</span>
+          <h2 class="pm-section-title text-lg sm:text-xl text-ink-primary">Continue Watching</h2>
         </div>
-        <a href="library.html?tab=history" onclick="playSoundCue('nav')" class="group inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-surface-900/90 hover:bg-brand-500/10 border border-zinc-800 hover:border-brand-500/40 text-xs font-semibold text-zinc-300 hover:text-brand-400 transition shadow-sm flex-shrink-0" title="View all Continue Watching">
-          <span>View All <span id="continueCountBadge" class="text-zinc-500 group-hover:text-brand-400/80"></span></span>
-          <i class="fa-solid fa-arrow-right text-[10px] text-zinc-500 group-hover:text-brand-400 group-hover:translate-x-0.5 transition"></i>
+        <a href="library.html?tab=history" onclick="playSoundCue('nav')" class="pm-btn pm-btn-ghost py-1.5 px-2.5 text-xs flex-shrink-0" title="View all Continue Watching">
+          <span>View All <span id="continueCountBadge" class="font-mono text-ink-muted"></span></span>
+          <i class="fa-solid fa-arrow-right text-[10px]"></i>
         </a>
       </div>
-      <div id="grid-continue" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2.5 sm:gap-4"></div>
+      <div id="grid-continue" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4"></div>
     </section>
 
     <!-- User Watch Later Section -->
     <section id="watchLaterSection" class="hidden space-y-4">
-      <div class="flex justify-between items-center gap-3">
-        <div class="flex items-center gap-2.5">
-          <div class="w-2.5 h-6 bg-amber-400 rounded-full"></div>
-          <div>
-            <h2 class="text-lg sm:text-xl font-heading font-bold tracking-wide uppercase text-zinc-100 flex items-center gap-2">
-              <i class="fa-solid fa-bookmark text-amber-400 text-sm"></i> Watch Later
-            </h2>
-            <p class="text-xs text-zinc-500">Anime saved to watch next</p>
-          </div>
+      <div class="flex items-end justify-between gap-3 pb-3 border-b border-hairline">
+        <div class="space-y-0.5">
+          <span class="pm-mono-label text-semantic-warning">Vault / Queue</span>
+          <h2 class="pm-section-title text-lg sm:text-xl text-ink-primary">Watch Later</h2>
         </div>
-        <a href="library.html?tab=watchlater" onclick="playSoundCue('nav')" class="group inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-surface-900/90 hover:bg-amber-400/10 border border-zinc-800 hover:border-amber-400/40 text-xs font-semibold text-zinc-300 hover:text-amber-300 transition shadow-sm flex-shrink-0" title="View all Watch Later anime">
-          <span>View All <span id="watchLaterCountBadge" class="text-zinc-500 group-hover:text-amber-300/80"></span></span>
-          <i class="fa-solid fa-arrow-right text-[10px] text-zinc-500 group-hover:text-amber-300 group-hover:translate-x-0.5 transition"></i>
+        <a href="library.html?tab=watchlater" onclick="playSoundCue('nav')" class="pm-btn pm-btn-ghost py-1.5 px-2.5 text-xs flex-shrink-0" title="View all Watch Later anime">
+          <span>View All <span id="watchLaterCountBadge" class="font-mono text-ink-muted"></span></span>
+          <i class="fa-solid fa-arrow-right text-[10px]"></i>
         </a>
       </div>
-      <div id="grid-watchlater" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2.5 sm:gap-4"></div>
+      <div id="grid-watchlater" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4"></div>
     </section>
 
     <!-- User Favourites Section -->
     <section id="favoritesSection" class="hidden space-y-4">
-      <div class="flex justify-between items-center gap-3">
-        <div class="flex items-center gap-2.5">
-          <div class="w-2.5 h-6 bg-red-500 rounded-full"></div>
-          <div>
-            <h2 class="text-lg sm:text-xl font-heading font-bold tracking-wide uppercase text-zinc-100 flex items-center gap-2">
-              <i class="fa-solid fa-heart text-red-500 text-sm"></i> My Favourites
-            </h2>
-            <p class="text-xs text-zinc-500">Anime titles you've saved to your list</p>
-          </div>
+      <div class="flex items-end justify-between gap-3 pb-3 border-b border-hairline">
+        <div class="space-y-0.5">
+          <span class="pm-mono-label text-semantic-danger">Vault / Saved</span>
+          <h2 class="pm-section-title text-lg sm:text-xl text-ink-primary">My Favourites</h2>
         </div>
-        <a href="library.html?tab=favorites" onclick="playSoundCue('nav')" class="group inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-surface-900/90 hover:bg-red-500/10 border border-zinc-800 hover:border-red-500/40 text-xs font-semibold text-zinc-300 hover:text-red-400 transition shadow-sm flex-shrink-0" title="View all Favourites">
-          <span>View All <span id="favoritesCountBadge" class="text-zinc-500 group-hover:text-red-400/80"></span></span>
-          <i class="fa-solid fa-arrow-right text-[10px] text-zinc-500 group-hover:text-red-400 group-hover:translate-x-0.5 transition"></i>
+        <a href="library.html?tab=favorites" onclick="playSoundCue('nav')" class="pm-btn pm-btn-ghost py-1.5 px-2.5 text-xs flex-shrink-0" title="View all Favourites">
+          <span>View All <span id="favoritesCountBadge" class="font-mono text-ink-muted"></span></span>
+          <i class="fa-solid fa-arrow-right text-[10px]"></i>
         </a>
       </div>
-      <div id="grid-favorites" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2.5 sm:gap-4"></div>
+      <div id="grid-favorites" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4"></div>
     </section>
 
     <!-- Recommended Anime Based on Watch History -->
     <section id="recommendationsSection" class="hidden space-y-4">
-      <div class="flex justify-between items-center">
-        <div class="flex items-center gap-2.5">
-          <div class="w-2.5 h-6 bg-brand-500 rounded-full"></div>
-          <div>
-            <h2 class="text-lg sm:text-xl font-heading font-bold tracking-wide uppercase text-zinc-100 flex items-center gap-2">
-              <i class="fa-solid fa-wand-magic-sparkles text-brand-400 text-sm"></i> Anime You Might Like
-            </h2>
-            <p class="text-xs text-zinc-500">Personalized recommendations based on what you've watched</p>
-          </div>
+      <div class="flex items-end justify-between gap-3 pb-3 border-b border-hairline">
+        <div class="space-y-0.5">
+          <span class="pm-mono-label text-ink-muted">For You / Based on History</span>
+          <h2 class="pm-section-title text-lg sm:text-xl text-ink-primary">Recommended Titles</h2>
         </div>
       </div>
-      <div id="grid-recommended" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2.5 sm:gap-4"></div>
+      <div id="grid-recommended" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4"></div>
     </section>
 
   </div>
 
   <!-- MAIN CATALOG CATEGORIES -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-3 py-4 sm:p-6 space-y-8 sm:space-y-12">
-    
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 space-y-10 sm:space-y-12">
+
     <!-- Category 1: Trending Now -->
     <section id="trending" class="space-y-4">
-      <div class="flex justify-between items-center">
-        <div class="flex items-center gap-2.5">
-          <div class="w-2.5 h-6 bg-brand-500 rounded-full"></div>
-          <div>
-            <h2 class="text-lg sm:text-xl font-heading font-bold tracking-wide uppercase text-zinc-100 flex items-center gap-2">
-              🔥 Trending This Week
-            </h2>
-            <p class="text-xs text-zinc-500">Live community most watched titles</p>
-          </div>
+      <div class="flex items-end justify-between gap-3 pb-3 border-b border-hairline">
+        <div class="space-y-0.5">
+          <span class="pm-mono-label text-accent">01 / Live Activity</span>
+          <h2 class="pm-section-title text-lg sm:text-xl text-ink-primary">Trending This Week</h2>
         </div>
+        <span class="pm-mono-label text-ink-muted hidden sm:inline">Top 06</span>
       </div>
-      <div id="grid-trending" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2.5 sm:gap-4">
-        <div class="col-span-full py-10 text-center text-zinc-500 text-sm animate-pulse">Loading trending titles...</div>
+      <div id="grid-trending" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4">
+        <div class="col-span-full py-10 text-center text-ink-muted text-sm">Loading trending titles...</div>
       </div>
     </section>
 
     <!-- Category 2: Top Airing Anime -->
     <section id="airing" class="space-y-4">
-      <div class="flex justify-between items-center">
-        <div class="flex items-center gap-2.5">
-          <div class="w-2.5 h-6 bg-brand-400 rounded-full"></div>
-          <div>
-            <h2 class="text-lg sm:text-xl font-heading font-bold tracking-wide uppercase text-zinc-100 flex items-center gap-2">
-              ✨ Top Airing Shows
-            </h2>
-            <p class="text-xs text-zinc-500">Currently broadcasting this season</p>
-          </div>
+      <div class="flex items-end justify-between gap-3 pb-3 border-b border-hairline">
+        <div class="space-y-0.5">
+          <span class="pm-mono-label text-ink-muted">02 / Broadcasting</span>
+          <h2 class="pm-section-title text-lg sm:text-xl text-ink-primary">Top Airing Shows</h2>
         </div>
+        <span class="pm-mono-label text-ink-muted hidden sm:inline">Current Season</span>
       </div>
-      <div id="grid-airing" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2.5 sm:gap-4">
-        <div class="col-span-full py-10 text-center text-zinc-500 text-sm animate-pulse">Loading airing shows...</div>
+      <div id="grid-airing" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4">
+        <div class="col-span-full py-10 text-center text-ink-muted text-sm">Loading airing shows...</div>
       </div>
     </section>
 
     <!-- Category 3: Most Popular All-Time -->
     <section id="popular" class="space-y-4">
-      <div class="flex justify-between items-center">
-        <div class="flex items-center gap-2.5">
-          <div class="w-2.5 h-6 bg-yellow-400 rounded-full"></div>
-          <div>
-            <h2 class="text-lg sm:text-xl font-heading font-bold tracking-wide uppercase text-zinc-100 flex items-center gap-2">
-              ⭐ All-Time Fan Favorites
-            </h2>
-            <p class="text-xs text-zinc-500">Highest rated and most watched classics</p>
-          </div>
+      <div class="flex items-end justify-between gap-3 pb-3 border-b border-hairline">
+        <div class="space-y-0.5">
+          <span class="pm-mono-label text-ink-muted">03 / All-Time</span>
+          <h2 class="pm-section-title text-lg sm:text-xl text-ink-primary">Most Popular Series</h2>
         </div>
+        <span class="pm-mono-label text-ink-muted hidden sm:inline">Highest Rated</span>
       </div>
-      <div id="grid-popular" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2.5 sm:gap-4">
-        <div class="col-span-full py-10 text-center text-zinc-500 text-sm animate-pulse">Loading popular titles...</div>
+      <div id="grid-popular" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4">
+        <div class="col-span-full py-10 text-center text-ink-muted text-sm">Loading popular titles...</div>
       </div>
     </section>
 
     <!-- Category 4: Top Anime Movies -->
     <section id="movies" class="space-y-4">
-      <div class="flex justify-between items-center">
-        <div class="flex items-center gap-2.5">
-          <div class="w-2.5 h-6 bg-emerald-400 rounded-full"></div>
-          <div>
-            <h2 class="text-lg sm:text-xl font-heading font-bold tracking-wide uppercase text-zinc-100 flex items-center gap-2">
-              🎬 Cinematic Masterpieces
-            </h2>
-            <p class="text-xs text-zinc-500">Full-length anime movies</p>
-          </div>
+      <div class="flex items-end justify-between gap-3 pb-3 border-b border-hairline">
+        <div class="space-y-0.5">
+          <span class="pm-mono-label text-ink-muted">04 / Feature Films</span>
+          <h2 class="pm-section-title text-lg sm:text-xl text-ink-primary">Anime Movies</h2>
         </div>
+        <span class="pm-mono-label text-ink-muted hidden sm:inline">Full-Length</span>
       </div>
-      <div id="grid-movies" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2.5 sm:gap-4">
-        <div class="col-span-full py-10 text-center text-zinc-500 text-sm animate-pulse">Loading movies...</div>
+      <div id="grid-movies" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4">
+        <div class="col-span-full py-10 text-center text-ink-muted text-sm">Loading movies...</div>
       </div>
     </section>
 
     <!-- Category 5: Explore By Genre -->
-    <section id="genresSection" class="bg-surface-900 border border-zinc-800/80 rounded-2xl sm:rounded-3xl p-4 sm:p-8 space-y-4">
-      <div class="flex items-center gap-2.5">
-        <div class="w-2.5 h-6 bg-brand-500 rounded-full"></div>
-        <div>
-          <h3 class="text-base sm:text-lg font-heading font-bold text-white flex items-center gap-2">
-            <i class="fa-solid fa-shapes text-brand-400"></i> Explore By Genre
-          </h3>
-          <p class="text-xs text-zinc-400">Filter full catalog collections by genre</p>
+    <section id="genresSection" class="pm-panel p-4 sm:p-6 space-y-4">
+      <div class="flex items-end justify-between gap-3 pb-3 border-b border-hairline">
+        <div class="space-y-0.5">
+          <span class="pm-mono-label text-ink-muted">05 / Taxonomy</span>
+          <h3 class="pm-section-title text-lg text-ink-primary">Browse By Genre</h3>
         </div>
+        <span class="text-xs text-ink-secondary hidden sm:inline">Filter catalog collections</span>
       </div>
-      
-      <div id="genresContainer" class="flex flex-wrap gap-2.5 pt-2">
+
+      <div id="genresContainer" class="flex flex-wrap gap-2">
         <!-- Dynamically populated genres -->
       </div>
 
       <!-- Genre results (filled when a genre is clicked) -->
-      <div id="genreResultsWrap" class="hidden space-y-3 pt-4 border-t border-zinc-800/80">
-        <h4 class="text-sm font-heading font-bold text-zinc-200 flex items-center gap-2">
-          <i class="fa-solid fa-filter text-brand-400 text-xs"></i>
+      <div id="genreResultsWrap" class="hidden space-y-4 pt-4 border-t border-hairline">
+        <h4 class="pm-mono-label text-accent flex items-center gap-2">
+          <i class="fa-solid fa-filter text-[10px]"></i>
           <span id="genreResultsTitle">Genre</span>
         </h4>
-        <div id="grid-genre" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2.5 sm:gap-4"></div>
+        <div id="grid-genre" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4"></div>
       </div>
     </section>
 
   </main>
 
   <!-- Auth Modal (Log In / Sign Up / Google Auth) -->
-  <div id="authModal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-[60] hidden items-center justify-center p-3.5 sm:p-4 overflow-y-auto">
-    <div id="authModalBox" class="ww-modal-card relative w-full max-w-md bg-gradient-to-b from-surface-900 to-surface-950 border border-zinc-800/90 rounded-[28px] p-5 sm:p-8 shadow-2xl shadow-black/80 space-y-5 my-auto ring-1 ring-white/5">
-      
-      <!-- Close button -->
-      <button type="button" onclick="closeAuthModal()" class="absolute top-5 right-5 w-8 h-8 rounded-full bg-surface-800 hover:bg-zinc-700 text-zinc-400 hover:text-white flex items-center justify-center text-xs transition" title="Close">
-        <i class="fa-solid fa-xmark"></i>
-      </button>
+  <div id="authModal" class="fixed inset-0 pm-scrim z-[60] hidden items-center justify-center p-3.5 sm:p-4 overflow-y-auto">
+    <div id="authModalBox" class="ww-modal-card pm-modal relative w-full max-w-md p-6 sm:p-7 space-y-5 my-auto">
 
       <!-- Modal Header -->
-      <div class="text-center space-y-1">
-        <div class="w-10 h-10 rounded-2xl bg-brand-500/20 border border-brand-500/40 text-brand-400 flex items-center justify-center mx-auto text-lg mb-2">
-          <i class="fa-solid fa-user-shield"></i>
+      <div class="flex items-start justify-between gap-4 pb-4 border-b border-hairline">
+        <div class="space-y-1">
+          <span class="pm-mono-label text-accent">Account / Cloud Sync</span>
+          <h3 id="authModalTitle" class="pm-display text-xl text-ink-primary">Welcome Back</h3>
+          <p id="authModalSubtitle" class="text-xs text-ink-secondary">Sign in to sync timestamps, watchlists, and favourites.</p>
         </div>
-        <h3 id="authModalTitle" class="text-xl sm:text-2xl font-heading font-black text-white">Welcome Back</h3>
-        <p id="authModalSubtitle" class="text-xs text-zinc-400">Log in to sync timestamps, watchlists, and favourites</p>
+        <button type="button" onclick="closeAuthModal()" class="pm-btn pm-btn-secondary pm-btn-icon flex-shrink-0" title="Close">
+          <i class="fa-solid fa-xmark text-xs"></i>
+        </button>
       </div>
 
       <!-- Error / status message -->
-      <div id="authErrorMsg" class="hidden text-xs px-4 py-2.5 rounded-xl text-center font-medium" role="alert"></div>
+      <div id="authErrorMsg" class="hidden text-xs px-3.5 py-2.5 rounded-control font-medium" role="alert"></div>
 
       <!-- One-Click Google Login Button -->
       <div>
-        <button type="button" onclick="handleGoogleLogin()" id="googleLoginBtn" class="w-full bg-white hover:bg-zinc-100 text-zinc-900 font-semibold py-2.5 px-4 rounded-xl transition flex items-center justify-center gap-3 text-xs shadow-md border border-zinc-200">
-          <svg class="w-4 h-4" viewBox="0 0 24 24">
+        <button type="button" onclick="handleGoogleLogin()" id="googleLoginBtn" class="pm-btn pm-btn-secondary w-full py-2.5 text-xs font-medium">
+          <svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24">
             <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
             <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
             <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
@@ -814,78 +512,71 @@
         </button>
       </div>
 
-      <div class="relative flex py-1 items-center">
-        <div class="flex-grow border-t border-zinc-800"></div>
-        <span class="flex-shrink mx-3 text-[10px] text-zinc-500 uppercase tracking-widest font-semibold">Or with email</span>
-        <div class="flex-grow border-t border-zinc-800"></div>
+      <div class="relative flex py-0.5 items-center">
+        <div class="flex-grow border-t border-hairline"></div>
+        <span class="flex-shrink mx-3 pm-mono-label text-[10px] text-ink-muted">Or with email</span>
+        <div class="flex-grow border-t border-hairline"></div>
       </div>
 
       <!-- Form Inputs -->
       <form id="authForm" onsubmit="handleAuthSubmit(event)" class="space-y-3.5" novalidate>
         <!-- Display name (only for sign up) -->
-        <div id="displayNameField" class="hidden space-y-1">
-          <label for="authDisplayNameInput" class="text-xs font-semibold text-zinc-300">Display Name</label>
-          <div class="relative flex items-center">
-            <i class="fa-solid fa-user absolute left-3.5 text-zinc-500 text-xs"></i>
-            <input 
-              type="text" 
-              id="authDisplayNameInput" 
-              placeholder="e.g. Otaku99" 
-              maxlength="30"
-              autocomplete="nickname"
-              class="w-full bg-surface-950 border border-zinc-800 rounded-xl pl-9 pr-4 py-2.5 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500/50"
-            >
-          </div>
+        <div id="displayNameField" class="hidden space-y-1.5">
+          <label for="authDisplayNameInput" class="block pm-mono-label text-ink-secondary">Display Name</label>
+          <input
+            type="text"
+            id="authDisplayNameInput"
+            placeholder="e.g. Otaku99"
+            maxlength="30"
+            autocomplete="nickname"
+            class="pm-input text-xs"
+          >
         </div>
 
-        <div class="space-y-1">
-          <label for="authEmailInput" class="text-xs font-semibold text-zinc-300">Email Address</label>
-          <div class="relative flex items-center">
-            <i class="fa-solid fa-envelope absolute left-3.5 text-zinc-500 text-xs"></i>
-            <input 
-              type="email" 
-              id="authEmailInput" 
-              placeholder="you@example.com" 
-              autocomplete="email"
-              class="w-full bg-surface-950 border border-zinc-800 rounded-xl pl-9 pr-4 py-2.5 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500/50"
-            >
-          </div>
+        <div class="space-y-1.5">
+          <label for="authEmailInput" class="block pm-mono-label text-ink-secondary">Email Address</label>
+          <input
+            type="email"
+            id="authEmailInput"
+            placeholder="you@example.com"
+            autocomplete="email"
+            class="pm-input text-xs"
+          >
         </div>
 
-        <div class="space-y-1">
+        <div class="space-y-1.5">
           <div class="flex items-center justify-between">
-            <label for="authPasswordInput" class="text-xs font-semibold text-zinc-300">Password</label>
-            <button type="button" id="forgotPasswordBtn" onclick="handleForgotPassword()" class="text-[11px] text-brand-400 hover:underline font-semibold">Forgot password?</button>
+            <label for="authPasswordInput" class="pm-mono-label text-ink-secondary">Password</label>
+            <button type="button" id="forgotPasswordBtn" onclick="handleForgotPassword()" class="text-[11px] text-accent hover:underline font-medium">Forgot password?</button>
           </div>
           <div class="relative flex items-center">
-            <i class="fa-solid fa-lock absolute left-3.5 text-zinc-500 text-xs"></i>
-            <input 
-              type="password" 
-              id="authPasswordInput" 
-              placeholder="••••••••" 
+            <input
+              type="password"
+              id="authPasswordInput"
+              placeholder="••••••••"
               autocomplete="current-password"
-              class="w-full bg-surface-950 border border-zinc-800 rounded-xl pl-9 pr-10 py-2.5 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500/50"
+              class="pm-input pr-10 text-xs"
             >
-            <button type="button" onclick="togglePasswordVisibility()" class="absolute right-3 text-zinc-500 hover:text-zinc-200 text-xs" title="Show / hide password">
+            <button type="button" onclick="togglePasswordVisibility()" class="absolute right-3 text-ink-muted hover:text-ink-primary text-xs" title="Show / hide password">
               <i class="fa-solid fa-eye" id="passwordEyeIcon"></i>
             </button>
           </div>
         </div>
 
-        <button 
-          type="submit" 
+        <button
+          type="submit"
           id="authSubmitBtn"
-          class="w-full bg-brand-500 hover:bg-brand-400 text-black font-heading font-bold py-2.5 rounded-xl transition text-sm shadow-lg shadow-brand-500/25 mt-1 flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
+          class="pm-btn pm-btn-primary w-full py-2.5 text-sm mt-1"
         >
           Log In
         </button>
       </form>
 
       <!-- Toggle Sign In / Sign Up -->
-      <div class="text-center pt-2 border-t border-zinc-800/80">
-        <p class="text-xs text-zinc-400" id="authSwitchPrompt">
-          Don't have an account? 
-          <button type="button" onclick="toggleAuthMode()" class="text-brand-400 hover:underline font-semibold ml-1">Sign Up</button>
+      <div class="text-center pt-3 border-t border-hairline">
+        <p class="text-xs text-ink-secondary" id="authSwitchPrompt">
+          Don't have an account?
+          <button type="button" onclick="toggleAuthMode()" class="text-accent hover:underline font-medium ml-1">Sign Up</button>
         </p>
       </div>
 
@@ -893,22 +584,20 @@
   </div>
 
   <!-- Clear History Confirmation Modal -->
-  <div id="clearHistoryModal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-[70] hidden items-center justify-center p-4">
-    <div class="relative w-full max-w-sm bg-surface-900 border border-zinc-700/80 rounded-3xl p-6 sm:p-7 shadow-2xl space-y-4 text-center">
-      <div class="w-12 h-12 rounded-2xl bg-red-500/15 border border-red-500/30 text-red-400 flex items-center justify-center mx-auto text-xl shadow-lg shadow-red-500/10">
-        <i class="fa-solid fa-trash-can"></i>
-      </div>
+  <div id="clearHistoryModal" class="fixed inset-0 pm-scrim z-[70] hidden items-center justify-center p-4">
+    <div class="ww-modal-card pm-modal border-semantic-danger/40 relative w-full max-w-sm p-6 space-y-4">
       <div class="space-y-1.5">
-        <h3 class="text-lg font-heading font-black text-white">Clear Watch History?</h3>
-        <p class="text-xs text-zinc-400 leading-relaxed">
+        <span class="pm-tag pm-tag-danger">Irreversible</span>
+        <h3 class="pm-display text-lg text-ink-primary">Clear Watch History?</h3>
+        <p class="text-xs text-ink-secondary leading-body">
           This will permanently remove your continue watching progress and saved timestamps.
         </p>
       </div>
-      <div class="pt-2 flex items-center gap-2.5">
-        <button type="button" onclick="closeClearHistoryModal()" class="flex-1 bg-surface-800 hover:bg-surface-750 text-zinc-300 hover:text-white font-semibold py-2.5 px-4 rounded-xl text-xs transition border border-zinc-700/60">
+      <div class="pt-3 border-t border-hairline flex items-center justify-end gap-2">
+        <button type="button" onclick="closeClearHistoryModal()" class="pm-btn pm-btn-secondary">
           Cancel
         </button>
-        <button type="button" onclick="confirmClearHistory()" class="flex-1 bg-red-500 hover:bg-red-400 text-white font-heading font-bold py-2.5 px-4 rounded-xl text-xs transition shadow-lg shadow-red-500/25">
+        <button type="button" onclick="confirmClearHistory()" class="pm-btn pm-btn-danger-solid">
           Clear All
         </button>
       </div>
@@ -916,49 +605,52 @@
   </div>
 
   <!-- Custom App Update Modal (Desktop & Android Clients) -->
-  <div id="updateModal" onpointerdown="this._bdDown=(event.target===this)" onclick="if(event.target===this && this._bdDown && !updateModalBusy) closeUpdateModal(); this._bdDown=false;" class="fixed inset-0 bg-black/80 backdrop-blur-md z-[75] hidden items-center justify-center p-4">
-    <div class="relative w-full max-w-sm bg-surface-900 border border-zinc-700/80 rounded-3xl p-6 sm:p-7 shadow-2xl space-y-5 text-center ring-1 ring-white/5">
-      <button type="button" id="updateModalCloseX" onclick="closeUpdateModal()" class="absolute top-4 right-4 w-8 h-8 rounded-xl bg-surface-800 hover:bg-surface-750 border border-zinc-700/60 text-zinc-400 hover:text-white flex items-center justify-center text-xs transition" aria-label="Close">
-        <i class="fa-solid fa-xmark"></i>
-      </button>
-
-      <div id="updateModalIconWrap" class="w-14 h-14 rounded-2xl bg-brand-500/15 border border-brand-500/35 text-brand-400 flex items-center justify-center mx-auto text-2xl shadow-lg shadow-brand-500/15">
-        <i id="updateModalIcon" class="fa-solid fa-arrows-rotate fa-spin"></i>
+  <div id="updateModal" onpointerdown="this._bdDown=(event.target===this)" onclick="if(event.target===this && this._bdDown && !updateModalBusy) closeUpdateModal(); this._bdDown=false;" class="fixed inset-0 pm-scrim z-[75] hidden items-center justify-center p-4">
+    <div class="ww-modal-card pm-modal relative w-full max-w-sm p-6 space-y-5">
+      <div class="flex items-start justify-between gap-3 pb-3 border-b border-hairline">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="updateModalIconWrap" class="w-9 h-9 rounded-control bg-accent-tint border border-accent-border text-accent flex items-center justify-center text-sm flex-shrink-0">
+            <i id="updateModalIcon" class="fa-solid fa-arrows-rotate fa-spin"></i>
+          </div>
+          <div class="min-w-0">
+            <span id="updateModalBadge" class="pm-mono-label text-accent">WonderWatch Client</span>
+            <h3 id="updateModalTitle" class="pm-section-title text-base text-ink-primary truncate">Checking for Updates</h3>
+          </div>
+        </div>
+        <button type="button" id="updateModalCloseX" onclick="closeUpdateModal()" class="pm-btn pm-btn-secondary pm-btn-icon flex-shrink-0" aria-label="Close">
+          <i class="fa-solid fa-xmark text-xs"></i>
+        </button>
       </div>
 
-      <div class="space-y-1.5">
-        <span id="updateModalBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-heading font-extrabold uppercase tracking-wider bg-brand-500/15 border border-brand-500/30 text-brand-400">WonderWatch Client</span>
-        <h3 id="updateModalTitle" class="text-lg font-heading font-black text-white">Checking for Updates</h3>
-        <p id="updateModalDesc" class="text-xs text-zinc-400 leading-relaxed">Connecting to WonderWatch update server...</p>
-      </div>
+      <p id="updateModalDesc" class="text-xs text-ink-secondary leading-body">Connecting to WonderWatch update server...</p>
 
       <!-- Version comparison pills -->
-      <div id="updateVersionRow" class="hidden items-center justify-center gap-2.5 bg-surface-950/90 border border-zinc-800/90 rounded-2xl px-4 py-3 text-xs">
-        <div class="text-center">
-          <div class="text-[10px] uppercase tracking-wider text-zinc-500 font-semibold">Current</div>
-          <div id="updateCurrentVer" class="font-heading font-bold text-zinc-200 mt-0.5">v—</div>
+      <div id="updateVersionRow" class="hidden items-center justify-between bg-canvas border border-hairline rounded-control px-4 py-3 text-xs">
+        <div>
+          <div class="pm-mono-label text-[10px] text-ink-muted">Current</div>
+          <div id="updateCurrentVer" class="font-mono font-medium text-ink-primary mt-0.5 tabular-nums">v—</div>
         </div>
-        <i id="updateVersionArrow" class="fa-solid fa-arrow-right text-zinc-600 text-[11px] px-1"></i>
-        <div class="text-center">
-          <div class="text-[10px] uppercase tracking-wider text-zinc-500 font-semibold">Latest</div>
-          <div id="updateLatestVer" class="font-heading font-bold text-brand-400 mt-0.5">v—</div>
+        <i id="updateVersionArrow" class="fa-solid fa-arrow-right text-ink-muted text-[11px]"></i>
+        <div class="text-right">
+          <div class="pm-mono-label text-[10px] text-ink-muted">Latest</div>
+          <div id="updateLatestVer" class="font-mono font-medium text-accent mt-0.5 tabular-nums">v—</div>
         </div>
       </div>
 
       <!-- Download progress bar -->
       <div id="updateProgressWrap" class="hidden space-y-2">
-        <div class="w-full h-2 rounded-full bg-surface-950 border border-zinc-800 overflow-hidden">
-          <div id="updateProgressBar" class="h-full bg-gradient-to-r from-brand-600 via-brand-500 to-brand-300 rounded-full transition-all duration-200" style="width: 0%"></div>
+        <div class="w-full h-1 rounded-tag bg-surface-2 overflow-hidden">
+          <div id="updateProgressBar" class="h-full bg-accent transition-all duration-150" style="width: 0%"></div>
         </div>
-        <p id="updateProgressText" class="text-[11px] font-semibold text-brand-400">Downloading... 0%</p>
+        <p id="updateProgressText" class="font-mono text-[11px] text-accent tabular-nums">Downloading... 0%</p>
       </div>
 
       <!-- Action buttons -->
-      <div id="updateModalActions" class="pt-1 flex items-center gap-2.5">
-        <button type="button" id="updateSecondaryBtn" onclick="closeUpdateModal()" class="flex-1 bg-surface-800 hover:bg-surface-750 text-zinc-300 hover:text-white font-semibold py-2.5 px-4 rounded-xl text-xs transition border border-zinc-700/60">
+      <div id="updateModalActions" class="pt-3 border-t border-hairline flex items-center justify-end gap-2">
+        <button type="button" id="updateSecondaryBtn" onclick="closeUpdateModal()" class="pm-btn pm-btn-secondary">
           Close
         </button>
-        <button type="button" id="updatePrimaryBtn" onclick="confirmAppUpdate()" class="hidden flex-1 bg-brand-500 hover:bg-brand-400 text-black font-heading font-bold py-2.5 px-4 rounded-xl text-xs transition shadow-lg shadow-brand-500/25 flex items-center justify-center gap-1.5">
+        <button type="button" id="updatePrimaryBtn" onclick="confirmAppUpdate()" class="hidden pm-btn pm-btn-primary">
           <i class="fa-solid fa-download text-[11px]"></i> Update Now
         </button>
       </div>
@@ -966,9 +658,11 @@
   </div>
 
   <!-- Footer -->
-  <footer class="border-t border-zinc-900 bg-surface-950 py-8 px-6 text-center text-zinc-500 text-xs space-y-2">
-    <div class="text-zinc-400 font-heading font-semibold tracking-wider">WONDER<span class="text-brand-400">WATCH</span></div>
-    <p>Store, organize, watch &amp; track your personal anime vault — local files, self-hosted servers &amp; official links.</p>
+  <footer class="border-t border-hairline bg-canvas py-6 px-6 text-xs text-ink-muted mt-8">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <div class="font-semibold tracking-display text-ink-secondary">WONDER<span class="text-accent">WATCH</span></div>
+      <p class="text-center sm:text-right">Store, organize, watch &amp; track your personal anime vault — local files, self-hosted servers &amp; official links.</p>
+    </div>
   </footer>
 
   <script>
@@ -1094,7 +788,7 @@
       }
       renderUserPersonalizedSections();
       playSoundCue('unfav');
-      showToast('<i class="fa-solid fa-trash-can text-red-400"></i> Watch history cleared');
+      showToast('<i class="fa-solid fa-trash-can text-semantic-danger"></i> Watch history cleared');
     }
 
     async function removeHistoryItem(id) {
@@ -1110,7 +804,7 @@
       }
       renderUserPersonalizedSections();
       playSoundCue('unfav');
-      showToast('<i class="fa-solid fa-xmark text-zinc-300"></i> Removed from watch history');
+      showToast('<i class="fa-solid fa-xmark text-ink-secondary"></i> Removed from watch history');
     }
 
     // --- FAVORITES ---
@@ -1324,7 +1018,7 @@
       await removeFavorite(id);
       renderUserPersonalizedSections();
       if (spotlightList.length) updateSpotlightFavButton(spotlightList[currentSpotlightIdx].id);
-      showToast('<i class="fa-regular fa-heart text-zinc-400"></i> Removed from favourites');
+      showToast('<i class="fa-regular fa-heart text-ink-secondary"></i> Removed from favourites');
     }
 
     // --- WATCH LATER (FRANCHISE-AWARE) ---
@@ -1419,7 +1113,7 @@
       await removeWatchLater(id);
       renderUserPersonalizedSections();
       if (spotlightList.length) updateSpotlightWatchLaterButton(spotlightList[currentSpotlightIdx].id);
-      showToast('<i class="fa-regular fa-bookmark text-zinc-400"></i> Removed from Watch Later');
+      showToast('<i class="fa-regular fa-bookmark text-ink-secondary"></i> Removed from Watch Later');
     }
 
     // --- REALTIME SYNC LISTENERS ---
@@ -1581,7 +1275,7 @@
         if (explicitLogin) {
           explicitLogin = false;
           const name = user.displayName || user.email?.split('@')[0] || 'there';
-          showToast(`<i class="fa-solid fa-circle-check text-brand-400"></i> Signed in as ${escapeHtml(name)}`);
+          showToast(`<i class="fa-solid fa-circle-check text-accent"></i> Signed in as ${escapeHtml(name)}`);
         }
       } else {
         updateAuthUI(null);
@@ -1649,13 +1343,13 @@
         const provider = user.providerData?.[0]?.providerId;
         if (badge) {
           badge.innerText = provider === 'google.com' ? 'Google' : 'Email';
-          badge.className = 'bg-brand-500/15 border border-brand-500/30 px-1.5 py-0.2 rounded text-[9px] uppercase tracking-wider font-bold text-brand-400';
+          badge.className = 'pm-tag pm-tag-accent text-[9px]';
         }
-        if (syncStatus) syncStatus.className = 'text-[10px] text-brand-400 font-medium flex items-center gap-1.5 mt-1';
+        if (syncStatus) syncStatus.className = 'font-mono text-[10px] text-accent flex items-center gap-1.5 mt-1.5';
         if (syncLabel) syncLabel.innerHTML = '<i class="fa-solid fa-cloud text-[9px]"></i> Cloud Synced';
 
         if (avatarContainer) {
-          avatarContainer.className = 'w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-brand-500 text-black flex items-center justify-center font-bold text-[11px] sm:text-xs shadow-sm overflow-hidden flex-shrink-0';
+          avatarContainer.className = 'w-5 h-5 sm:w-6 sm:h-6 rounded-tag bg-accent text-ink-inverse flex items-center justify-center font-mono font-semibold text-[10px] overflow-hidden flex-shrink-0';
           if (user.photoURL) {
             avatarContainer.innerHTML = `<img src="${escapeHtml(user.photoURL)}" class="w-full h-full object-cover" referrerpolicy="no-referrer">`;
           } else {
@@ -1672,13 +1366,13 @@
         if (dropEmail) dropEmail.innerText = 'Local session on this device';
         if (badge) {
           badge.innerText = 'Guest';
-          badge.className = 'bg-zinc-800 border border-zinc-700 px-1.5 py-0.2 rounded text-[9px] uppercase tracking-wider font-bold text-zinc-300';
+          badge.className = 'pm-tag text-[9px]';
         }
-        if (syncStatus) syncStatus.className = 'text-[10px] text-zinc-400 font-medium flex items-center gap-1.5 mt-1';
+        if (syncStatus) syncStatus.className = 'font-mono text-[10px] text-ink-secondary flex items-center gap-1.5 mt-1.5';
         if (syncLabel) syncLabel.innerHTML = '<i class="fa-solid fa-hard-drive text-[9px]"></i> Local Only';
         if (avatarContainer) {
-          avatarContainer.className = 'w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-surface-800 border border-zinc-700 text-zinc-300 flex items-center justify-center font-bold text-[11px] sm:text-xs shadow-sm overflow-hidden flex-shrink-0';
-          avatarContainer.innerHTML = '<i class="fa-solid fa-user text-[10px]"></i>';
+          avatarContainer.className = 'w-5 h-5 sm:w-6 sm:h-6 rounded-tag bg-surface-1 border border-hairline text-ink-secondary flex items-center justify-center font-mono font-semibold text-[10px] overflow-hidden flex-shrink-0';
+          avatarContainer.innerHTML = '<i class="fa-solid fa-user text-[9px]"></i>';
         }
         signInBtn?.classList.remove('hidden');
         signInBtn?.classList.add('flex');
@@ -1736,7 +1430,7 @@
         nameField.classList.add('hidden');
         forgotBtn.classList.remove('hidden');
         pwInput.autocomplete = 'current-password';
-        prompt.innerHTML = `Don't have an account? <button type="button" onclick="toggleAuthMode()" class="text-brand-400 hover:underline font-semibold ml-1">Sign Up</button>`;
+        prompt.innerHTML = `Don't have an account? <button type="button" onclick="toggleAuthMode()" class="text-accent hover:underline font-medium ml-1">Sign Up</button>`;
       } else {
         title.innerText = "Create Your Account";
         sub.innerText = "Join WonderWatch to save watchlists and continue watching";
@@ -1744,7 +1438,7 @@
         nameField.classList.remove('hidden');
         forgotBtn.classList.add('hidden');
         pwInput.autocomplete = 'new-password';
-        prompt.innerHTML = `Already have an account? <button type="button" onclick="toggleAuthMode()" class="text-brand-400 hover:underline font-semibold ml-1">Log In</button>`;
+        prompt.innerHTML = `Already have an account? <button type="button" onclick="toggleAuthMode()" class="text-accent hover:underline font-medium ml-1">Log In</button>`;
       }
     }
 
@@ -1761,8 +1455,8 @@
       const el = document.getElementById('authErrorMsg');
       el.innerText = msg;
       el.className = type === 'success'
-        ? 'text-xs text-brand-400 bg-brand-500/10 border border-brand-500/30 px-4 py-2.5 rounded-xl text-center font-medium'
-        : 'text-xs text-red-400 bg-red-500/10 border border-red-500/30 px-4 py-2.5 rounded-xl text-center font-medium';
+        ? 'text-xs text-semantic-success bg-semantic-success/10 border border-semantic-success/30 px-3.5 py-2.5 rounded-control font-medium'
+        : 'text-xs text-semantic-danger bg-semantic-danger/10 border border-semantic-danger/30 px-3.5 py-2.5 rounded-control font-medium';
     }
 
     function hideAuthError() {
@@ -1986,7 +1680,7 @@
       if (closeX) closeX.classList.toggle('hidden', updateModalBusy);
 
       if (state === 'checking') {
-        iconWrap.className = 'w-14 h-14 rounded-2xl bg-brand-500/15 border border-brand-500/35 text-brand-400 flex items-center justify-center mx-auto text-2xl shadow-lg shadow-brand-500/15';
+        iconWrap.className = 'w-9 h-9 rounded-control bg-accent-tint border border-accent-border text-accent flex items-center justify-center text-sm flex-shrink-0';
         icon.className = 'fa-solid fa-arrows-rotate fa-spin';
         title.innerText = 'Checking for Updates';
         desc.innerText = 'Looking for the latest WonderWatch release...';
@@ -1998,9 +1692,9 @@
         secBtn.innerText = 'Cancel';
         openUpdateModal();
       } else if (state === 'up_to_date') {
-        iconWrap.className = 'w-14 h-14 rounded-2xl bg-brand-500/15 border border-brand-500/35 text-brand-400 flex items-center justify-center mx-auto text-2xl shadow-lg shadow-brand-500/15';
+        iconWrap.className = 'w-9 h-9 rounded-control bg-semantic-success/10 border border-semantic-success/30 text-semantic-success flex items-center justify-center text-sm flex-shrink-0';
         icon.className = 'fa-solid fa-circle-check';
-        title.innerText = "You're Up to Date!";
+        title.innerText = 'Up to Date';
         desc.innerText = payload.message || 'You are running the latest version of WonderWatch.';
         verRow.classList.remove('hidden');
         verRow.classList.add('flex');
@@ -2010,7 +1704,7 @@
         secBtn.innerText = 'Close';
         openUpdateModal();
       } else if (state === 'available') {
-        iconWrap.className = 'w-14 h-14 rounded-2xl bg-brand-500/15 border border-brand-500/40 text-brand-400 flex items-center justify-center mx-auto text-2xl shadow-lg shadow-brand-500/20';
+        iconWrap.className = 'w-9 h-9 rounded-control bg-accent-tint border border-accent-border text-accent flex items-center justify-center text-sm flex-shrink-0';
         icon.className = 'fa-solid fa-cloud-arrow-down';
         title.innerText = 'Update Available';
         desc.innerText = payload.message || 'A newer version is ready. Would you like to update now?';
@@ -2026,10 +1720,10 @@
         openUpdateModal();
       } else if (state === 'downloading') {
         const pct = Math.max(0, Math.min(100, Number(payload.progress) || 0));
-        iconWrap.className = 'w-14 h-14 rounded-2xl bg-brand-500/15 border border-brand-500/35 text-brand-400 flex items-center justify-center mx-auto text-2xl shadow-lg shadow-brand-500/15';
-        icon.className = 'fa-solid fa-cloud-arrow-down animate-pulse';
+        iconWrap.className = 'w-9 h-9 rounded-control bg-accent-tint border border-accent-border text-accent flex items-center justify-center text-sm flex-shrink-0';
+        icon.className = 'fa-solid fa-cloud-arrow-down';
         title.innerText = 'Downloading Update';
-        desc.innerText = payload.message || `Downloading ${latestVer}... Please keep the app open.`;
+        desc.innerText = payload.message || `Downloading ${latestVer}... Keep the application open.`;
         verRow.classList.remove('hidden');
         verRow.classList.add('flex');
         progWrap.classList.remove('hidden');
@@ -2039,7 +1733,7 @@
         secBtn.classList.add('hidden');
         openUpdateModal();
       } else if (state === 'installing') {
-        iconWrap.className = 'w-14 h-14 rounded-2xl bg-brand-500/15 border border-brand-500/35 text-brand-400 flex items-center justify-center mx-auto text-2xl shadow-lg shadow-brand-500/15';
+        iconWrap.className = 'w-9 h-9 rounded-control bg-accent-tint border border-accent-border text-accent flex items-center justify-center text-sm flex-shrink-0';
         icon.className = 'fa-solid fa-rocket';
         title.innerText = 'Installing Update';
         desc.innerText = payload.message || 'Applying update and restarting WonderWatch...';
@@ -2050,7 +1744,7 @@
         secBtn.classList.add('hidden');
         openUpdateModal();
       } else if (state === 'error') {
-        iconWrap.className = 'w-14 h-14 rounded-2xl bg-amber-500/15 border border-amber-500/35 text-amber-400 flex items-center justify-center mx-auto text-2xl shadow-lg shadow-amber-500/10';
+        iconWrap.className = 'w-9 h-9 rounded-control bg-semantic-warning/10 border border-semantic-warning/30 text-semantic-warning flex items-center justify-center text-sm flex-shrink-0';
         icon.className = 'fa-solid fa-triangle-exclamation';
         title.innerText = 'Update Check Failed';
         desc.innerText = payload.message || 'Unable to reach the update server right now.';
@@ -2163,10 +1857,10 @@
       try {
         document.getElementById('userDropdownMenu').classList.add('hidden');
         await auth.signOut(); // onAuthStateChanged stops sync and clears local data
-        showToast('<i class="fa-solid fa-arrow-right-from-bracket text-zinc-400"></i> Logged out successfully');
+        showToast('<i class="fa-solid fa-arrow-right-from-bracket text-ink-secondary"></i> Logged out successfully');
       } catch (err) {
         console.error('Logout error:', err);
-        showToast('<i class="fa-solid fa-triangle-exclamation text-red-400"></i> Could not log out. Try again.');
+        showToast('<i class="fa-solid fa-triangle-exclamation text-semantic-danger"></i> Could not log out. Try again.');
       }
     }
 
@@ -2296,12 +1990,12 @@
       container.innerHTML = '';
       for (let i = 0; i < count; i++) {
         const skel = document.createElement('div');
-        skel.className = 'bg-surface-900 border border-zinc-800/80 rounded-2xl overflow-hidden flex flex-col';
+        skel.className = 'pm-panel overflow-hidden flex flex-col';
         skel.innerHTML = `
-          <div class="aspect-[3/4.2] ww-skeleton"></div>
-          <div class="p-3 space-y-2">
-            <div class="h-3.5 w-4/5 rounded-md ww-skeleton"></div>
-            <div class="h-3 w-1/2 rounded-md ww-skeleton"></div>
+          <div class="aspect-[3/4.2] pm-skeleton border-0 rounded-none"></div>
+          <div class="p-3 space-y-2 border-t border-hairline">
+            <div class="h-3.5 w-4/5 pm-skeleton"></div>
+            <div class="h-3 w-1/2 pm-skeleton"></div>
           </div>
         `;
         container.appendChild(skel);
@@ -2335,12 +2029,12 @@
       try {
         const data = await fetchAniList(query);
         const tags = [
-          "🔥 #1 Trending Anime",
-          "✨ #1 Top Airing Anime",
-          "⭐ #1 All-Time Fan Favorite",
-          "🎬 #1 Cinematic Movie",
-          "⚔️ #1 Action & Shounen Hit",
-          "🚀 #1 Sci-Fi & Cyberpunk Hit"
+          "#01 TRENDING",
+          "#01 TOP AIRING",
+          "#01 ALL-TIME POPULAR",
+          "#01 FEATURE FILM",
+          "#01 ACTION",
+          "#01 SCI-FI"
         ];
 
         const freshList = [
@@ -2468,9 +2162,9 @@
       const favIcon = document.getElementById('heroFavIcon');
       if (!favIcon) return;
       if (isAnimeFavorite(animeId)) {
-        favIcon.className = "fa-solid fa-heart text-red-500 text-base";
+        favIcon.className = "fa-solid fa-heart text-semantic-danger text-sm";
       } else {
-        favIcon.className = "fa-regular fa-heart text-base";
+        favIcon.className = "fa-regular fa-heart text-sm";
       }
     }
 
@@ -2487,9 +2181,9 @@
       const wlIcon = document.getElementById('heroWatchLaterIcon');
       if (!wlIcon) return;
       if (isAnimeWatchLater(animeId)) {
-        wlIcon.className = "fa-solid fa-bookmark text-amber-400 text-base";
+        wlIcon.className = "fa-solid fa-bookmark text-semantic-warning text-sm";
       } else {
-        wlIcon.className = "fa-regular fa-bookmark text-base";
+        wlIcon.className = "fa-regular fa-bookmark text-sm";
       }
     }
 
@@ -2623,33 +2317,31 @@
         continueGrid.innerHTML = '';
         history.slice(0, 6).forEach(item => {
           const card = document.createElement('div');
-          card.className = 'group relative bg-surface-900 border border-zinc-800/80 rounded-2xl overflow-hidden cursor-pointer hover:border-brand-500/60 transition flex flex-col shadow-lg';
-          
+          card.className = 'pm-card group relative overflow-hidden cursor-pointer flex flex-col';
+
           const timeSec = item.timestamp || 0;
           const mins = Math.floor(timeSec / 60);
           const secs = Math.floor(timeSec % 60);
           const timeStr = mins > 0 ? `${mins}m ${secs}s` : `${secs}s`;
           const posterUrl = item.img || getBestPosterUrl(item);
           const imgHtml = posterUrl
-            ? `<img src="${escapeHtml(posterUrl)}" alt="${escapeHtml(item.title || '')}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">`
-            : `<div class="w-full h-full ww-skeleton"></div>`;
+            ? `<img src="${escapeHtml(posterUrl)}" alt="${escapeHtml(item.title || '')}" loading="lazy" decoding="async" class="w-full h-full object-cover">`
+            : `<div class="w-full h-full pm-skeleton border-0 rounded-none"></div>`;
 
           card.innerHTML = `
-            <div class="relative aspect-[3/4.2] overflow-hidden bg-surface-950">
+            <div class="relative aspect-[3/4.2] overflow-hidden bg-canvas border-b border-hairline">
               ${imgHtml}
-              <div class="absolute inset-0 bg-gradient-to-t from-surface-950 via-transparent to-transparent opacity-80"></div>
-              
-              <span class="absolute top-2 left-2 bg-brand-500 text-black text-[10px] font-black uppercase px-2 py-0.5 rounded-md">${item.format === 'MOVIE' ? 'MOVIE' : `EP ${escapeHtml(item.episode || 1)}`}</span>
-              <button type="button" onclick="event.stopPropagation(); removeHistoryItem(${item.id})" class="absolute top-2 right-2 w-7 h-7 rounded-lg bg-black/80 border border-zinc-700/80 text-zinc-300 hover:bg-red-500/20 hover:text-red-400 hover:border-red-500/60 flex items-center justify-center text-xs transition z-10 shadow-md" title="Remove from history" aria-label="Remove from history">
+              <span class="pm-tag pm-tag-accent-solid absolute top-2 left-2">${item.format === 'MOVIE' ? 'MOVIE' : `EP ${escapeHtml(item.episode || 1)}`}</span>
+              <button type="button" onclick="event.stopPropagation(); removeHistoryItem(${item.id})" class="absolute top-2 right-2 w-7 h-7 rounded-control bg-canvas/90 border border-hairline text-ink-secondary hover:bg-semantic-danger hover:text-ink-inverse hover:border-semantic-danger flex items-center justify-center text-xs transition z-10" title="Remove from history" aria-label="Remove from history">
                 <i class="fa-solid fa-xmark"></i>
               </button>
-              <span class="absolute bottom-2 left-2 bg-surface-950/90 text-brand-400 text-[10px] font-bold px-2 py-0.5 rounded-md border border-zinc-800">
-                <i class="fa-solid fa-clock text-[9px]"></i> ${timeStr}
+              <span class="pm-tag bg-canvas/90 text-accent border-hairline absolute bottom-2 left-2">
+                ${timeStr}
               </span>
             </div>
-            <div class="p-3">
-              <h3 class="text-xs font-heading font-bold text-zinc-100 truncate group-hover:text-brand-400 transition">${escapeHtml(item.title || '')}</h3>
-              <p class="text-[10px] text-zinc-500 mt-0.5 truncate">${escapeHtml(item.format === 'MOVIE' ? 'Resume Movie' : (item.seasonLabel ? `${item.seasonLabel} • Ep ${item.episode || 1}` : `Resume Episode ${item.episode || 1}`))}</p>
+            <div class="p-3 space-y-1">
+              <h3 class="text-xs sm:text-sm font-medium text-ink-primary truncate group-hover:text-accent transition">${escapeHtml(item.title || '')}</h3>
+              <p class="font-mono text-[10px] uppercase tracking-micro text-ink-muted truncate">${escapeHtml(item.format === 'MOVIE' ? 'Resume Movie' : (item.seasonLabel ? `${item.seasonLabel} · EP ${item.episode || 1}` : `Resume EP ${item.episode || 1}`))}</p>
             </div>
           `;
           card.onclick = () => {
@@ -2767,7 +2459,7 @@
       if (!container) return;
       container.innerHTML = '';
       if (!animeList || animeList.length === 0) {
-        container.innerHTML = `<div class="col-span-full py-8 text-center text-zinc-500 text-sm">No items found.</div>`;
+        container.innerHTML = `<div class="col-span-full py-8 text-center text-ink-muted text-sm">No items found.</div>`;
         return;
       }
 
@@ -2783,51 +2475,46 @@
         const score = anime.averageScore ? (anime.averageScore / 10).toFixed(1) : 'N/A';
         const format = anime.format || 'TV';
         const year = anime.startDate?.year || '';
-        // Era/format resolution badge: Modern TV anime/movies (2000+) are typically HD; classic pre-2000 TV is Standard Definition (SD)
         const isHD = format === 'MOVIE' || (year ? year >= 2000 : true);
         const qualityTag = isHD ? 'HD' : 'SD';
-        const qualityBadgeClass = isHD 
-          ? 'bg-brand-500/20 text-brand-400 border border-brand-500/30' 
-          : 'bg-zinc-800 text-zinc-400 border border-zinc-700/60';
 
         const removeBtnHtml = removeAction === 'favorite'
-          ? `<button type="button" onclick="event.stopPropagation(); removeFavoriteFromCard(${Number(anilistId)})" class="absolute top-2 right-2 w-7 h-7 rounded-lg bg-black/80 border border-zinc-700/80 text-red-400 hover:bg-red-500/20 hover:text-red-300 hover:border-red-500/60 flex items-center justify-center text-xs transition z-10 shadow-md" title="Remove from Favourites" aria-label="Remove from Favourites"><i class="fa-solid fa-xmark"></i></button>`
+          ? `<button type="button" onclick="event.stopPropagation(); removeFavoriteFromCard(${Number(anilistId)})" class="absolute top-2 right-2 w-7 h-7 rounded-control bg-canvas/90 border border-hairline text-semantic-danger hover:bg-semantic-danger hover:text-ink-inverse hover:border-semantic-danger flex items-center justify-center text-xs transition z-10" title="Remove from Favourites" aria-label="Remove from Favourites"><i class="fa-solid fa-xmark"></i></button>`
           : (removeAction === 'watchlater'
-            ? `<button type="button" onclick="event.stopPropagation(); removeWatchLaterFromCard(${Number(anilistId)})" class="absolute top-2 right-2 w-7 h-7 rounded-lg bg-black/80 border border-zinc-700/80 text-amber-400 hover:bg-amber-500/20 hover:text-amber-300 hover:border-amber-400/60 flex items-center justify-center text-xs transition z-10 shadow-md" title="Remove from Watch Later" aria-label="Remove from Watch Later"><i class="fa-solid fa-xmark"></i></button>`
-            : `<span class="absolute top-2 right-2 bg-surface-950/90 text-brand-400 text-xs font-black px-2 py-0.5 rounded-md border border-zinc-800 flex items-center gap-1"><i class="fa-solid fa-star text-[10px]"></i> ${score}</span>`);
+            ? `<button type="button" onclick="event.stopPropagation(); removeWatchLaterFromCard(${Number(anilistId)})" class="absolute top-2 right-2 w-7 h-7 rounded-control bg-canvas/90 border border-hairline text-semantic-warning hover:bg-semantic-warning hover:text-ink-inverse hover:border-semantic-warning flex items-center justify-center text-xs transition z-10" title="Remove from Watch Later" aria-label="Remove from Watch Later"><i class="fa-solid fa-xmark"></i></button>`
+            : `<span class="pm-tag bg-canvas/90 text-accent border-hairline absolute top-2 right-2">${score}</span>`);
 
         const bottomRightHtml = removeAction
-          ? `<span class="bg-surface-950/90 text-brand-400 text-[10px] font-black px-1.5 py-0.5 rounded-md border border-zinc-800 flex items-center gap-0.5"><i class="fa-solid fa-star text-[9px]"></i> ${score}</span>`
-          : (year ? `<span class="text-zinc-400 font-normal">${year}</span>` : '');
+          ? `<span class="pm-tag bg-canvas/90 text-accent border-hairline">${score}</span>`
+          : (year ? `<span class="pm-tag bg-canvas/90 text-ink-secondary border-hairline">${year}</span>` : '');
 
         const posterHtml = imgUrl
-          ? `<img src="${escapeHtml(imgUrl)}" alt="${safeTitle}" loading="lazy" decoding="async" class="w-full h-full object-cover md:group-hover:scale-105 md:transition-transform md:duration-300">`
-          : `<div class="w-full h-full ww-skeleton"></div>`;
+          ? `<img src="${escapeHtml(imgUrl)}" alt="${safeTitle}" loading="lazy" decoding="async" class="w-full h-full object-cover">`
+          : `<div class="w-full h-full pm-skeleton border-0 rounded-none"></div>`;
 
         const card = document.createElement('div');
-        card.className = 'group relative bg-surface-900 border border-zinc-800/80 rounded-2xl overflow-hidden cursor-pointer hover:border-brand-500/60 transition-colors duration-200 flex flex-col';
+        card.className = 'pm-card group relative overflow-hidden cursor-pointer flex flex-col';
         card.style.contain = 'layout style paint';
         card.innerHTML = `
-          <div class="relative aspect-[3/4.2] overflow-hidden bg-surface-950">
+          <div class="relative aspect-[3/4.2] overflow-hidden bg-canvas border-b border-hairline">
             ${posterHtml}
-            <div class="absolute inset-0 bg-gradient-to-t from-surface-950 via-surface-950/20 to-transparent opacity-85 group-hover:opacity-40 transition-opacity duration-200"></div>
-            
+
             <div class="absolute top-2 left-2 flex items-center gap-1">
-              <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded-md ${qualityBadgeClass}">${qualityTag}</span>
-              <span class="bg-surface-950/90 text-[10px] font-bold px-1.5 py-0.5 rounded-md text-zinc-300 border border-zinc-800">${escapeHtml(format)}</span>
+              <span class="pm-tag ${isHD ? 'bg-canvas/90 text-accent border-accent-border' : 'bg-canvas/90 text-ink-secondary border-hairline'}">${qualityTag}</span>
+              <span class="pm-tag bg-canvas/90 text-ink-primary border-hairline">${escapeHtml(format)}</span>
             </div>
 
             ${removeBtnHtml}
 
-            <div class="absolute bottom-2 left-2 right-2 flex justify-between items-center text-[11px] text-zinc-300 font-medium">
-              <span class="bg-surface-950/90 px-2 py-0.5 rounded-md border border-zinc-800/80">EPS ${eps}</span>
+            <div class="absolute bottom-2 left-2 right-2 flex justify-between items-center">
+              <span class="pm-tag bg-canvas/90 text-ink-secondary border-hairline">EPS ${eps}</span>
               ${bottomRightHtml}
             </div>
           </div>
 
-          <div class="p-3 flex flex-col justify-between flex-1">
-            <h3 class="text-xs sm:text-sm font-heading font-bold text-zinc-200 line-clamp-1 group-hover:text-brand-400 transition" title="${safeTitle}">${safeTitle}</h3>
-            <p class="text-[11px] text-zinc-500 mt-1 line-clamp-1">${escapeHtml(anime.genres?.slice(0, 2).join(' • ') || 'Anime')}</p>
+          <div class="p-3 flex flex-col justify-between flex-1 gap-1">
+            <h3 class="text-xs sm:text-sm font-medium text-ink-primary line-clamp-1 group-hover:text-accent transition" title="${safeTitle}">${safeTitle}</h3>
+            <p class="font-mono text-[10px] uppercase tracking-micro text-ink-muted line-clamp-1">${escapeHtml(anime.genres?.slice(0, 2).join(' · ') || 'Anime')}</p>
           </div>
         `;
 
@@ -2843,9 +2530,9 @@
       const container = document.getElementById(containerId);
       if (!container) return;
       container.innerHTML = `
-        <div class="col-span-full py-10 px-4 rounded-2xl bg-surface-900/90 border border-zinc-800/80 text-center space-y-3">
-          <p class="text-xs text-zinc-400">AniList is taking longer than usual to respond.</p>
-          <button type="button" onclick="loadAllCategories(true); loadSpotlightSix(true);" class="inline-flex items-center gap-2 bg-brand-500 hover:bg-brand-400 text-black font-heading font-bold px-4 py-2 rounded-xl text-xs transition shadow-md shadow-brand-500/20">
+        <div class="col-span-full pm-empty-state space-y-3">
+          <p class="text-xs text-ink-secondary">AniList is taking longer than usual to respond.</p>
+          <button type="button" onclick="loadAllCategories(true); loadSpotlightSix(true);" class="pm-btn pm-btn-primary">
             <i class="fa-solid fa-rotate-right text-[11px]"></i> Retry Loading Anime
           </button>
         </div>
@@ -2930,11 +2617,11 @@
     let searchTimeout;
     function renderSearchSkeletons() {
       searchResults.innerHTML = Array.from({ length: 4 }).map(() => `
-        <div class="flex items-center gap-4 p-3.5">
-          <div class="w-12 h-16 rounded-xl ww-skeleton flex-shrink-0"></div>
+        <div class="flex items-center gap-3.5 p-3">
+          <div class="w-11 h-15 pm-skeleton flex-shrink-0"></div>
           <div class="flex-1 space-y-2">
-            <div class="h-4 w-2/3 rounded-md ww-skeleton"></div>
-            <div class="h-3 w-1/3 rounded-md ww-skeleton"></div>
+            <div class="h-3.5 w-2/3 pm-skeleton"></div>
+            <div class="h-3 w-1/3 pm-skeleton"></div>
           </div>
         </div>
       `).join('');
@@ -2998,8 +2685,7 @@
       searchResults.innerHTML = '';
       if (!animeList || animeList.length === 0) {
         searchResults.innerHTML = `
-          <div class="p-8 text-center text-zinc-500 text-xs">
-            <i class="fa-solid fa-ghost text-3xl mb-2 text-zinc-600 block"></i>
+          <div class="p-8 text-center text-ink-muted text-xs">
             No anime found matching your query.
           </div>
         `;
@@ -3018,22 +2704,21 @@
         const year = anime.startDate?.year || '';
 
         const div = document.createElement('div');
-        div.className = 'flex items-center gap-4 p-3.5 hover:bg-surface-800/80 cursor-pointer transition group';
+        div.className = 'flex items-center gap-3.5 p-3 hover:bg-surface-2 cursor-pointer transition group';
         div.innerHTML = `
-          <img src="${escapeHtml(imgUrl)}" class="w-12 h-16 object-cover rounded-xl bg-surface-950 flex-shrink-0 shadow-md group-hover:scale-105 transition" loading="lazy" decoding="async">
+          <img src="${escapeHtml(imgUrl)}" class="w-11 h-16 object-cover rounded-tag bg-canvas border border-hairline flex-shrink-0" loading="lazy" decoding="async">
           <div class="flex-1 min-w-0">
-            <h4 class="text-sm font-heading font-bold text-zinc-100 group-hover:text-brand-400 transition truncate">${escapeHtml(title)}</h4>
-            ${nativeTitle ? `<p class="text-[11px] text-zinc-500 truncate">${escapeHtml(nativeTitle)}</p>` : ''}
-            <div class="flex items-center gap-2 mt-1 text-[11px] text-zinc-400">
-              <span class="bg-surface-800 border border-zinc-700/60 px-2 py-0.5 rounded text-[10px] font-bold text-zinc-200">${escapeHtml(anime.format || 'TV')}</span>
-              <span>•</span>
-              <span class="text-zinc-300 font-medium">${eps} eps</span>
-              ${year ? `<span>•</span><span>${year}</span>` : ''}
-              <span>•</span>
-              <span class="text-brand-400 font-semibold flex items-center gap-1"><i class="fa-solid fa-star text-[10px]"></i> ${score}</span>
+            <h4 class="text-sm font-medium text-ink-primary group-hover:text-accent transition truncate">${escapeHtml(title)}</h4>
+            ${nativeTitle ? `<p class="text-[11px] text-ink-muted truncate">${escapeHtml(nativeTitle)}</p>` : ''}
+            <div class="flex items-center gap-2 mt-1.5 font-mono text-[11px] text-ink-secondary tabular-nums">
+              <span class="pm-tag text-ink-primary">${escapeHtml(anime.format || 'TV')}</span>
+              <span>${eps} EPS</span>
+              ${year ? `<span class="text-ink-muted">/</span><span>${year}</span>` : ''}
+              <span class="text-ink-muted">/</span>
+              <span class="text-accent">${score}</span>
             </div>
           </div>
-          <i class="fa-solid fa-chevron-right text-zinc-600 group-hover:text-brand-400 group-hover:translate-x-1 transition text-sm pr-3"></i>
+          <i class="fa-solid fa-chevron-right text-ink-muted group-hover:text-accent transition text-xs pr-2"></i>
         `;
         div.onclick = () => {
           playSoundCue('open');
@@ -3048,9 +2733,9 @@
     async function filterByGenre(genre) {
       document.querySelectorAll('.genre-btn').forEach(b => {
         const active = b.dataset.genre === genre;
-        b.classList.toggle('bg-brand-500', active);
-        b.classList.toggle('text-black', active);
-        b.classList.toggle('border-brand-500', active);
+        b.className = active
+          ? 'genre-btn pm-btn pm-btn-primary py-1.5 px-3 text-xs'
+          : 'genre-btn pm-btn pm-btn-secondary py-1.5 px-3 text-xs';
       });
 
       const wrap = document.getElementById('genreResultsWrap');
@@ -3073,7 +2758,7 @@
       } catch (err) {
         console.error('Genre filter failed:', err);
         document.getElementById('grid-genre').innerHTML =
-          `<div class="col-span-full py-8 text-center text-red-400 text-sm">Could not load this genre. Try again.</div>`;
+          `<div class="col-span-full py-8 text-center text-semantic-danger text-sm">Could not load this genre. Try again.</div>`;
       }
     }
 
@@ -3083,7 +2768,7 @@
       document.getElementById('userDropdownMenu').classList.add('hidden');
       const el = document.getElementById(id);
       if (!el || el.classList.contains('hidden')) {
-        showToast(`<i class="fa-solid fa-circle-info text-brand-400"></i> ${emptyMessage}`, 3500);
+        showToast(`<i class="fa-solid fa-circle-info text-accent"></i> ${emptyMessage}`, 3500);
         return;
       }
       el.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -3220,21 +2905,15 @@
       document.querySelectorAll('#desktopCategoryNav .cat-pill').forEach(b => {
         if (!b.dataset.cat) return;
         const isActive = b.dataset.cat === activeId;
-        b.classList.toggle('bg-brand-500/15', isActive);
-        b.classList.toggle('text-brand-400', isActive);
-        b.classList.toggle('border', isActive);
-        b.classList.toggle('border-brand-500/30', isActive);
-        b.classList.toggle('text-zinc-300', !isActive);
+        b.classList.toggle('is-active', isActive);
       });
 
       document.querySelectorAll('#mobileNavDrawer .ww-drawer-item').forEach(b => {
         if (!b.dataset.cat) return;
         const isActive = b.dataset.cat === activeId;
-        b.classList.toggle('text-brand-400', isActive);
-        b.classList.toggle('bg-brand-500/10', isActive);
-        b.classList.toggle('font-bold', isActive);
-        b.classList.toggle('text-zinc-300', !isActive);
-        b.classList.toggle('font-medium', !isActive);
+        b.classList.toggle('text-accent', isActive);
+        b.classList.toggle('bg-accent-tint', isActive);
+        b.classList.toggle('text-ink-secondary', !isActive);
       });
     }
 
@@ -3246,11 +2925,11 @@
       if (!el) return;
       if (el.classList.contains('hidden')) {
         if (sectionId === 'continueWatchingSection') {
-          showToast('<i class="fa-solid fa-clock-rotate-left text-brand-400"></i> No watch history yet. Start watching something!');
+          showToast('<i class="fa-solid fa-clock-rotate-left text-accent"></i> No watch history yet. Start watching something!');
         } else if (sectionId === 'watchLaterSection') {
-          showToast('<i class="fa-solid fa-bookmark text-amber-400"></i> No anime in Watch Later yet. Tap the bookmark on an anime to save it.');
+          showToast('<i class="fa-solid fa-bookmark text-semantic-warning"></i> No anime in Watch Later yet. Tap the bookmark on an anime to save it.');
         } else if (sectionId === 'favoritesSection') {
-          showToast('<i class="fa-solid fa-heart text-red-500"></i> No favourites yet. Tap the heart on an anime to save it.');
+          showToast('<i class="fa-solid fa-heart text-semantic-danger"></i> No favourites yet. Tap the heart on an anime to save it.');
         }
         return;
       }
@@ -3328,7 +3007,7 @@
         container.innerHTML = '';
         genres.forEach(genre => {
           const btn = document.createElement('button');
-          btn.className = 'genre-btn text-xs bg-surface-800 hover:bg-brand-500 hover:text-black border border-zinc-800 hover:border-brand-500 px-4 py-2 rounded-xl text-zinc-300 font-semibold transition shadow-sm';
+          btn.className = 'genre-btn pm-btn pm-btn-secondary py-1.5 px-3 text-xs';
           btn.innerText = genre;
           btn.dataset.genre = genre;
           btn.onclick = () => {
@@ -3387,7 +3066,7 @@
     // Join Watch Party Modal Helpers
     function openHomePartyModal() {
       if (!currentUser) {
-        showToast('<i class="fa-solid fa-user-lock text-amber-400"></i> Sign in to use Watch Together');
+        showToast('<i class="fa-solid fa-user-lock text-semantic-warning"></i> Sign in to use Watch Together');
         openAuthModal('login');
         return;
       }
@@ -3449,29 +3128,27 @@
   </script>
 
   <!-- Join Watch Party Modal -->
-  <div id="homeJoinPartyModal" onpointerdown="this._bdDown=(event.target===this)" onclick="if(event.target===this && this._bdDown) closeHomePartyModal(); this._bdDown=false;" class="fixed inset-0 bg-black/80 backdrop-blur-md z-[85] hidden items-center justify-center p-4">
-    <div class="relative w-full max-w-sm bg-surface-900 border border-zinc-700/80 rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4 ring-1 ring-white/5">
-      <button type="button" onclick="closeHomePartyModal()" class="absolute top-4 right-4 w-8 h-8 rounded-xl bg-surface-800 hover:bg-surface-750 border border-zinc-700/60 text-zinc-400 hover:text-white flex items-center justify-center text-xs transition" aria-label="Close">
-        <i class="fa-solid fa-xmark"></i>
-      </button>
-      <div class="flex items-center gap-3 pr-8">
-        <div class="w-10 h-10 rounded-2xl bg-brand-500/15 border border-brand-500/35 text-brand-400 flex items-center justify-center text-base flex-shrink-0">
-          <i class="fa-solid fa-users"></i>
+  <div id="homeJoinPartyModal" onpointerdown="this._bdDown=(event.target===this)" onclick="if(event.target===this && this._bdDown) closeHomePartyModal(); this._bdDown=false;" class="fixed inset-0 pm-scrim z-[85] hidden items-center justify-center p-4">
+    <div class="ww-modal-card pm-modal relative w-full max-w-sm p-6 space-y-4">
+      <div class="flex items-start justify-between gap-3 pb-3 border-b border-hairline">
+        <div class="space-y-0.5">
+          <span class="pm-mono-label text-accent">WebRTC / Room</span>
+          <h3 class="pm-display text-lg text-ink-primary">Join Watch Party</h3>
+          <p class="text-xs text-ink-secondary">Sync playback &amp; talk in built-in voice chat.</p>
         </div>
-        <div>
-          <h3 class="text-base font-heading font-black text-white leading-tight">Join Watch Party</h3>
-          <p class="text-[11px] text-zinc-400">Sync anime &amp; talk in built-in voice chat</p>
-        </div>
+        <button type="button" onclick="closeHomePartyModal()" class="pm-btn pm-btn-secondary pm-btn-icon flex-shrink-0" aria-label="Close">
+          <i class="fa-solid fa-xmark text-xs"></i>
+        </button>
       </div>
       <div class="space-y-1.5">
-        <label for="homePartyCodeInput" class="block text-[11px] font-heading font-bold uppercase tracking-wider text-zinc-400">Room Code or Invite Link</label>
-        <input id="homePartyCodeInput" type="text" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();submitHomePartyJoin();}" placeholder="e.g. K7M9XP or paste link" class="w-full bg-surface-950 border border-zinc-800 focus:border-brand-500 rounded-xl px-3.5 py-2.5 text-sm font-heading font-bold tracking-widest uppercase text-brand-400 placeholder-zinc-500 placeholder:tracking-normal placeholder:font-sans placeholder:normal-case focus:outline-none transition" />
+        <label for="homePartyCodeInput" class="block pm-mono-label text-ink-secondary">Room Code or Invite Link</label>
+        <input id="homePartyCodeInput" type="text" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();submitHomePartyJoin();}" placeholder="e.g. K7M9XP or paste link" class="pm-input font-mono text-sm uppercase tracking-micro text-accent placeholder:normal-case placeholder:tracking-normal placeholder:font-sans" />
       </div>
-      <div id="homePartyError" class="hidden text-xs text-red-400 bg-red-500/10 border border-red-500/30 rounded-xl px-3 py-2"></div>
-      <button type="button" onclick="submitHomePartyJoin()" class="w-full bg-brand-500 hover:bg-brand-400 text-black font-heading font-black py-3 px-4 rounded-xl text-xs uppercase tracking-wider transition shadow-lg shadow-brand-500/20 flex items-center justify-center gap-2">
-        <i class="fa-solid fa-right-to-bracket"></i> Join Room
+      <div id="homePartyError" class="hidden text-xs text-semantic-danger bg-semantic-danger/10 border border-semantic-danger/30 rounded-control px-3 py-2"></div>
+      <button type="button" onclick="submitHomePartyJoin()" class="pm-btn pm-btn-primary w-full py-2.5">
+        <i class="fa-solid fa-right-to-bracket text-xs"></i> Join Room
       </button>
-      <p class="text-[11px] text-zinc-500 text-center">To host a new room, open any anime and click <span class="text-brand-400 font-semibold">Watch Together</span>.</p>
+      <p class="text-[11px] text-ink-muted text-center">To host a new room, open any anime and select <span class="text-accent font-medium">Watch Together</span>.</p>
     </div>
   </div>
 </body>

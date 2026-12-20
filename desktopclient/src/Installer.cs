@@ -92,7 +92,7 @@ namespace WonderWatchInstaller
         public NeonProgressBar()
         {
             SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer, true);
-            BackColor = Color.FromArgb(255, 5, 6, 8);
+            BackColor = Color.FromArgb(255, 12, 13, 12);
         }
 
         protected override void OnPaint(PaintEventArgs e)
@@ -104,10 +104,10 @@ namespace WonderWatchInstaller
             g.Clear(BackColor);
 
             RectangleF track = new RectangleF(0.5f, 0.5f, Width - 2f, Height - 2f);
-            float radius = track.Height / 2f;
+            float radius = 2f;
             using (GraphicsPath trackPath = DrawUtils.CreateRoundedRect(track, radius))
-            using (SolidBrush trackBrush = new SolidBrush(Color.FromArgb(255, 23, 24, 33)))
-            using (Pen borderPen = new Pen(Color.FromArgb(255, 36, 39, 52), 1f))
+            using (SolidBrush trackBrush = new SolidBrush(Color.FromArgb(255, 27, 30, 27)))
+            using (Pen borderPen = new Pen(Color.FromArgb(255, 31, 34, 30), 1f))
             {
                 g.FillPath(trackBrush, trackPath);
                 g.DrawPath(borderPen, trackPath);
@@ -115,14 +115,10 @@ namespace WonderWatchInstaller
 
             if (progressValue > 0)
             {
-                float fillW = Math.Max(track.Height, (track.Width * progressValue) / 100f);
+                float fillW = Math.Max(4f, (track.Width * progressValue) / 100f);
                 RectangleF fillRect = new RectangleF(0.5f, 0.5f, Math.Min(track.Width, fillW), track.Height);
                 using (GraphicsPath fillPath = DrawUtils.CreateRoundedRect(fillRect, radius))
-                using (LinearGradientBrush fillBrush = new LinearGradientBrush(
-                    new PointF(0f, 0f),
-                    new PointF(Math.Max(1f, fillRect.Width), 0f),
-                    Color.FromArgb(255, 34, 204, 55),
-                    Color.FromArgb(255, 158, 255, 171)))
+                using (SolidBrush fillBrush = new SolidBrush(Color.FromArgb(255, 180, 240, 48)))
                 {
                     g.FillPath(fillBrush, fillPath);
                 }
@@ -144,12 +140,12 @@ namespace WonderWatchInstaller
         {
             SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.SupportsTransparentBackColor, true);
             Cursor = Cursors.Hand;
-            CornerRadius = 12f;
-            FillColor = Color.FromArgb(255, 59, 255, 83);
-            HoverFillColor = Color.FromArgb(255, 106, 255, 127);
+            CornerRadius = 4f;
+            FillColor = Color.FromArgb(255, 180, 240, 48);
+            HoverFillColor = Color.FromArgb(255, 160, 217, 36);
             BorderColor = Color.Transparent;
-            ForeColor = Color.Black;
-            BackColor = Color.FromArgb(255, 5, 6, 8);
+            ForeColor = Color.FromArgb(255, 12, 13, 12);
+            BackColor = Color.FromArgb(255, 12, 13, 12);
             Font = new Font("Segoe UI", 9.5f, FontStyle.Bold);
         }
 
@@ -166,7 +162,7 @@ namespace WonderWatchInstaller
             g.Clear(BackColor);
 
             RectangleF rect = new RectangleF(0.5f, 0.5f, Width - 2f, Height - 2f);
-            Color fill = !Enabled ? Color.FromArgb(255, 40, 44, 54) : (isPressed ? FillColor : (isHovered ? HoverFillColor : FillColor));
+            Color fill = !Enabled ? Color.FromArgb(255, 34, 38, 34) : (isPressed ? FillColor : (isHovered ? HoverFillColor : FillColor));
             using (GraphicsPath path = DrawUtils.CreateRoundedRect(rect, CornerRadius))
             using (SolidBrush brush = new SolidBrush(fill))
             {
@@ -180,7 +176,7 @@ namespace WonderWatchInstaller
                 }
             }
 
-            Color textCol = !Enabled ? Color.FromArgb(255, 120, 124, 138) : ForeColor;
+            Color textCol = !Enabled ? Color.FromArgb(255, 95, 100, 92) : ForeColor;
             TextRenderer.DrawText(
                 g,
                 Text,
@@ -197,7 +193,7 @@ namespace WonderWatchInstaller
         public RoundedCardPanel()
         {
             SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer, true);
-            BackColor = Color.FromArgb(255, 13, 14, 20);
+            BackColor = Color.FromArgb(255, 19, 21, 19);
         }
 
         protected override void OnPaint(PaintEventArgs e)
@@ -205,12 +201,12 @@ namespace WonderWatchInstaller
             Graphics g = e.Graphics;
             g.SmoothingMode = SmoothingMode.AntiAlias;
             g.PixelOffsetMode = PixelOffsetMode.HighQuality;
-            g.Clear(Color.FromArgb(255, 5, 6, 8));
+            g.Clear(Color.FromArgb(255, 12, 13, 12));
 
             RectangleF rect = new RectangleF(0.5f, 0.5f, Width - 2f, Height - 2f);
-            using (GraphicsPath path = DrawUtils.CreateRoundedRect(rect, 18f))
-            using (SolidBrush bg = new SolidBrush(Color.FromArgb(255, 13, 14, 20)))
-            using (Pen border = new Pen(Color.FromArgb(255, 34, 37, 48), 1f))
+            using (GraphicsPath path = DrawUtils.CreateRoundedRect(rect, 6f))
+            using (SolidBrush bg = new SolidBrush(Color.FromArgb(255, 19, 21, 19)))
+            using (Pen border = new Pen(Color.FromArgb(255, 31, 34, 30), 1f))
             {
                 g.FillPath(bg, path);
                 g.DrawPath(border, path);
@@ -220,11 +216,15 @@ namespace WonderWatchInstaller
 
     internal sealed class InstallerForm : Form
     {
-        private static readonly Color BgDark = Color.FromArgb(255, 5, 6, 8);
-        private static readonly Color CardDark = Color.FromArgb(255, 13, 14, 20);
-        private static readonly Color SurfaceDark = Color.FromArgb(255, 23, 24, 33);
-        private static readonly Color BrandLime = Color.FromArgb(255, 59, 255, 83);
-        private static readonly Color TextMuted = Color.FromArgb(255, 161, 161, 170);
+        private static readonly Color BgDark = Color.FromArgb(255, 12, 13, 12);
+        private static readonly Color CardDark = Color.FromArgb(255, 19, 21, 19);
+        private static readonly Color SurfaceDark = Color.FromArgb(255, 27, 30, 27);
+        private static readonly Color SurfaceHover = Color.FromArgb(255, 34, 38, 34);
+        private static readonly Color HairlineBorder = Color.FromArgb(255, 31, 34, 30);
+        private static readonly Color BrandLime = Color.FromArgb(255, 180, 240, 48);
+        private static readonly Color BrandLimeHover = Color.FromArgb(255, 160, 217, 36);
+        private static readonly Color TextPrimary = Color.FromArgb(255, 242, 244, 240);
+        private static readonly Color TextMuted = Color.FromArgb(255, 155, 160, 151);
 
         private readonly CheckBox desktopShortcutBox;
         private readonly CheckBox startMenuShortcutBox;
@@ -249,7 +249,7 @@ namespace WonderWatchInstaller
             FormBorderStyle = FormBorderStyle.None;
             StartPosition = FormStartPosition.CenterScreen;
             BackColor = BgDark;
-            ForeColor = Color.White;
+            ForeColor = TextPrimary;
 
             try
             {
@@ -262,18 +262,18 @@ namespace WonderWatchInstaller
 
             Panel headerPanel = new Panel();
             headerPanel.SetBounds(1, 1, 502, 102);
-            headerPanel.BackColor = Color.FromArgb(255, 10, 11, 15);
+            headerPanel.BackColor = CardDark;
             headerPanel.MouseDown += OnDragMouseDown;
             Controls.Add(headerPanel);
 
             closeXBtn = new RoundedButton();
             closeXBtn.Text = "×";
             closeXBtn.SetBounds(460, 14, 28, 28);
-            closeXBtn.CornerRadius = 14f;
-            closeXBtn.BackColor = Color.FromArgb(255, 10, 11, 15);
-            closeXBtn.FillColor = Color.FromArgb(255, 23, 24, 33);
-            closeXBtn.HoverFillColor = Color.FromArgb(255, 38, 41, 54);
-            closeXBtn.BorderColor = Color.FromArgb(255, 42, 46, 58);
+            closeXBtn.CornerRadius = 4f;
+            closeXBtn.BackColor = CardDark;
+            closeXBtn.FillColor = SurfaceDark;
+            closeXBtn.HoverFillColor = SurfaceHover;
+            closeXBtn.BorderColor = HairlineBorder;
             closeXBtn.ForeColor = TextMuted;
             closeXBtn.Font = new Font("Segoe UI", 11f, FontStyle.Bold);
             closeXBtn.Click += delegate { if (!isInstalling) Close(); };
@@ -290,7 +290,7 @@ namespace WonderWatchInstaller
             Label wonderLbl = new Label();
             wonderLbl.Text = "WONDER";
             wonderLbl.Font = new Font("Segoe UI", 15f, FontStyle.Bold);
-            wonderLbl.ForeColor = Color.White;
+            wonderLbl.ForeColor = TextPrimary;
             wonderLbl.AutoSize = true;
             wonderLbl.Location = new Point(92, 24);
             wonderLbl.MouseDown += OnDragMouseDown;
@@ -330,9 +330,12 @@ namespace WonderWatchInstaller
             browseBtn = new RoundedButton();
             browseBtn.Text = "Browse...";
             browseBtn.Font = new Font("Segoe UI", 8.5f, FontStyle.Bold);
-            browseBtn.FillColor = Color.FromArgb(255, 34, 42, 38);
-            browseBtn.ForeColor = Color.White;
-            browseBtn.CornerRadius = 8;
+            browseBtn.BackColor = CardDark;
+            browseBtn.FillColor = SurfaceDark;
+            browseBtn.HoverFillColor = SurfaceHover;
+            browseBtn.BorderColor = HairlineBorder;
+            browseBtn.ForeColor = TextPrimary;
+            browseBtn.CornerRadius = 4f;
             browseBtn.SetBounds(352, 14, 80, 26);
             browseBtn.Click += delegate
             {
@@ -359,7 +362,7 @@ namespace WonderWatchInstaller
             desktopShortcutBox.Text = "Create Desktop shortcut";
             desktopShortcutBox.Checked = true;
             desktopShortcutBox.BackColor = CardDark;
-            desktopShortcutBox.ForeColor = Color.White;
+            desktopShortcutBox.ForeColor = TextPrimary;
             desktopShortcutBox.Font = new Font("Segoe UI", 9.5f);
             desktopShortcutBox.SetBounds(20, 46, 360, 26);
             optionsCard.Controls.Add(desktopShortcutBox);
@@ -368,7 +371,7 @@ namespace WonderWatchInstaller
             startMenuShortcutBox.Text = "Add to Windows Start Menu";
             startMenuShortcutBox.Checked = true;
             startMenuShortcutBox.BackColor = CardDark;
-            startMenuShortcutBox.ForeColor = Color.White;
+            startMenuShortcutBox.ForeColor = TextPrimary;
             startMenuShortcutBox.Font = new Font("Segoe UI", 9.5f);
             startMenuShortcutBox.SetBounds(20, 74, 360, 26);
             optionsCard.Controls.Add(startMenuShortcutBox);
@@ -377,7 +380,7 @@ namespace WonderWatchInstaller
             launchAfterBox.Text = "Launch WonderWatch after installation";
             launchAfterBox.Checked = true;
             launchAfterBox.BackColor = CardDark;
-            launchAfterBox.ForeColor = Color.White;
+            launchAfterBox.ForeColor = TextPrimary;
             launchAfterBox.Font = new Font("Segoe UI", 9.5f);
             launchAfterBox.SetBounds(20, 102, 360, 26);
             optionsCard.Controls.Add(launchAfterBox);
@@ -403,21 +406,21 @@ namespace WonderWatchInstaller
 
             cancelBtn = new RoundedButton();
             cancelBtn.Text = "Cancel";
-            cancelBtn.CornerRadius = 14f;
+            cancelBtn.CornerRadius = 4f;
             cancelBtn.FillColor = SurfaceDark;
-            cancelBtn.HoverFillColor = Color.FromArgb(255, 32, 34, 44);
-            cancelBtn.BorderColor = Color.FromArgb(255, 42, 46, 58);
-            cancelBtn.ForeColor = TextMuted;
+            cancelBtn.HoverFillColor = SurfaceHover;
+            cancelBtn.BorderColor = HairlineBorder;
+            cancelBtn.ForeColor = TextPrimary;
             cancelBtn.SetBounds(244, 332, 102, 40);
             cancelBtn.Click += delegate { if (!isInstalling) Close(); };
             Controls.Add(cancelBtn);
 
             installBtn = new RoundedButton();
             installBtn.Text = "Install";
-            installBtn.CornerRadius = 14f;
+            installBtn.CornerRadius = 4f;
             installBtn.FillColor = BrandLime;
-            installBtn.HoverFillColor = Color.FromArgb(255, 106, 255, 127);
-            installBtn.ForeColor = Color.Black;
+            installBtn.HoverFillColor = BrandLimeHover;
+            installBtn.ForeColor = BgDark;
             installBtn.SetBounds(356, 332, 122, 40);
             installBtn.Click += async delegate { await RunInstallAsync(); };
             Controls.Add(installBtn);
@@ -427,7 +430,7 @@ namespace WonderWatchInstaller
 
         private void ApplyRoundedRegion()
         {
-            using (GraphicsPath path = DrawUtils.CreateRoundedRect(new RectangleF(0f, 0f, Width, Height), 20f))
+            using (GraphicsPath path = DrawUtils.CreateRoundedRect(new RectangleF(0f, 0f, Width, Height), 6f))
             {
                 Region = new Region(path);
             }
@@ -438,8 +441,8 @@ namespace WonderWatchInstaller
             base.OnPaint(e);
             Graphics g = e.Graphics;
             g.SmoothingMode = SmoothingMode.AntiAlias;
-            using (GraphicsPath borderPath = DrawUtils.CreateRoundedRect(new RectangleF(0.5f, 0.5f, Width - 2f, Height - 2f), 20f))
-            using (Pen borderPen = new Pen(Color.FromArgb(255, 38, 42, 54), 1.5f))
+            using (GraphicsPath borderPath = DrawUtils.CreateRoundedRect(new RectangleF(0.5f, 0.5f, Width - 2f, Height - 2f), 6f))
+            using (Pen borderPen = new Pen(Color.FromArgb(255, 54, 58, 53), 1f))
             {
                 g.DrawPath(borderPen, borderPath);
             }
@@ -710,10 +713,9 @@ namespace WonderWatchInstaller
                 g.SmoothingMode = SmoothingMode.AntiAlias;
                 g.Clear(Color.Transparent);
                 RectangleF rect = new RectangleF(2, 2, size - 4, size - 4);
-                float r = size * 0.26f;
-                float d = r * 2f;
+                float r = Math.Max(4f, size * 0.12f);
                 using (GraphicsPath path = DrawUtils.CreateRoundedRect(rect, r))
-                using (LinearGradientBrush brush = new LinearGradientBrush(new Point(0, size), new Point(size, 0), Color.FromArgb(255, 34, 204, 55), Color.FromArgb(255, 158, 255, 171)))
+                using (SolidBrush brush = new SolidBrush(BrandLime))
                 {
                     g.FillPath(brush, path);
                 }
@@ -723,7 +725,7 @@ namespace WonderWatchInstaller
                     new PointF(size * 0.72f, size * 0.50f),
                     new PointF(size * 0.38f, size * 0.70f)
                 };
-                using (SolidBrush dark = new SolidBrush(Color.FromArgb(255, 8, 10, 12)))
+                using (SolidBrush dark = new SolidBrush(BgDark))
                 {
                     g.FillPolygon(dark, tri);
                 }

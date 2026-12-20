@@ -3,268 +3,204 @@
 <head>
   <link rel="icon" type="image/x-icon" href="./favicon.ico">
   <link rel="icon" type="image/png" sizes="128x128" href="./favicon.png">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='100%25' x2='100%25' y2='0%25'%3E%3Cstop offset='0%25' stop-color='%2322cc37'/%3E%3Cstop offset='55%25' stop-color='%233BFF53'/%3E%3Cstop offset='100%25' stop-color='%239effab'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='2' y='2' width='96' height='96' rx='26' fill='url(%23g)'/%3E%3Cpath d='M38 30 L72 50 L38 70 Z' fill='%23080a0c' stroke='%23080a0c' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='2' y='2' width='96' height='96' rx='14' fill='%23B4F030'/%3E%3Cpath d='M38 30 L72 50 L38 70 Z' fill='%230C0D0C' stroke='%230C0D0C' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="apple-touch-icon" href="./favicon.png">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>WonderWatch | Personal Anime Vault &amp; Cinema Apps</title>
-  <!-- Google Fonts: Plus Jakarta Sans & Outfit -->
+  <!-- Google Fonts: Instrument Sans & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <!-- Tailwind CSS CDN -->
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS CDN & Centralized Precision Matte Tokens -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="./tailwind.config.js"></script>
+  <link rel="stylesheet" href="./design-tokens.css">
   <script src="./theme.js"></script>
   <!-- FontAwesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-            heading: ['"Outfit"', 'sans-serif'],
-          },
-          colors: {
-            brand: {
-              300: '#9effab',
-              400: '#6aff7f',
-              500: '#3BFF53',
-              600: '#22cc37',
-            },
-            surface: {
-              750: '#20222a',
-              800: '#171821',
-              850: '#111218',
-              900: '#0b0c10',
-              950: '#050608',
-            }
-          }
-        }
-      }
-    }
-  </script>
-  <style>
-    *, *::before, *::after {
-      -webkit-user-select: none;
-      -moz-user-select: none;
-      -ms-user-select: none;
-      user-select: none;
-      -webkit-touch-callout: none;
-    }
-    input, textarea, [contenteditable="true"] {
-      -webkit-user-select: text;
-      -moz-user-select: text;
-      -ms-user-select: text;
-      user-select: text;
-      -webkit-touch-callout: default;
-    }
-    @keyframes wwFadeUp {
-      from { opacity: 0; transform: translateY(14px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .ww-fade-in { animation: wwFadeUp 0.48s cubic-bezier(0.16, 1, 0.3, 1) both; }
-    .ww-fade-in-delay { animation: wwFadeUp 0.56s cubic-bezier(0.16, 1, 0.3, 1) 0.08s both; }
-    html {
-      background-color: #050608;
-      -webkit-tap-highlight-color: transparent;
-      overscroll-behavior-y: contain;
-    }
-    body {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      background-color: #050608;
-      -webkit-overflow-scrolling: touch;
-      touch-action: manipulation;
-    }
-    .ww-sticky-header {
-      background: rgba(5, 6, 8, 0.94);
-      box-shadow: 0 -240px 0 0 rgba(5, 6, 8, 0.98);
-      transform: translateZ(0);
-    }
-    h1, h2, h3, h4, .font-heading { font-family: 'Outfit', sans-serif; }
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #050608; }
-    ::-webkit-scrollbar-thumb { background: #1f212a; border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #3BFF53; }
-    .ww-toast {
-      position: fixed;
-      bottom: max(1.35rem, env(safe-area-inset-bottom));
-      left: 50%;
-      transform: translateX(-50%) translateY(120%) scale(0.96);
-      background: rgba(15, 16, 22, 0.94);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(59, 255, 83, 0.32);
-      color: #f4f4f5;
-      padding: 0.7rem 1.25rem;
-      border-radius: 9999px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      z-index: 999;
-      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease, border-color 0.3s;
-      opacity: 0;
-      pointer-events: none;
-      box-shadow: 0 14px 36px -8px rgba(0, 0, 0, 0.85), 0 0 22px -6px rgba(59, 255, 83, 0.25);
-      display: inline-flex;
-      align-items: center;
-      gap: 0.55rem;
-      max-width: calc(100vw - 2rem);
-    }
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border: 1px solid rgba(59, 255, 83, 0.35);
-      color: #f4f4f5;
-      padding: 0.75rem 1.4rem;
-      border-radius: 1.25rem;
-      font-size: 0.825rem;
-      font-weight: 600;
-      z-index: 999;
-      transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.3s ease;
-      opacity: 0;
-      pointer-events: none;
-      box-shadow: 0 14px 40px -8px rgba(0, 0, 0, 0.8), 0 0 25px -5px rgba(59, 255, 83, 0.25);
-      display: inline-flex;
-      align-items: center;
-      gap: 0.6rem;
-      max-width: 90vw;
-    }
-    .ww-toast.show {
-      transform: translateX(-50%) translateY(0) scale(1);
-      opacity: 1;
-    }
-    @media (hover: none), (pointer: coarse) {
-      .group:hover [class*="group-hover:scale-"],
-      [class*="hover:scale-"]:hover {
-        transform: none !important;
-      }
-      [class*="hover:"]:hover {
-        transition: none !important;
-      }
-    }
-  </style>
 </head>
-<body class="bg-surface-950 text-zinc-100 min-h-screen flex flex-col font-sans selection:bg-brand-500 selection:text-black">
+<body class="bg-canvas text-ink-primary min-h-screen flex flex-col font-sans">
 
   <!-- Flyout Toast Notification -->
   <div id="toastNotif" class="ww-toast"></div>
 
   <!-- Header / Navigation Bar -->
-  <header class="border-b border-zinc-900/90 bg-surface-950/90 backdrop-blur-2xl sticky top-0 z-50 px-3 sm:px-8 py-2.5 sm:py-3 w-full">
-    <div class="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-4 w-full">
-      <div class="flex items-center gap-4 lg:gap-8 min-w-0 flex-shrink">
-        <a href="index.html" onclick="event.preventDefault(); playSoundCue('logo'); setTimeout(() => { window.location.href = 'index.html'; }, 220);" class="flex items-center gap-2 group flex-shrink-0">
-          <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-brand-500 to-brand-300 flex items-center justify-center text-black font-black text-xs shadow-lg shadow-brand-500/25 group-hover:scale-105 transition">
+  <header class="pm-header px-4 sm:px-8 py-3 w-full">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-4 w-full">
+      <div class="flex items-center gap-6 min-w-0">
+        <a href="index.html" onclick="event.preventDefault(); playSoundCue('logo'); setTimeout(() => { window.location.href = 'index.html'; }, 220);" class="flex items-center gap-2.5 flex-shrink-0">
+          <div class="w-7 h-7 rounded-control bg-accent flex items-center justify-center text-ink-inverse">
             <i class="fa-solid fa-play text-[10px] ml-0.5"></i>
           </div>
-          <span class="text-base sm:text-xl font-heading font-black tracking-wider text-white truncate">WONDER<span class="text-brand-400">WATCH</span></span>
+          <span class="text-base sm:text-lg font-semibold tracking-display text-ink-primary truncate">WONDER<span class="text-accent">WATCH</span></span>
         </a>
 
-        <!-- Desktop Nav -->
-        <nav class="hidden md:flex items-center gap-1 bg-surface-900/90 border border-zinc-800/80 p-1 rounded-2xl backdrop-blur-md shadow-inner">
-          <button type="button" onclick="goBackSafely()" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-zinc-300 hover:text-white hover:bg-surface-800/90 transition flex items-center gap-1.5 whitespace-nowrap"><i class="fa-solid fa-arrow-left text-[11px]"></i> Back</button>
-          <span class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-brand-500/15 text-brand-400 border border-brand-500/30 transition flex items-center gap-1.5 whitespace-nowrap"><i class="fa-solid fa-download text-[11px]"></i> App Clients</span>
+        <nav class="hidden md:flex items-center gap-1 border-l border-hairline pl-6">
+          <button type="button" onclick="goBackSafely()" class="pm-nav-link">
+            <i class="fa-solid fa-arrow-left text-[11px]"></i> Back
+          </button>
+          <span class="pm-nav-link is-active" aria-current="page">
+            <i class="fa-solid fa-download text-[11px]"></i> App Clients
+          </span>
         </nav>
       </div>
 
       <div class="flex items-center gap-2 flex-shrink-0">
-        <button type="button" onclick="goBackSafely()" class="w-8 h-8 sm:w-auto p-0 sm:px-4 sm:py-2 text-xs bg-surface-900 border border-zinc-800 hover:border-brand-500/50 rounded-xl text-zinc-300 hover:text-white transition flex items-center justify-center sm:justify-start gap-1.5 font-medium whitespace-nowrap" title="Back">
-          <i class="fa-solid fa-arrow-left text-xs"></i> <span class="hidden sm:inline">Back</span>
+        <button type="button" onclick="goBackSafely()" class="pm-btn pm-btn-secondary py-2 px-3 text-xs" title="Back">
+          <i class="fa-solid fa-arrow-left text-[11px]"></i>
+          <span class="hidden sm:inline">Back</span>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- Hero Presentation Section -->
-  <main class="flex-1 max-w-6xl w-full mx-auto p-4 sm:p-8 space-y-12">
+  <!-- Main Architectural Layout -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-8 py-8 sm:py-12 space-y-8 ww-fade-in">
 
-    <!-- Header Hero Banner -->
-    <section class="relative text-center py-10 sm:py-16 space-y-4 max-w-3xl mx-auto ww-fade-in">
-      <div class="inline-flex items-center gap-2 bg-brand-500/15 border border-brand-500/30 text-brand-400 text-xs font-bold px-3.5 py-1.5 rounded-full uppercase tracking-wider backdrop-blur-md">
-        <i class="fa-solid fa-cube text-brand-400"></i> WonderWatch Clients
+    <!-- Left-Aligned Editorial Header -->
+    <section class="pb-8 border-b border-hairline flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+      <div class="space-y-2.5 max-w-2xl">
+        <span class="pm-mono-label text-accent flex items-center gap-2">
+          <span class="pm-status-dot"></span> Clients / Native Distribution
+        </span>
+        <h1 class="pm-display text-3xl sm:text-4xl text-ink-primary">
+          Native Companion Clients
+        </h1>
+        <p class="text-sm sm:text-[15px] text-ink-secondary leading-body">
+          Dedicated Windows x64 and Android shells for your local anime vault, personal media servers, Anime4K hardware upscaling, and Discord Rich Presence.
+        </p>
       </div>
-      <h1 class="text-3xl sm:text-5xl font-heading font-black text-white tracking-tight leading-tight">
-        Your Personal Anime Vault, Everywhere
-      </h1>
-      <p class="text-xs sm:text-sm text-zinc-400 leading-relaxed max-w-xl mx-auto">
-        Store local episodes, organize your library, watch in cinema quality with Anime4K upscaling, and track every timestamp across Windows and Android.
-      </p>
+      <div class="flex flex-wrap items-center gap-2 flex-shrink-0">
+        <span id="desktopVersionBadge" class="pm-tag pm-tag-accent">Windows · Latest</span>
+        <span id="androidVersionBadge" class="pm-tag">Android · Latest</span>
+      </div>
     </section>
 
-    <!-- Unified Wonder Watch Client Card -->
-    <div class="max-w-2xl mx-auto ww-fade-in-delay">
-      <div class="relative bg-surface-900/90 border border-zinc-800/90 hover:border-brand-500/50 rounded-3xl p-6 sm:p-8 space-y-6 transition-all duration-300 shadow-2xl group">
-        <div class="space-y-4">
-          <div class="flex items-center justify-between gap-3">
-            <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-brand-500 to-brand-300 flex items-center justify-center text-black text-2xl shadow-lg shadow-brand-500/20 group-hover:scale-105 transition">
-              <i class="fa-solid fa-play ml-0.5"></i>
+    <!-- Primary Structural Grid -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Left 7 Cols: Binary Downloads & Spec Table -->
+      <div class="lg:col-span-7 pm-panel overflow-hidden">
+        <div class="px-5 py-4 border-b border-hairline flex items-center justify-between gap-3">
+          <div>
+            <h2 class="pm-section-title text-base text-ink-primary">WonderWatch Client</h2>
+            <p class="text-xs text-ink-secondary mt-0.5">Direct installer packages — zero telemetry, 100% client-side media</p>
+          </div>
+          <span class="pm-mono-label text-ink-muted">MIT License</span>
+        </div>
+
+        <!-- Download Action Rows -->
+        <div class="divide-y divide-hairline">
+          <div class="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-surface-2 transition">
+            <div class="space-y-1 min-w-0">
+              <div class="flex items-center gap-2">
+                <i class="fa-brands fa-windows text-accent text-sm"></i>
+                <span class="text-sm font-medium text-ink-primary">Windows Desktop</span>
+                <span class="pm-tag">x64 · Setup.exe</span>
+              </div>
+              <p class="text-xs text-ink-secondary">Native WebView2 host with direct filesystem folder scanning, Discord RPC, and WebGPU Anime4K.</p>
             </div>
-            <div class="flex flex-wrap items-center justify-end gap-1.5">
-              <span id="desktopVersionBadge" class="text-[10px] uppercase font-black px-2.5 py-1 rounded-full bg-brand-500/15 text-brand-400 border border-brand-500/30">Windows • Latest</span>
-              <span id="androidVersionBadge" class="text-[10px] uppercase font-black px-2.5 py-1 rounded-full bg-brand-500/15 text-brand-400 border border-brand-500/30">Android • Latest</span>
-            </div>
+            <a href="./desktopclient/WonderWatch-Setup-win-x64.exe" download="WonderWatch-Setup-win-x64.exe" onclick="handleDownload('desktop', 'windows')" class="pm-btn pm-btn-primary py-2.5 px-4 flex-shrink-0">
+              <i class="fa-solid fa-download text-xs"></i>
+              <span>Download Windows</span>
+            </a>
           </div>
 
-          <div class="space-y-1.5">
-            <h2 class="text-2xl sm:text-3xl font-heading font-black text-white">Wonder Watch Client</h2>
-            <p class="text-xs sm:text-sm text-zinc-400 leading-relaxed">
-              The dedicated WonderWatch companion app for Windows and Android. Track your anime library and play your local files or self-hosted media servers with hardware acceleration and fullscreen immersion.
-            </p>
-          </div>
-
-          <!-- Feature badges -->
-          <div class="space-y-2.5 pt-2">
-            <div class="flex items-center gap-2.5 text-xs sm:text-sm text-zinc-300">
-              <i class="fa-solid fa-photo-film text-brand-400 text-xs"></i>
-              <span>Play local video files &amp; self-hosted media servers (Jellyfin, Plex, NAS)</span>
+          <div class="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-surface-2 transition">
+            <div class="space-y-1 min-w-0">
+              <div class="flex items-center gap-2">
+                <i class="fa-brands fa-android text-semantic-success text-sm"></i>
+                <span class="text-sm font-medium text-ink-primary">Android Companion</span>
+                <span class="pm-tag">APK · Universal</span>
+              </div>
+              <p class="text-xs text-ink-secondary">Fullscreen mobile playback, built-in content shield, local episode vault, and watchlist sync.</p>
             </div>
-            <div class="flex items-center gap-2.5 text-xs sm:text-sm text-zinc-300">
-              <i class="fa-solid fa-wand-magic-sparkles text-brand-400 text-xs"></i>
-              <span>AI Upscaled crisp 4k hardware-accelerated playback for supported devices</span>
-            </div>
-            <div class="flex items-center gap-2.5 text-xs sm:text-sm text-zinc-300">
-              <i class="fa-solid fa-cloud text-brand-400 text-xs"></i>
-              <span>Easy to use Discord RPC &amp; convenient watchlist syncing</span>
-            </div>
+            <a href="./androidclient/WonderWatch-Android.apk" download="WonderWatch-Android.apk" onclick="handleDownload('android', 'apk')" class="pm-btn pm-btn-secondary py-2.5 px-4 flex-shrink-0">
+              <i class="fa-solid fa-download text-xs text-accent"></i>
+              <span>Download APK</span>
+            </a>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-5 border-t border-zinc-800/80">
-          <a href="./desktopclient/WonderWatch-Setup-win-x64.exe" download="WonderWatch-Setup-win-x64.exe" onclick="handleDownload('desktop', 'windows')" class="w-full bg-brand-500 hover:bg-brand-400 text-black font-heading font-bold py-3.5 px-5 rounded-2xl text-xs sm:text-sm transition shadow-lg shadow-brand-500/25 flex items-center justify-center gap-2">
-            <i class="fa-brands fa-windows text-base"></i>
-            <span>Download for Windows</span>
-          </a>
-          <a href="./androidclient/WonderWatch-Android.apk" download="WonderWatch-Android.apk" onclick="handleDownload('android', 'apk')" class="w-full bg-surface-800 hover:bg-surface-750 text-white border border-zinc-700/80 hover:border-brand-500/60 font-heading font-bold py-3.5 px-5 rounded-2xl text-xs sm:text-sm transition flex items-center justify-center gap-2">
-            <i class="fa-brands fa-android text-base text-brand-400"></i>
-            <span>Download for Android</span>
-          </a>
+        <!-- Capabilities Spec Table -->
+        <div class="border-t border-hairline bg-canvas">
+          <table class="pm-table">
+            <thead>
+              <tr>
+                <th>Capability</th>
+                <th>Desktop</th>
+                <th>Android</th>
+              </tr>
+            </thead>
+            <tbody class="text-xs">
+              <tr>
+                <td class="text-ink-primary">Local Files &amp; Self-Hosted BYOS (Jellyfin / Plex / NAS)</td>
+                <td class="font-mono text-accent">SUPPORTED</td>
+                <td class="font-mono text-accent">SUPPORTED</td>
+              </tr>
+              <tr>
+                <td class="text-ink-primary">Hardware-Accelerated Anime4K Real-Time Upscaler</td>
+                <td class="font-mono text-accent">WEBGPU</td>
+                <td class="font-mono text-ink-secondary">DEVICE-DEP</td>
+              </tr>
+              <tr>
+                <td class="text-ink-primary">Hash-Verified Watch Together &amp; WebRTC Voice</td>
+                <td class="font-mono text-accent">SUPPORTED</td>
+                <td class="font-mono text-accent">SUPPORTED</td>
+              </tr>
+              <tr>
+                <td class="text-ink-primary">Discord Rich Presence &amp; Auto-Updater</td>
+                <td class="font-mono text-accent">NATIVE</td>
+                <td class="font-mono text-ink-secondary">UPDATER</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
-    </div>
 
-    <!-- PWA / Web App Quick Install Tip -->
-    <section class="bg-surface-900 border border-zinc-800/80 rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6 shadow-xl">
-      <div class="flex items-center gap-4">
-        <div class="w-12 h-12 rounded-2xl bg-brand-500/15 border border-brand-500/30 text-brand-400 flex items-center justify-center text-xl flex-shrink-0">
-          <i class="fa-solid fa-mobile-screen-button"></i>
+      <!-- Right 5 Cols: PWA & Architecture Notes -->
+      <div class="lg:col-span-5 space-y-6">
+        <div class="pm-panel p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2 pb-3 border-b border-hairline">
+            <h3 class="pm-section-title text-sm text-ink-primary">Browser Progressive Web App</h3>
+            <span class="pm-tag">Zero Install</span>
+          </div>
+          <p class="text-xs text-ink-secondary leading-body">
+            Prefer running without a native installer? WonderWatch operates as a Progressive Web App (PWA). Use your browser's <strong class="text-ink-primary font-medium">Install App</strong> or <strong class="text-ink-primary font-medium">Add to Home Screen</strong> option for standalone launcher access.
+          </p>
+          <div class="pt-1">
+            <button type="button" onclick="goBackSafely()" class="pm-btn pm-btn-secondary w-full py-2">
+              <i class="fa-solid fa-arrow-left text-xs"></i> Return to Web App
+            </button>
+          </div>
         </div>
-        <div class="space-y-0.5">
-          <h3 class="text-base sm:text-lg font-heading font-bold text-white">Prefer to install directly from your browser?</h3>
-          <p class="text-xs text-zinc-400">WonderWatch works as a Progressive Web App (PWA). Use your browser's install option to add it to your home screen for instant tracker &amp; local media access.</p>
+
+        <div class="pm-panel p-5 space-y-3">
+          <span class="pm-mono-label text-ink-muted">Privacy &amp; Storage Model</span>
+          <div class="space-y-2.5 text-xs text-ink-secondary leading-body">
+            <div class="flex items-start gap-2.5">
+              <span class="font-mono text-accent text-[11px] pt-0.5">01</span>
+              <p>Zero hosted media. Local video handles and custom stream templates stay strictly inside your device's <code class="font-mono text-ink-primary">IndexedDB</code> and <code class="font-mono text-ink-primary">localStorage</code>.</p>
+            </div>
+            <div class="flex items-start gap-2.5">
+              <span class="font-mono text-accent text-[11px] pt-0.5">02</span>
+              <p>Watchlist progress optionally syncs via Firebase Auth while never transmitting local paths or personal server URLs.</p>
+            </div>
+          </div>
         </div>
       </div>
-      <button type="button" onclick="goBackSafely()" class="px-5 py-2.5 rounded-xl bg-surface-800 hover:bg-surface-750 text-zinc-200 hover:text-white border border-zinc-700/60 text-xs font-semibold whitespace-nowrap transition">
-        Back
-      </button>
+
     </section>
 
   </main>
 
   <!-- Footer -->
-  <footer class="border-t border-zinc-900 bg-surface-950 py-8 px-6 text-center text-zinc-500 text-xs space-y-2 mt-auto">
-    <div class="text-zinc-400 font-heading font-semibold tracking-wider">WONDER<span class="text-brand-400">WATCH</span></div>
-    <p>Store, organize, watch &amp; track your personal anime vault — local files, self-hosted servers &amp; official links.</p>
+  <footer class="border-t border-hairline bg-canvas py-6 px-6 text-xs text-ink-muted mt-auto">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <div class="font-semibold tracking-display text-ink-secondary">WONDER<span class="text-accent">WATCH</span></div>
+      <p class="text-center sm:text-right">Store, organize, watch &amp; track your personal anime vault — local files, self-hosted servers &amp; official links.</p>
+    </div>
   </footer>
 
   <script>
@@ -404,11 +340,11 @@
     function handleDownload(platform, flavor) {
       playSoundCue('download');
       if (platform === 'android') {
-        showToast('<i class="fa-brands fa-android text-brand-400"></i> Downloading WonderWatch for Android (.APK)...');
+        showToast('<i class="fa-brands fa-android text-accent"></i> Downloading WonderWatch for Android (.APK)...');
       } else if (flavor === 'windows') {
-        showToast('<i class="fa-solid fa-download text-brand-400"></i> Downloading WonderWatch Desktop for Windows...');
+        showToast('<i class="fa-solid fa-download text-accent"></i> Downloading WonderWatch Desktop for Windows...');
       } else {
-        showToast(`<i class="fa-solid fa-clock text-brand-400"></i> ${flavor.toUpperCase()} desktop build coming soon — Windows x64 is ready now!`);
+        showToast(`<i class="fa-solid fa-clock text-accent"></i> ${flavor.toUpperCase()} desktop build coming soon — Windows x64 is ready now.`);
       }
     }
 

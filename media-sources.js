@@ -21,7 +21,7 @@
     { token: '{time}', label: 'Timestamp (sec)', example: '0', desc: 'Saved resume position in seconds' },
     { token: '{audio}', label: 'Audio (sub/dub)', example: 'sub', desc: 'Preferred audio track (sub or dub)' },
     { token: '{autoplay}', label: 'Autoplay (1/0)', example: '1', desc: 'Autoplay flag (1 or 0)' },
-    { token: '{color}', label: 'Theme Hex', example: '3BFF53', desc: 'Active theme accent color without #' }
+    { token: '{color}', label: 'Theme Hex', example: 'B4F030', desc: 'Active theme accent color without #' }
   ];
 
   const VALID_MODES = new Set(['auto', 'video', 'iframe']);
@@ -99,7 +99,7 @@
         .replace(/\{time\}/gi, '0')
         .replace(/\{audio\}/gi, 'sub')
         .replace(/\{autoplay\}/gi, '1')
-        .replace(/\{color\}/gi, '3BFF53');
+        .replace(/\{color\}/gi, 'B4F030');
       const parsed = new URL(probe);
       if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
         return { ok: false, error: 'Only http:// and https:// URLs are allowed.' };
@@ -275,7 +275,7 @@
     const timeSec = Math.max(0, Math.floor(Number(ctx.time) || 0));
     const audioPref = String(ctx.audio || 'sub').toLowerCase() === 'dub' ? 'dub' : 'sub';
     const autoplayFlag = ctx.autoplay === false || ctx.autoplay === 0 || ctx.autoplay === '0' ? '0' : '1';
-    const accentHex = String(ctx.color || '3BFF53').replace(/^#/, '').replace(/[^a-fA-F0-9]/g, '') || '3BFF53';
+    const accentHex = String(ctx.color || 'B4F030').replace(/^#/, '').replace(/[^a-fA-F0-9]/g, '') || 'B4F030';
 
     const missing = [];
     if (/\{anilist_id\}/i.test(template) && !anilistId) missing.push('{anilist_id}');

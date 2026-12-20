@@ -9,9 +9,16 @@
      Strict obsidian canvas and desaturated lime system.
      ------------------------------------------------------------------------ */
   --pm-canvas: #0C0D0C;
+  --pm-canvas-rgb: 12 13 12;
+
   --pm-surface-1: #131513;
+  --pm-surface-1-rgb: 19 21 19;
+
   --pm-surface-2: #1B1E1B;
+  --pm-surface-2-rgb: 27 30 27;
+
   --pm-surface-3: #222622;
+  --pm-surface-3-rgb: 34 38 34;
 
   /* Hairline Borders */
   --pm-border-default: rgba(240, 245, 235, 0.08);
@@ -20,33 +27,46 @@
 
   /* Text Hierarchy */
   --pm-text-primary: #F2F4F0;
+  --pm-text-primary-rgb: 242 244 240;
+
   --pm-text-secondary: #9BA097;
+  --pm-text-secondary-rgb: 155 160 151;
+
   --pm-text-muted: #5F645C;
+  --pm-text-muted-rgb: 95 100 92;
+
   --pm-text-on-accent: #0C0D0C;
+  --pm-text-on-accent-rgb: 12 13 12;
 
   /* Primary Accent — Signal Lime (Primary CTAs, active nav, live dots, focus) */
   --pm-accent: #B4F030;
+  --pm-accent-rgb: 180 240 48;
+
   --pm-accent-hover: #A0D924;
+  --pm-accent-hover-rgb: 160 217 36;
+
   --pm-accent-tint: rgba(180, 240, 48, 0.10);
   --pm-accent-border: rgba(180, 240, 48, 0.30);
-  --pm-accent-rgb: 180, 240, 48;
 
   /* Semantic — Desaturated, Harmonious with Signal Lime */
   --pm-success: #4CB86A;
+  --pm-success-rgb: 76 184 106;
   --pm-success-tint: rgba(76, 184, 106, 0.10);
   --pm-success-border: rgba(76, 184, 106, 0.30);
 
   --pm-warning: #D9A126;
+  --pm-warning-rgb: 217 161 38;
   --pm-warning-tint: rgba(217, 161, 38, 0.10);
   --pm-warning-border: rgba(217, 161, 38, 0.30);
 
   --pm-danger: #D94B4B;
+  --pm-danger-rgb: 217 75 75;
   --pm-danger-tint: rgba(217, 75, 75, 0.10);
   --pm-danger-border: rgba(217, 75, 75, 0.30);
 
   /* Modal & Scrim Overlays (Flat matte alpha — no blur) */
-  --pm-scrim: rgba(12, 13, 12, 0.84);
-  --pm-media-scrim: rgba(12, 13, 12, 0.78);
+  --pm-scrim: rgba(12, 13, 12, 0.86);
+  --pm-media-scrim: rgba(12, 13, 12, 0.80);
 
   /* ------------------------------------------------------------------------
      2. Typography
@@ -148,6 +168,14 @@ body {
   -webkit-overflow-scrolling: touch;
 }
 
+.overflow-x-auto, .overflow-y-auto {
+  -webkit-overflow-scrolling: touch;
+}
+
+h1, h2, h3, h4, .font-heading {
+  font-family: var(--pm-font-sans);
+}
+
 ::selection {
   background-color: var(--pm-accent);
   color: var(--pm-text-on-accent);
@@ -155,6 +183,7 @@ body {
 
 button, a, [role="button"], select, input {
   touch-action: manipulation;
+  transition-timing-function: var(--pm-ease);
 }
 
 :focus-visible {
@@ -162,7 +191,7 @@ button, a, [role="button"], select, input {
   outline-offset: 2px;
 }
 
-/* Crisp Matte Scrollbars (No pills, no neon glow) */
+/* Crisp Matte Scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -230,7 +259,8 @@ button, a, [role="button"], select, input {
 /* ==========================================================================
    Surface, Layout & Elevation Primitives
    ========================================================================== */
-.pm-header {
+.pm-header,
+.ww-sticky-header {
   position: sticky;
   top: 0;
   z-index: var(--pm-z-header);
@@ -285,7 +315,7 @@ button, a, [role="button"], select, input {
   gap: 8px;
   border-radius: var(--pm-radius-control);
   font-family: var(--pm-font-sans);
-  font-size: 0.8125rem; /* 13px */
+  font-size: 0.8125rem;
   font-weight: 500;
   line-height: 1;
   padding: 9px 14px;
@@ -412,7 +442,8 @@ button, a, [role="button"], select, input {
 }
 
 /* Precision Matte Switch (4px rectangular housing, 2px mechanical slider) */
-.pm-switch {
+.pm-switch,
+.ww-switch {
   position: relative;
   width: 40px;
   height: 22px;
@@ -423,10 +454,12 @@ button, a, [role="button"], select, input {
   cursor: pointer;
   transition: background-color var(--pm-transition), border-color var(--pm-transition);
 }
-.pm-switch:hover {
+.pm-switch:hover,
+.ww-switch:hover {
   border-color: var(--pm-border-hover);
 }
-.pm-switch::after {
+.pm-switch::after,
+.ww-switch::after {
   content: "";
   position: absolute;
   top: 2px;
@@ -437,17 +470,19 @@ button, a, [role="button"], select, input {
   background-color: var(--pm-text-muted);
   transition: transform var(--pm-transition), background-color var(--pm-transition);
 }
-.pm-switch[aria-checked="true"] {
+.pm-switch[aria-checked="true"],
+.ww-switch[aria-checked="true"] {
   background-color: var(--pm-accent-tint);
   border-color: var(--pm-accent-border);
 }
-.pm-switch[aria-checked="true"]::after {
+.pm-switch[aria-checked="true"]::after,
+.ww-switch[aria-checked="true"]::after {
   transform: translateX(18px);
   background-color: var(--pm-accent);
 }
 
 /* ==========================================================================
-   Navigation & Tab Primitives
+   Navigation, Burger & Drawer Primitives
    ========================================================================== */
 .pm-nav-link {
   display: inline-flex;
@@ -507,6 +542,55 @@ button, a, [role="button"], select, input {
   background-color: var(--pm-accent);
   color: var(--pm-text-on-accent);
   font-weight: 600;
+}
+
+/* Crisp Hamburger */
+.ww-burger {
+  width: 16px;
+  height: 11px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.ww-burger span {
+  display: block;
+  width: 100%;
+  height: 1.5px;
+  background: currentColor;
+  border-radius: 0;
+  transition: transform var(--pm-transition), opacity var(--pm-transition), background-color var(--pm-transition);
+  transform-origin: center;
+}
+.ww-burger.is-open span {
+  background: var(--pm-accent);
+}
+.ww-burger.is-open span:nth-child(1) {
+  transform: translateY(4.75px) rotate(45deg);
+}
+.ww-burger.is-open span:nth-child(2) {
+  opacity: 0;
+  transform: scaleX(0);
+}
+.ww-burger.is-open span:nth-child(3) {
+  transform: translateY(-4.75px) rotate(-45deg);
+}
+
+/* Mobile Drawer */
+.ww-mobile-drawer {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  pointer-events: none;
+  transition: grid-template-rows var(--pm-transition), opacity var(--pm-transition);
+}
+.ww-mobile-drawer.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  pointer-events: auto;
+}
+.ww-mobile-drawer-inner {
+  overflow: hidden;
 }
 
 /* ==========================================================================
@@ -603,9 +687,107 @@ button, a, [role="button"], select, input {
 }
 
 /* ==========================================================================
-   Toasts, Empty States & Loading States (Zero gradients, zero blur, zero glow)
+   Player Shell, Cinema Controls & Transition Mask
    ========================================================================== */
-.pm-toast {
+.ww-player-shell {
+  isolation: isolate;
+  transform: translateZ(0);
+  background-color: var(--pm-canvas);
+  border-radius: var(--pm-radius-card);
+  border: 1px solid var(--pm-border-default);
+}
+.ww-player-shell iframe,
+.ww-player-shell video {
+  border-radius: var(--pm-radius-card);
+}
+.ww-player-shell.drag-over {
+  border-color: var(--pm-accent) !important;
+}
+.ww-player-shell:fullscreen,
+.ww-player-shell:-webkit-full-screen {
+  border-radius: 0 !important;
+  border: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  aspect-ratio: auto !important;
+}
+.ww-player-shell:fullscreen video,
+.ww-player-shell:-webkit-full-screen video {
+  border-radius: 0 !important;
+}
+@media (max-width: 639px) {
+  .ww-player-shell,
+  .ww-player-shell iframe,
+  .ww-player-shell video {
+    border-radius: 0;
+  }
+}
+
+.ww-cinema-bar {
+  background-color: rgba(12, 13, 12, 0.92);
+  border-top: 1px solid var(--pm-border-default);
+  transition: opacity var(--pm-transition);
+}
+.ww-cinema-bar.is-idle {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ww-cinema-range {
+  -webkit-appearance: none;
+  appearance: none;
+  background: var(--pm-border-hover);
+  height: 3px;
+  border-radius: var(--pm-radius-tag);
+  outline: none;
+}
+.ww-cinema-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 10px;
+  height: 10px;
+  border-radius: var(--pm-radius-tag);
+  background: var(--pm-accent);
+  cursor: pointer;
+}
+
+#wwEpisodeMask {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483640;
+  background: var(--pm-canvas);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--pm-transition), visibility var(--pm-transition);
+}
+#wwEpisodeMask.is-active {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0s, visibility 0s;
+}
+html.ww-mask-open,
+body.ww-mask-open {
+  overflow: hidden !important;
+}
+@keyframes wwMaskBar {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(220%); }
+}
+.ww-mask-bar-fill {
+  animation: wwMaskBar 1.1s linear infinite;
+}
+
+/* ==========================================================================
+   Toasts, Modals, Empty States & Loading States
+   ========================================================================== */
+.pm-toast,
+.ww-toast {
   position: fixed;
   bottom: max(20px, env(safe-area-inset-bottom));
   left: 50%;
@@ -629,9 +811,20 @@ button, a, [role="button"], select, input {
   max-width: calc(100vw - 32px);
   transition: transform var(--pm-transition), opacity var(--pm-transition);
 }
-.pm-toast.show {
+.pm-toast.show,
+.ww-toast.show {
   transform: translateX(-50%) translateY(0);
   opacity: 1;
+}
+
+@keyframes pmFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.ww-fade-in,
+.ww-modal-card,
+.ww-dropdown-open {
+  animation: pmFadeIn var(--pm-duration) var(--pm-ease) both;
 }
 
 .pm-empty-state {
@@ -647,7 +840,8 @@ button, a, [role="button"], select, input {
   0%, 100% { background-color: var(--pm-surface-1); }
   50% { background-color: var(--pm-surface-2); }
 }
-.pm-skeleton {
+.pm-skeleton,
+.ww-skeleton {
   background-color: var(--pm-surface-1);
   border: 1px solid var(--pm-border-default);
   border-radius: var(--pm-radius-control);
@@ -657,7 +851,8 @@ button, a, [role="button"], select, input {
 @keyframes pmSpin {
   to { transform: rotate(360deg); }
 }
-.pm-spinner {
+.pm-spinner,
+.spinner {
   display: inline-block;
   width: 14px;
   height: 14px;

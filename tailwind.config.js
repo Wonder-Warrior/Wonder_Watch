@@ -1,6 +1,6 @@
 /* ==========================================================================
    WonderWatch — Centralized Tailwind Play CDN Configuration
-   Precision Matte (Lime & Obsidian) Design System
+   Precision Matte (Lime & Obsidian) Default + Theme Variable Binding
    Load immediately after <script src="https://cdn.tailwindcss.com"></script>
    ========================================================================== */
 (function (global) {
@@ -17,34 +17,34 @@
           mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
         },
         colors: {
-          canvas: '#0C0D0C',
+          canvas: 'rgb(var(--pm-canvas-rgb) / <alpha-value>)',
           surface: {
-            1: '#131513',
-            2: '#1B1E1B',
-            3: '#222622',
-            canvas: '#0C0D0C',
+            1: 'rgb(var(--pm-surface-1-rgb) / <alpha-value>)',
+            2: 'rgb(var(--pm-surface-2-rgb) / <alpha-value>)',
+            3: 'rgb(var(--pm-surface-3-rgb) / <alpha-value>)',
+            canvas: 'rgb(var(--pm-canvas-rgb) / <alpha-value>)',
           },
           hairline: {
-            DEFAULT: 'rgba(240, 245, 235, 0.08)',
-            hover: 'rgba(240, 245, 235, 0.18)',
-            strong: 'rgba(240, 245, 235, 0.28)',
+            DEFAULT: 'var(--pm-border-default)',
+            hover: 'var(--pm-border-hover)',
+            strong: 'var(--pm-border-strong)',
           },
           ink: {
-            primary: '#F2F4F0',
-            secondary: '#9BA097',
-            muted: '#5F645C',
-            inverse: '#0C0D0C',
+            primary: 'rgb(var(--pm-text-primary-rgb) / <alpha-value>)',
+            secondary: 'rgb(var(--pm-text-secondary-rgb) / <alpha-value>)',
+            muted: 'rgb(var(--pm-text-muted-rgb) / <alpha-value>)',
+            inverse: 'rgb(var(--pm-text-on-accent-rgb) / <alpha-value>)',
           },
           accent: {
-            DEFAULT: '#B4F030',
-            hover: '#A0D924',
-            tint: 'rgba(180, 240, 48, 0.10)',
-            border: 'rgba(180, 240, 48, 0.30)',
+            DEFAULT: 'rgb(var(--pm-accent-rgb) / <alpha-value>)',
+            hover: 'rgb(var(--pm-accent-hover-rgb) / <alpha-value>)',
+            tint: 'var(--pm-accent-tint)',
+            border: 'var(--pm-accent-border)',
           },
           semantic: {
-            success: '#4CB86A',
-            warning: '#D9A126',
-            danger: '#D94B4B',
+            success: 'rgb(var(--pm-success-rgb) / <alpha-value>)',
+            warning: 'rgb(var(--pm-warning-rgb) / <alpha-value>)',
+            danger: 'rgb(var(--pm-danger-rgb) / <alpha-value>)',
           },
         },
         borderRadius: {

@@ -254,7 +254,7 @@
       state.forceSyncOverride = false;
       if (prevStatus === 'mismatch' || prevStatus === 'no_media' || prevStatus === 'host_pending') {
         if (state.active) {
-          toast('<i class="fa-solid fa-shield-check text-brand-400"></i> Video source verified! Press <b>Sync</b> to sync with the host.');
+          toast('<i class="fa-solid fa-shield-check text-accent"></i> Video source verified! Press <b>Sync</b> to sync with the host.');
         }
       }
     } else if (!state.forceSyncOverride && state.active && state.isSynced) {
@@ -373,7 +373,7 @@
 
   function guardWatchTogetherAccess() {
     if (!isLoggedIn()) {
-      toast('<i class="fa-solid fa-user-lock text-amber-400"></i> Sign in to use Watch Together.');
+      toast('<i class="fa-solid fa-user-lock text-semantic-warning"></i> Sign in to use Watch Together.');
       const b = bridge();
       if (b && typeof b.openAuthLogin === 'function') b.openAuthLogin();
       return false;
@@ -576,21 +576,18 @@
     style.id = 'wwPartyStyles';
     style.textContent = `
       @keyframes wwPartyFloatUp {
-        0% { transform: translateY(0) scale(0.75); opacity: 0; }
-        15% { transform: translateY(-18px) scale(1.12); opacity: 1; }
+        0% { transform: translateY(0); opacity: 0; }
+        15% { transform: translateY(-16px); opacity: 1; }
         80% { opacity: 0.95; }
-        100% { transform: translateY(-150px) scale(1.0); opacity: 0; }
+        100% { transform: translateY(-140px); opacity: 0; }
       }
       .ww-party-reaction-pop {
-        animation: wwPartyFloatUp 2.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-        filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.75));
-      }
-      @keyframes wwVoiceRingPulse {
-        0%, 100% { box-shadow: 0 0 0 2px rgba(59, 255, 83, 0.9), 0 0 14px rgba(59, 255, 83, 0.45); }
-        50% { box-shadow: 0 0 0 3px rgba(59, 255, 83, 1), 0 0 22px rgba(59, 255, 83, 0.7); }
+        animation: wwPartyFloatUp 2.1s cubic-bezier(0.2, 0, 0, 1) forwards;
       }
       .ww-speaking-ring {
-        animation: wwVoiceRingPulse 0.9s ease-in-out infinite;
+        border-color: var(--pm-accent) !important;
+        outline: 2px solid var(--pm-accent);
+        outline-offset: 1px;
       }
       @keyframes wwEqBar {
         0%, 100% { transform: scaleY(0.32); }
@@ -598,15 +595,15 @@
       }
       .ww-eq-bars span {
         display: inline-block;
-        width: 2.5px;
-        height: 11px;
-        border-radius: 9999px;
-        background: var(--ww-brand-400, #3BFF53);
+        width: 2px;
+        height: 10px;
+        border-radius: 1px;
+        background: var(--pm-accent);
         transform-origin: bottom;
         animation: wwEqBar 0.55s ease-in-out infinite;
       }
-      .ww-eq-bars span:nth-child(2) { animation-delay: 0.14s; height: 14px; }
-      .ww-eq-bars span:nth-child(3) { animation-delay: 0.28s; height: 9px; }
+      .ww-eq-bars span:nth-child(2) { animation-delay: 0.14s; height: 13px; }
+      .ww-eq-bars span:nth-child(3) { animation-delay: 0.28s; height: 8px; }
       #wwPartyAudioSink {
         position: fixed;
         left: -9999px;
@@ -629,7 +626,7 @@
     if (shell && !document.getElementById('wwPartyReactionLayer')) {
       const overlayHtml = `
         <div id="wwPartyVoiceHud" class="hidden absolute top-3 left-3 z-20 pointer-events-none flex flex-wrap items-center gap-1.5 max-w-[75%]"></div>
-        <div id="wwPartyReactionLayer" class="absolute inset-0 z-20 pointer-events-none overflow-hidden rounded-3xl"></div>
+        <div id="wwPartyReactionLayer" class="absolute inset-0 z-20 pointer-events-none overflow-hidden rounded-card"></div>
       `;
       shell.insertAdjacentHTML('beforeend', overlayHtml);
     }
@@ -637,82 +634,79 @@
     // Inject Watch Together Launcher Modal
     if (!document.getElementById('wwPartyModal')) {
       const modalHtml = `
-        <div id="wwPartyModal" onpointerdown="this._bdDown=(event.target===this)" onclick="if(event.target===this && this._bdDown) window.WWParty.closeModal(); this._bdDown=false;" class="fixed inset-0 bg-black/80 backdrop-blur-md z-[88] hidden items-center justify-center p-3 sm:p-4">
-          <div class="relative w-full max-w-md bg-surface-900 border border-zinc-700/80 rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-2xl space-y-4 ring-1 ring-white/5 max-h-[90dvh] overflow-y-auto">
-            <button type="button" onclick="window.WWParty.closeModal()" class="absolute top-4 right-4 w-8 h-8 rounded-xl bg-surface-800 hover:bg-surface-750 border border-zinc-700/60 text-zinc-400 hover:text-white flex items-center justify-center text-xs transition" aria-label="Close">
-              <i class="fa-solid fa-xmark"></i>
-            </button>
-
-            <div class="flex items-center gap-3 pr-8">
-              <div class="w-10 h-10 rounded-2xl bg-brand-500/15 border border-brand-500/35 text-brand-400 flex items-center justify-center text-base flex-shrink-0">
-                <i class="fa-solid fa-users"></i>
+        <div id="wwPartyModal" onpointerdown="this._bdDown=(event.target===this)" onclick="if(event.target===this && this._bdDown) window.WWParty.closeModal(); this._bdDown=false;" class="fixed inset-0 pm-scrim z-[88] hidden items-center justify-center p-3 sm:p-4">
+          <div class="ww-modal-card pm-modal relative w-full max-w-md p-5 sm:p-6 space-y-5 max-h-[90dvh] overflow-y-auto">
+            <div class="flex items-start justify-between gap-4 pb-4 border-b border-hairline">
+              <div class="space-y-1">
+                <span class="pm-mono-label text-accent">WebRTC / P2P Room</span>
+                <h3 class="pm-display text-lg text-ink-primary">Watch Together</h3>
+                <p class="text-xs text-ink-secondary">Sync playback timestamps &amp; real-time voice chat.</p>
               </div>
-              <div>
-                <h3 class="text-base sm:text-lg font-heading font-black text-white leading-tight">Watch Together</h3>
-                <p class="text-[11px] text-zinc-400">Sync playback &amp; talk in real-time voice chat</p>
-              </div>
+              <button type="button" onclick="window.WWParty.closeModal()" class="pm-btn pm-btn-secondary pm-btn-icon flex-shrink-0" aria-label="Close">
+                <i class="fa-solid fa-xmark text-xs"></i>
+              </button>
             </div>
 
             <!-- Tabs -->
-            <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-surface-950 border border-zinc-800/90">
-              <button type="button" id="wwPartyTabCreate" onclick="window.WWParty.switchModalTab('create')" class="py-2 rounded-xl text-xs font-heading font-bold transition bg-brand-500 text-black shadow">
-                <i class="fa-solid fa-plus mr-1"></i> Create Party
+            <div class="pm-tabs grid grid-cols-2 w-full">
+              <button type="button" id="wwPartyTabCreate" onclick="window.WWParty.switchModalTab('create')" class="pm-tab is-active">
+                <i class="fa-solid fa-plus text-[10px]"></i> Create Party
               </button>
-              <button type="button" id="wwPartyTabJoin" onclick="window.WWParty.switchModalTab('join')" class="py-2 rounded-xl text-xs font-heading font-bold transition text-zinc-400 hover:text-white">
-                <i class="fa-solid fa-right-to-bracket mr-1"></i> Join Party
+              <button type="button" id="wwPartyTabJoin" onclick="window.WWParty.switchModalTab('join')" class="pm-tab">
+                <i class="fa-solid fa-right-to-bracket text-[10px]"></i> Join Party
               </button>
             </div>
 
             <!-- Display Name -->
             <div class="space-y-1.5">
-              <label for="wwPartyNickInput" class="block text-[11px] font-heading font-bold uppercase tracking-wider text-zinc-400">Display Name</label>
-              <input id="wwPartyNickInput" type="text" maxlength="24" placeholder="Your name in the room" class="w-full bg-surface-950 border border-zinc-800 focus:border-brand-500 rounded-xl px-3.5 py-2.5 text-sm sm:text-xs text-white placeholder-zinc-500 focus:outline-none transition" />
+              <label for="wwPartyNickInput" class="block pm-mono-label text-ink-secondary">Display Name</label>
+              <input id="wwPartyNickInput" type="text" maxlength="24" placeholder="Your name in the room" class="pm-input text-sm" />
             </div>
 
             <!-- Create Panel -->
             <div id="wwPartyCreateView" class="space-y-3">
-              <label class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-surface-950/90 border border-zinc-800/80 cursor-pointer hover:border-zinc-700 transition">
+              <label class="flex items-center justify-between gap-3 p-3 rounded-control bg-canvas border border-hairline hover:border-hairline-hover cursor-pointer transition">
                 <div class="min-w-0">
-                  <div class="text-xs font-bold text-white flex items-center gap-1.5"><i class="fa-solid fa-crown text-amber-400 text-[10px]"></i> Host-Only Controls</div>
-                  <div class="text-[11px] text-zinc-400">Only you can change episodes or seek playback</div>
+                  <div class="text-xs font-medium text-ink-primary flex items-center gap-1.5"><i class="fa-solid fa-crown text-semantic-warning text-[10px]"></i> Host-Only Controls</div>
+                  <div class="text-[11px] text-ink-secondary">Only you can change episodes or seek playback</div>
                 </div>
-                <input id="wwPartyHostOnlyCheck" type="checkbox" checked class="w-4 h-4 accent-[#3BFF53] rounded cursor-pointer flex-shrink-0" />
+                <input id="wwPartyHostOnlyCheck" type="checkbox" checked class="w-4 h-4 accent-accent rounded-tag cursor-pointer flex-shrink-0" />
               </label>
 
-              <label class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-surface-950/90 border border-zinc-800/80 cursor-pointer hover:border-zinc-700 transition">
+              <label class="flex items-center justify-between gap-3 p-3 rounded-control bg-canvas border border-hairline hover:border-hairline-hover cursor-pointer transition">
                 <div class="min-w-0">
-                  <div class="text-xs font-bold text-white flex items-center gap-1.5"><i class="fa-solid fa-microphone text-brand-400 text-[10px]"></i> Start with Voice Chat</div>
-                  <div class="text-[11px] text-zinc-400">Connect your microphone right when the room opens</div>
+                  <div class="text-xs font-medium text-ink-primary flex items-center gap-1.5"><i class="fa-solid fa-microphone text-accent text-[10px]"></i> Start with Voice Chat</div>
+                  <div class="text-[11px] text-ink-secondary">Connect your microphone right when the room opens</div>
                 </div>
-                <input id="wwPartyCreateVoiceCheck" type="checkbox" checked class="w-4 h-4 accent-[#3BFF53] rounded cursor-pointer flex-shrink-0" />
+                <input id="wwPartyCreateVoiceCheck" type="checkbox" checked class="w-4 h-4 accent-accent rounded-tag cursor-pointer flex-shrink-0" />
               </label>
 
-              <button id="wwPartyCreateSubmitBtn" type="button" onclick="window.WWParty.createRoomFromModal()" class="w-full bg-brand-500 hover:bg-brand-400 text-black font-heading font-black py-3 px-4 rounded-xl text-xs uppercase tracking-wider transition shadow-lg shadow-brand-500/20 flex items-center justify-center gap-2">
-                <i class="fa-solid fa-tower-broadcast"></i> Create Watch Party
+              <button id="wwPartyCreateSubmitBtn" type="button" onclick="window.WWParty.createRoomFromModal()" class="pm-btn pm-btn-primary w-full py-2.5">
+                <i class="fa-solid fa-tower-broadcast text-xs"></i> Create Watch Party
               </button>
             </div>
 
             <!-- Join Panel -->
             <div id="wwPartyJoinView" class="hidden space-y-3">
               <div class="space-y-1.5">
-                <label for="wwPartyCodeInput" class="block text-[11px] font-heading font-bold uppercase tracking-wider text-zinc-400">Room Code or Invite Link</label>
-                <input id="wwPartyCodeInput" type="text" autocomplete="off" placeholder="e.g. K7M9XP or paste invite link" class="w-full bg-surface-950 border border-zinc-800 focus:border-brand-500 rounded-xl px-3.5 py-2.5 text-sm font-heading font-bold tracking-widest uppercase text-brand-400 placeholder-zinc-500 placeholder:tracking-normal placeholder:font-sans placeholder:normal-case focus:outline-none transition" />
+                <label for="wwPartyCodeInput" class="block pm-mono-label text-ink-secondary">Room Code or Invite Link</label>
+                <input id="wwPartyCodeInput" type="text" autocomplete="off" placeholder="e.g. K7M9XP or paste invite link" class="pm-input font-mono text-sm uppercase tracking-micro text-accent placeholder:normal-case placeholder:tracking-normal placeholder:font-sans" />
               </div>
 
-              <label class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-surface-950/90 border border-zinc-800/80 cursor-pointer hover:border-zinc-700 transition">
+              <label class="flex items-center justify-between gap-3 p-3 rounded-control bg-canvas border border-hairline hover:border-hairline-hover cursor-pointer transition">
                 <div class="min-w-0">
-                  <div class="text-xs font-bold text-white flex items-center gap-1.5"><i class="fa-solid fa-headset text-brand-400 text-[10px]"></i> Join Voice Chat</div>
-                  <div class="text-[11px] text-zinc-400">Connect voice audio automatically (starts muted if no mic)</div>
+                  <div class="text-xs font-medium text-ink-primary flex items-center gap-1.5"><i class="fa-solid fa-headset text-accent text-[10px]"></i> Join Voice Chat</div>
+                  <div class="text-[11px] text-ink-secondary">Connect voice audio automatically (starts muted if no mic)</div>
                 </div>
-                <input id="wwPartyJoinVoiceCheck" type="checkbox" checked class="w-4 h-4 accent-[#3BFF53] rounded cursor-pointer flex-shrink-0" />
+                <input id="wwPartyJoinVoiceCheck" type="checkbox" checked class="w-4 h-4 accent-accent rounded-tag cursor-pointer flex-shrink-0" />
               </label>
 
-              <button id="wwPartyJoinSubmitBtn" type="button" onclick="window.WWParty.joinRoomFromModal()" class="w-full bg-brand-500 hover:bg-brand-400 text-black font-heading font-black py-3 px-4 rounded-xl text-xs uppercase tracking-wider transition shadow-lg shadow-brand-500/20 flex items-center justify-center gap-2">
-                <i class="fa-solid fa-right-to-bracket"></i> Join Party
+              <button id="wwPartyJoinSubmitBtn" type="button" onclick="window.WWParty.joinRoomFromModal()" class="pm-btn pm-btn-primary w-full py-2.5">
+                <i class="fa-solid fa-right-to-bracket text-xs"></i> Join Party
               </button>
             </div>
 
-            <div id="wwPartyModalError" class="hidden text-xs text-red-400 bg-red-500/10 border border-red-500/30 rounded-xl px-3 py-2"></div>
+            <div id="wwPartyModalError" class="hidden text-xs text-semantic-danger bg-semantic-danger/10 border border-semantic-danger/30 rounded-control px-3 py-2"></div>
           </div>
         </div>
       `;
@@ -808,12 +802,8 @@
     const cView = document.getElementById('wwPartyCreateView');
     const jView = document.getElementById('wwPartyJoinView');
     if (cBtn && jBtn) {
-      cBtn.className = isCreate
-        ? 'py-2 rounded-xl text-xs font-heading font-bold transition bg-brand-500 text-black shadow'
-        : 'py-2 rounded-xl text-xs font-heading font-bold transition text-zinc-400 hover:text-white';
-      jBtn.className = !isCreate
-        ? 'py-2 rounded-xl text-xs font-heading font-bold transition bg-brand-500 text-black shadow'
-        : 'py-2 rounded-xl text-xs font-heading font-bold transition text-zinc-400 hover:text-white';
+      cBtn.className = isCreate ? 'pm-tab is-active' : 'pm-tab';
+      jBtn.className = !isCreate ? 'pm-tab is-active' : 'pm-tab';
     }
     if (cView) cView.classList.toggle('hidden', !isCreate);
     if (jView) jView.classList.toggle('hidden', isCreate);
@@ -838,14 +828,14 @@
     if (cBtn) {
       cBtn.disabled = busy;
       cBtn.innerHTML = busy
-        ? `<span class="spinner !w-3.5 !h-3.5 !border-black !border-t-transparent"></span> ${esc(label || 'Creating...')}`
-        : '<i class="fa-solid fa-tower-broadcast"></i> Create Watch Party';
+        ? `<span class="pm-spinner !w-3.5 !h-3.5 !border-ink-inverse !border-t-transparent"></span> ${esc(label || 'Creating...')}`
+        : '<i class="fa-solid fa-tower-broadcast text-xs"></i> Create Watch Party';
     }
     if (jBtn) {
       jBtn.disabled = busy;
       jBtn.innerHTML = busy
-        ? `<span class="spinner !w-3.5 !h-3.5 !border-black !border-t-transparent"></span> ${esc(label || 'Connecting...')}`
-        : '<i class="fa-solid fa-right-to-bracket"></i> Join Party';
+        ? `<span class="pm-spinner !w-3.5 !h-3.5 !border-ink-inverse !border-t-transparent"></span> ${esc(label || 'Connecting...')}`
+        : '<i class="fa-solid fa-right-to-bracket text-xs"></i> Join Party';
     }
   }
 
@@ -969,7 +959,7 @@
       closeModal();
       setModalBusy(false);
       renderAllPartyUI();
-      toast(`<i class="fa-solid fa-users text-brand-400"></i> Watch Party <b>${esc(actualCode)}</b> is live!`);
+      toast(`<i class="fa-solid fa-users text-accent"></i> Watch Party <b>${esc(actualCode)}</b> is live!`);
 
       if (joinVoice) {
         await joinVoiceChat();
@@ -979,7 +969,7 @@
       setModalBusy(false);
       const msg = err?.message || 'Failed to create Watch Party.';
       showModalError(msg);
-      toast(`<i class="fa-solid fa-triangle-exclamation text-amber-400"></i> ${esc(msg)}`);
+      toast(`<i class="fa-solid fa-triangle-exclamation text-semantic-warning"></i> ${esc(msg)}`);
     }
   }
 
@@ -1105,7 +1095,7 @@
       closeModal();
       setModalBusy(false);
       renderAllPartyUI();
-      toast(`<i class="fa-solid fa-users text-brand-400"></i> Joined Watch Party <b>${esc(code)}</b>!`);
+      toast(`<i class="fa-solid fa-users text-accent"></i> Joined Watch Party <b>${esc(code)}</b>!`);
 
       if (joinVoice) {
         await joinVoiceChat();
@@ -1124,7 +1114,7 @@
           showModalError(msg);
         }
       }
-      toast(`<i class="fa-solid fa-triangle-exclamation text-amber-400"></i> ${esc(msg)}`);
+      toast(`<i class="fa-solid fa-triangle-exclamation text-semantic-warning"></i> ${esc(msg)}`);
       renderAllPartyUI();
     }
   }
@@ -1199,7 +1189,7 @@
     peer.on('error', (err) => {
       if (!state.active) return;
       if (err?.type === 'network' || err?.type === 'server-error') {
-        toast('<i class="fa-solid fa-wifi text-amber-400"></i> Party signaling reconnecting...');
+        toast('<i class="fa-solid fa-wifi text-semantic-warning"></i> Party signaling reconnecting...');
       }
     });
 
@@ -1284,7 +1274,7 @@
     if (state.reconnectTimer) return;
     const delays = [1500, 3000, 5000, 8000, 12000];
     if (state.reconnectAttempt >= delays.length) {
-      toast('<i class="fa-solid fa-plug-circle-xmark text-amber-400"></i> Lost connection to party host.');
+      toast('<i class="fa-solid fa-plug-circle-xmark text-semantic-warning"></i> Lost connection to party host.');
       leaveRoom(true);
       return;
     }
@@ -1292,7 +1282,7 @@
     const waitMs = delays[state.reconnectAttempt++];
     renderSyncStrip();
     if (state.reconnectAttempt === 1) {
-      toast('<i class="fa-solid fa-wifi text-amber-400"></i> Connection interrupted — reconnecting to party...');
+      toast('<i class="fa-solid fa-wifi text-semantic-warning"></i> Connection interrupted — reconnecting to party...');
     }
     state.reconnectTimer = setTimeout(() => {
       state.reconnectTimer = null;
@@ -1341,7 +1331,7 @@
             sendToHost({ type: 'voice_state', inVoice: true, muted: state.muted, deafened: state.deafened });
           }
           renderAllPartyUI();
-          toast('<i class="fa-solid fa-circle-check text-brand-400"></i> Reconnected to Watch Party!');
+          toast('<i class="fa-solid fa-circle-check text-accent"></i> Reconnected to Watch Party!');
         });
         nextConn.on('error', () => {
           if (!settled && state.hostConn === nextConn) {
@@ -1686,9 +1676,9 @@
               });
             }
             if (!permitted) {
-              toast('<i class="fa-solid fa-triangle-exclamation text-amber-400"></i> Load a matching video file or source to enable playback sync.');
+              toast('<i class="fa-solid fa-triangle-exclamation text-semantic-warning"></i> Load a matching video file or source to enable playback sync.');
             } else {
-              toast('<i class="fa-solid fa-link-slash text-amber-400"></i> Joined Unsynced — press <b>Sync</b> to sync with the host.');
+              toast('<i class="fa-solid fa-link-slash text-semantic-warning"></i> Joined Unsynced — press <b>Sync</b> to sync with the host.');
             }
           }
           renderAllPartyUI();
@@ -1797,7 +1787,7 @@
         }
       }
       if (msg.actor && (msg.action === 'pause' || msg.action === 'play')) {
-        toast(`<i class="fa-solid fa-${msg.action === 'pause' ? 'pause' : 'play'} text-brand-400"></i> ${esc(msg.actor)} ${msg.action === 'pause' ? 'paused' : 'resumed'} at ${formatTime(targetSec)}`);
+        toast(`<i class="fa-solid fa-${msg.action === 'pause' ? 'pause' : 'play'} text-accent"></i> ${esc(msg.actor)} ${msg.action === 'pause' ? 'paused' : 'resumed'} at ${formatTime(targetSec)}`);
       }
       renderSyncStrip();
       return;
@@ -1817,11 +1807,11 @@
         state.roomState.animeTitle = String(msg.target.title || state.roomState.animeTitle);
         state.roomState.totalEpisodes = Number(msg.target.eps) || state.roomState.totalEpisodes;
         state.roomState.episode = Number(msg.target.ep) || 1;
-        toast(`<i class="fa-solid fa-film text-amber-400"></i> Host switched to <b>${esc(msg.target.title || 'next season')}</b> — press <b>Sync</b> to follow.`);
+        toast(`<i class="fa-solid fa-film text-semantic-warning"></i> Host switched to <b>${esc(msg.target.title || 'next season')}</b> — press <b>Sync</b> to follow.`);
         renderSyncStrip();
         return;
       }
-      toast(`<i class="fa-solid fa-film text-brand-400"></i> Host switched anime to <b>${esc(msg.target.title || 'next season')}</b>...`);
+      toast(`<i class="fa-solid fa-film text-accent"></i> Host switched anime to <b>${esc(msg.target.title || 'next season')}</b>...`);
       saveRejoinSession();
       state.navigatingIntentionally = true;
       const b = bridge();
@@ -1851,14 +1841,14 @@
 
     if (msg.type === 'kicked') {
       state.explicitCloseByHost = true;
-      toast('<i class="fa-solid fa-ban text-red-400"></i> You were removed from the Watch Party by the host.');
+      toast('<i class="fa-solid fa-ban text-semantic-danger"></i> You were removed from the Watch Party by the host.');
       leaveRoom(true);
       return;
     }
 
     if (msg.type === 'room_closed') {
       state.explicitCloseByHost = true;
-      toast('<i class="fa-solid fa-door-open text-amber-400"></i> The host ended the Watch Party.');
+      toast('<i class="fa-solid fa-door-open text-semantic-warning"></i> The host ended the Watch Party.');
       leaveRoom(true);
     }
   }
@@ -1915,7 +1905,7 @@
         state.isSynced = false;
         renderHashBanner();
         renderSyncStrip();
-        toast('<i class="fa-solid fa-triangle-exclamation text-amber-400"></i> Please load the same video source or local file as the host to sync.');
+        toast('<i class="fa-solid fa-triangle-exclamation text-semantic-warning"></i> Please load the same video source or local file as the host to sync.');
         return;
       }
     }
@@ -1946,9 +1936,9 @@
       }
       playVoiceTone('join');
       if (opts && opts.fromForceOverride) {
-        toast('<i class="fa-solid fa-triangle-exclamation text-amber-400"></i> Force Sync enabled (unverified source) — drift or timestamp jumps may occur.');
+        toast('<i class="fa-solid fa-triangle-exclamation text-semantic-warning"></i> Force Sync enabled (unverified source) — drift or timestamp jumps may occur.');
       } else {
-        toast('<i class="fa-solid fa-link text-brand-400"></i> Synced — Host now controls playback.');
+        toast('<i class="fa-solid fa-link text-accent"></i> Synced — Host now controls playback.');
       }
     } else {
       state.pendingInitialSync = null;
@@ -1957,15 +1947,15 @@
       playVoiceTone('leave');
       const reason = opts && opts.reason;
       if (reason === 'manual_seek') {
-        toast('<i class="fa-solid fa-link-slash text-amber-400"></i> Unsynced (timestamp changed manually) — press <b>Sync</b> to follow Host again.');
+        toast('<i class="fa-solid fa-link-slash text-semantic-warning"></i> Unsynced (timestamp changed manually) — press <b>Sync</b> to follow Host again.');
       } else if (reason === 'manual_pause') {
-        toast('<i class="fa-solid fa-link-slash text-amber-400"></i> Unsynced (paused/resumed manually) — press <b>Sync</b> to follow Host again.');
+        toast('<i class="fa-solid fa-link-slash text-semantic-warning"></i> Unsynced (paused/resumed manually) — press <b>Sync</b> to follow Host again.');
       } else if (reason === 'manual_episode') {
-        toast('<i class="fa-solid fa-link-slash text-amber-400"></i> Unsynced (switched episode) — press <b>Sync</b> to follow Host again.');
+        toast('<i class="fa-solid fa-link-slash text-semantic-warning"></i> Unsynced (switched episode) — press <b>Sync</b> to follow Host again.');
       } else if (reason === 'hash_mismatch') {
-        toast('<i class="fa-solid fa-link-slash text-amber-400"></i> Sync paused — load a matching local file or source to sync.');
+        toast('<i class="fa-solid fa-link-slash text-semantic-warning"></i> Sync paused — load a matching local file or source to sync.');
       } else {
-        toast('<i class="fa-solid fa-link-slash text-zinc-300"></i> Unsynced — Host will not affect your player.');
+        toast('<i class="fa-solid fa-link-slash text-ink-secondary"></i> Unsynced — Host will not affect your player.');
       }
     }
     renderAllPartyUI();
@@ -2009,7 +1999,7 @@
           episode: Number(rs.episode) || 1,
           timeSec: targetSec
         });
-        toast(`<i class="fa-solid fa-clapperboard text-brand-400"></i> Synced to <b>${esc(rs.animeTitle || 'Host')}</b> • Ep ${Number(rs.episode) || 1}`);
+        toast(`<i class="fa-solid fa-clapperboard text-accent"></i> Synced to <b>${esc(rs.animeTitle || 'Host')}</b> • Ep ${Number(rs.episode) || 1}`);
         if (rs.hasTelemetry && (targetSec > 2 || rs.hasPausedTelemetry)) {
           state.pendingInitialSync = { timeSec: targetSec, paused: Boolean(rs.paused), hasPausedTelemetry: Boolean(rs.hasPausedTelemetry), setAt: now };
         }
@@ -2027,7 +2017,7 @@
       state.lastRemoteSeekAt = nowNav;
       b.applyEpisode(Number(rs.episode), targetSec);
       reloaded = true;
-      toast(`<i class="fa-solid fa-forward-step text-brand-400"></i> Synced to Episode ${Number(rs.episode)}`);
+      toast(`<i class="fa-solid fa-forward-step text-accent"></i> Synced to Episode ${Number(rs.episode)}`);
     }
 
     if (reloaded && rs.hasTelemetry && (targetSec > 2 || rs.hasPausedTelemetry)) {
@@ -2675,7 +2665,7 @@
     }
     renderPartySettings();
     const labelMap = { strong: 'Strong (Noise Gate + Filters)', standard: 'Standard (Filters Only)', off: 'Off (Raw Mic)' };
-    toast(`<i class="fa-solid fa-wand-magic-sparkles text-brand-400"></i> Voice Isolation: <b>${labelMap[clean]}</b>`);
+    toast(`<i class="fa-solid fa-sliders text-accent"></i> Voice Isolation: <b>${labelMap[clean]}</b>`);
   }
 
   function createSilentAudioStream() {
@@ -2783,7 +2773,7 @@
       if (!srcStream) return;
       const activeTracks = srcStream.getAudioTracks();
       if (!activeTracks.includes(track)) return;
-      toast('<i class="fa-solid fa-microphone-slash text-amber-400"></i> Microphone disconnected — switching to Default mic...');
+      toast('<i class="fa-solid fa-microphone-slash text-semantic-warning"></i> Microphone disconnected — switching to Default mic...');
       switchMicDevice('');
     });
   }
@@ -2886,7 +2876,7 @@
       stream = createSilentAudioStream();
       if (!stream) {
         notifyNativeVoiceActive(false);
-        toast('<i class="fa-solid fa-triangle-exclamation text-red-400"></i> Audio subsystem unavailable on this browser.');
+        toast('<i class="fa-solid fa-triangle-exclamation text-semantic-danger"></i> Audio subsystem unavailable on this browser.');
         return;
       }
       state.activeMicLabel = '';
@@ -2932,10 +2922,10 @@
     if (!hasRealMic) {
       const denied = micErr === 'NotAllowedError' || micErr === 'PermissionDeniedError';
       toast(denied
-        ? '<i class="fa-solid fa-microphone-slash text-amber-400"></i> Voice connected (Muted — allow mic permission to talk)'
-        : '<i class="fa-solid fa-microphone-slash text-amber-400"></i> Voice connected (Muted — no microphone detected)');
+        ? '<i class="fa-solid fa-microphone-slash text-semantic-warning"></i> Voice connected (Muted — allow mic permission to talk)'
+        : '<i class="fa-solid fa-microphone-slash text-semantic-warning"></i> Voice connected (Muted — no microphone detected)');
     } else {
-      toast('<i class="fa-solid fa-microphone text-brand-400"></i> Voice Chat connected!');
+      toast('<i class="fa-solid fa-microphone text-accent"></i> Voice Chat connected!');
     }
   }
 
@@ -3021,8 +3011,8 @@
       if (!micStream) {
         const denied = micErr === 'NotAllowedError' || micErr === 'PermissionDeniedError';
         toast(denied
-          ? '<i class="fa-solid fa-microphone-slash text-amber-400"></i> Microphone permission blocked — allow mic access in browser/app settings.'
-          : '<i class="fa-solid fa-microphone-slash text-amber-400"></i> No microphone detected on this device.');
+          ? '<i class="fa-solid fa-microphone-slash text-semantic-warning"></i> Microphone permission blocked — allow mic access in browser/app settings.'
+          : '<i class="fa-solid fa-microphone-slash text-semantic-warning"></i> No microphone detected on this device.');
         return;
       }
       const rawTrack = micStream.getAudioTracks()[0];
@@ -3060,7 +3050,7 @@
       if (peerIds.length > 0) requestVoiceRedial(peerIds);
       playVoiceTone('unmute');
       renderAllPartyUI();
-      toast('<i class="fa-solid fa-microphone text-brand-400"></i> Microphone connected!');
+      toast('<i class="fa-solid fa-microphone text-accent"></i> Microphone connected!');
       return;
     }
 
@@ -3113,8 +3103,8 @@
     }
     renderAllPartyUI();
     toast(state.pttEnabled
-      ? '<i class="fa-solid fa-walkie-talkie text-brand-400"></i> Push-to-Talk ON — hold <b>V</b> to speak'
-      : '<i class="fa-solid fa-microphone text-brand-400"></i> Open Mic mode enabled');
+      ? '<i class="fa-solid fa-walkie-talkie text-accent"></i> Push-to-Talk ON — hold <b>V</b> to speak'
+      : '<i class="fa-solid fa-microphone text-accent"></i> Open Mic mode enabled');
   }
 
   async function switchMicDevice(deviceId) {
@@ -3136,7 +3126,7 @@
         return;
       }
       if (!newRawStream) {
-        toast('<i class="fa-solid fa-triangle-exclamation text-amber-400"></i> Could not open selected microphone.');
+        toast('<i class="fa-solid fa-triangle-exclamation text-semantic-warning"></i> Could not open selected microphone.');
         renderPartySettings();
         return;
       }
@@ -3199,7 +3189,7 @@
 
       renderAllPartyUI();
       const shortLabel = state.activeMicLabel ? state.activeMicLabel.slice(0, 32) : 'new microphone';
-      toast(`<i class="fa-solid fa-microphone text-brand-400"></i> Switched to ${esc(shortLabel)}`);
+      toast(`<i class="fa-solid fa-microphone text-accent"></i> Switched to ${esc(shortLabel)}`);
     } finally {
       state.switchingMic = false;
     }
@@ -3426,7 +3416,7 @@
       }
     });
     renderVoiceSection();
-    if (!silent) toast('<i class="fa-solid fa-volume-high text-brand-400"></i> Voice audio enabled!');
+    if (!silent) toast('<i class="fa-solid fa-volume-high text-accent"></i> Voice audio enabled!');
   }
 
   function setPeerVolume(remotePeerId, volPct) {
@@ -3594,11 +3584,11 @@
     }
     hud.classList.remove('hidden');
     hud.innerHTML = activeSpeakers.slice(0, 4).map(m => `
-      <div class="flex items-center gap-1.5 pl-1.5 pr-2.5 py-1 rounded-full bg-black/75 border border-brand-400/50 backdrop-blur-md shadow-lg">
-        <span class="w-5 h-5 rounded-full bg-brand-500 text-black font-black text-[10px] flex items-center justify-center overflow-hidden flex-shrink-0">
+      <div class="flex items-center gap-1.5 pl-1.5 pr-2 py-1 rounded-control bg-surface-1 border border-accent-border shadow-overlay">
+        <span class="w-5 h-5 rounded-tag bg-accent text-ink-inverse font-mono font-semibold text-[10px] flex items-center justify-center overflow-hidden flex-shrink-0">
           ${m.avatar ? `<img src="${esc(m.avatar)}" class="w-full h-full object-cover" alt="">` : esc(getInitial(m.name))}
         </span>
-        <span class="text-[11px] font-heading font-bold text-white max-w-[90px] truncate">${esc(m.name)}</span>
+        <span class="text-[11px] font-medium text-ink-primary max-w-[90px] truncate">${esc(m.name)}</span>
         <span class="ww-eq-bars flex items-end gap-[2px] h-3"><span></span><span></span><span></span></span>
       </div>
     `).join('');
@@ -3705,7 +3695,7 @@
     el.style.right = rightOffset + 'px';
     el.innerHTML = `
       <span class="text-2xl sm:text-3xl leading-none">${esc(emoji)}</span>
-      ${senderName ? `<span class="mt-0.5 px-1.5 py-0.5 rounded-full bg-black/75 text-[9px] font-bold text-zinc-200 max-w-[72px] truncate">${esc(senderName)}</span>` : ''}
+      ${senderName ? `<span class="mt-0.5 px-1.5 py-0.5 rounded-tag bg-surface-1 border border-hairline text-[10px] font-mono text-ink-primary max-w-[80px] truncate">${esc(senderName)}</span>` : ''}
     `;
     layer.appendChild(el);
     setTimeout(() => { try { el.remove(); } catch (_) {} }, 2200);
@@ -3759,9 +3749,9 @@
         document.execCommand('copy');
         ta.remove();
       }
-      toast(`<i class="fa-solid fa-check text-brand-400"></i> ${successMsg}`);
+      toast(`<i class="fa-solid fa-check text-accent"></i> ${successMsg}`);
     } catch (_) {
-      toast('<i class="fa-solid fa-circle-info text-amber-400"></i> Copy failed — code: <b>' + esc(state.roomCode) + '</b>');
+      toast('<i class="fa-solid fa-circle-info text-semantic-warning"></i> Copy failed — code: <b>' + esc(state.roomCode) + '</b>');
     }
   }
 
@@ -3784,7 +3774,7 @@
       setTimeout(() => { try { conn.close(); } catch (_) {} }, 120);
     }
     handleGuestDisconnected(peerId);
-    if (m) toast(`<i class="fa-solid fa-user-slash text-amber-400"></i> Removed ${esc(m.name)} from the party.`);
+    if (m) toast(`<i class="fa-solid fa-user-slash text-semantic-warning"></i> Removed ${esc(m.name)} from the party.`);
   }
 
   function toggleHostOnlyControls() {
@@ -3919,7 +3909,7 @@
     renderAllPartyUI();
     if (!silent) {
       playVoiceTone('leave');
-      toast('<i class="fa-solid fa-door-open text-zinc-300"></i> Left the Watch Party');
+      toast('<i class="fa-solid fa-door-open text-ink-secondary"></i> Left the Watch Party');
     }
   }
 
@@ -3967,7 +3957,7 @@
     btn.classList.remove('hidden');
 
     if (state.active) {
-      btn.className = 'bg-brand-500/15 hover:bg-brand-500/25 border border-brand-500/60 text-xs font-semibold px-3 py-2 rounded-xl text-brand-400 transition cursor-pointer shadow-sm shadow-brand-500/15 inline-flex items-center gap-1.5 whitespace-nowrap flex-shrink-0';
+      btn.className = 'pm-btn pm-btn-accent-subtle h-9 px-3 text-xs flex-shrink-0';
       const voiceLbl = state.deafened ? 'Deafened' : (state.muted ? 'Muted' : 'Mic On');
       if (lbl) lbl.textContent = state.inVoice ? voiceLbl : 'Party Live';
       if (dot) dot.classList.remove('hidden');
@@ -3976,7 +3966,7 @@
         countBadge.classList.remove('hidden');
       }
     } else {
-      btn.className = 'bg-surface-800 hover:bg-surface-750 border border-zinc-700/80 hover:border-brand-500/50 text-xs font-semibold px-3 py-2 rounded-xl text-zinc-200 hover:text-white transition cursor-pointer shadow-sm inline-flex items-center gap-1.5 whitespace-nowrap flex-shrink-0';
+      btn.className = 'pm-btn pm-btn-secondary h-9 px-3 text-xs flex-shrink-0';
       if (lbl) lbl.textContent = 'Watch Together';
       if (dot) dot.classList.add('hidden');
       if (countBadge) countBadge.classList.add('hidden');
@@ -3997,25 +3987,25 @@
 
     if (!document.getElementById('wwPartySidebarCard')) {
       hostMount.innerHTML = `
-        <div id="wwPartySidebarCard" class="bg-surface-900 border border-brand-500/35 rounded-2xl overflow-hidden shadow-xl shadow-brand-500/5 flex flex-col">
+        <div id="wwPartySidebarCard" class="pm-panel border-accent-border overflow-hidden flex flex-col">
           <!-- Party Header -->
-          <div class="px-4 py-3 bg-gradient-to-r from-brand-500/12 via-surface-900 to-surface-900 border-b border-zinc-800/80 flex items-center justify-between gap-2">
+          <div class="px-4 py-3 bg-surface-1 border-b border-hairline flex items-center justify-between gap-2">
             <div class="flex items-center gap-2 min-w-0">
-              <span class="w-2 h-2 rounded-full bg-brand-400 animate-pulse flex-shrink-0"></span>
-              <span class="font-heading font-black text-xs tracking-wider uppercase text-white">Watch Party</span>
-              <button type="button" id="wwPartyCodeChip" onclick="window.WWParty.copyRoomCode()" class="px-2 py-0.5 rounded-lg bg-brand-500/15 hover:bg-brand-500/25 border border-brand-500/40 text-[11px] font-heading font-black tracking-widest text-brand-400 transition" title="Copy room code"></button>
+              <span class="pm-status-dot"></span>
+              <span class="pm-mono-label text-ink-primary">Watch Party</span>
+              <button type="button" id="wwPartyCodeChip" onclick="window.WWParty.copyRoomCode()" class="pm-tag pm-tag-accent hover:bg-accent hover:text-ink-inverse transition cursor-pointer" title="Copy room code"></button>
             </div>
             <div class="flex items-center gap-1 flex-shrink-0">
-              <button type="button" onclick="window.WWParty.copyInviteLink()" class="w-7 h-7 rounded-lg bg-surface-800 hover:bg-brand-500/20 border border-zinc-700/70 hover:border-brand-500/40 text-zinc-300 hover:text-brand-400 flex items-center justify-center text-[11px] transition" title="Copy Invite Link">
+              <button type="button" onclick="window.WWParty.copyInviteLink()" class="pm-btn pm-btn-secondary w-7 h-7 p-0 text-[11px]" title="Copy Invite Link">
                 <i class="fa-solid fa-link"></i>
               </button>
-              <button type="button" onclick="window.WWParty.toggleSettingsPopover()" class="w-7 h-7 rounded-lg bg-surface-800 hover:bg-surface-750 border border-zinc-700/70 text-zinc-300 hover:text-white flex items-center justify-center text-[11px] transition" title="Party & Voice Settings">
+              <button type="button" onclick="window.WWParty.toggleSettingsPopover()" class="pm-btn pm-btn-secondary w-7 h-7 p-0 text-[11px]" title="Party & Voice Settings">
                 <i class="fa-solid fa-sliders"></i>
               </button>
-              <button type="button" id="wwPartyCollapseBtn" onclick="window.WWParty.togglePanelCollapsed()" class="w-7 h-7 rounded-lg bg-surface-800 hover:bg-surface-750 border border-zinc-700/70 text-zinc-300 hover:text-white flex items-center justify-center text-[11px] transition" title="Collapse/Expand">
+              <button type="button" id="wwPartyCollapseBtn" onclick="window.WWParty.togglePanelCollapsed()" class="pm-btn pm-btn-secondary w-7 h-7 p-0 text-[11px]" title="Collapse/Expand">
                 <i class="fa-solid fa-chevron-up"></i>
               </button>
-              <button type="button" onclick="window.WWParty.leaveRoom()" class="w-7 h-7 rounded-lg bg-red-500/15 hover:bg-red-500/25 border border-red-500/35 text-red-400 flex items-center justify-center text-[11px] transition" title="Leave Party">
+              <button type="button" onclick="window.WWParty.leaveRoom()" class="pm-btn pm-btn-danger w-7 h-7 p-0 text-[11px]" title="Leave Party">
                 <i class="fa-solid fa-right-from-bracket"></i>
               </button>
             </div>
@@ -4024,42 +4014,42 @@
           <!-- Collapsible Body -->
           <div id="wwPartyCardBody" class="flex flex-col">
             <!-- Settings Drawer (hidden by default) -->
-            <div id="wwPartySettingsBox" class="hidden px-4 py-3 bg-surface-950/90 border-b border-zinc-800/80 space-y-2.5 text-xs"></div>
+            <div id="wwPartySettingsBox" class="hidden px-4 py-3 bg-canvas border-b border-hairline space-y-3 text-xs"></div>
 
             <!-- Playback Sync Strip -->
-            <div id="wwPartySyncStrip" class="px-4 py-2.5 bg-surface-950/60 border-b border-zinc-800/70 flex flex-wrap items-center justify-between gap-2"></div>
+            <div id="wwPartySyncStrip" class="px-4 py-2.5 bg-canvas border-b border-hairline flex flex-wrap items-center justify-between gap-2"></div>
 
             <!-- SHA-256 Media Hash Verification / Mismatch Banner -->
-            <div id="wwPartyHashBanner" class="hidden px-4 py-2.5 border-b border-zinc-800/80 text-xs"></div>
+            <div id="wwPartyHashBanner" class="hidden px-4 py-2.5 border-b border-hairline text-xs"></div>
 
             <!-- Built-in Voice Chat Dock -->
-            <div id="wwPartyVoiceBox" class="px-4 py-3 border-b border-zinc-800/80 space-y-2.5"></div>
+            <div id="wwPartyVoiceBox" class="px-4 py-3 border-b border-hairline space-y-2.5"></div>
 
             <!-- Chat / Members Tabs -->
-            <div class="px-4 pt-2.5 flex items-center justify-between gap-2">
-              <div class="inline-flex bg-surface-950 border border-zinc-800/80 p-0.5 rounded-xl">
-                <button type="button" id="wwPartyPanelTabChat" onclick="window.WWParty.switchPanelTab('chat')" class="px-2.5 py-1 rounded-lg text-[11px] font-heading font-bold transition"></button>
-                <button type="button" id="wwPartyPanelTabMembers" onclick="window.WWParty.switchPanelTab('members')" class="px-2.5 py-1 rounded-lg text-[11px] font-heading font-bold transition"></button>
+            <div class="px-4 pt-3 flex items-center justify-between gap-2">
+              <div class="pm-tabs">
+                <button type="button" id="wwPartyPanelTabChat" onclick="window.WWParty.switchPanelTab('chat')" class="pm-tab py-1 px-2.5"></button>
+                <button type="button" id="wwPartyPanelTabMembers" onclick="window.WWParty.switchPanelTab('members')" class="pm-tab py-1 px-2.5"></button>
               </div>
-              <div class="flex items-center gap-1">
-                ${REACTIONS.map(em => `<button type="button" onclick="window.WWParty.sendReaction('${em}')" class="w-6 h-6 rounded-lg hover:bg-surface-800 text-xs flex items-center justify-center transition hover:scale-110 active:scale-95" title="Send reaction">${em}</button>`).join('')}
+              <div class="flex items-center gap-0.5">
+                ${REACTIONS.map(em => `<button type="button" onclick="window.WWParty.sendReaction('${em}')" class="w-6 h-6 rounded-tag hover:bg-surface-2 text-xs flex items-center justify-center transition" title="Send reaction">${em}</button>`).join('')}
               </div>
             </div>
 
             <!-- Chat View (Plain-text ephemeral chat — zero hyperlinks, zero DB storage) -->
-            <div id="wwPartyChatTabView" class="px-4 py-2.5 flex flex-col gap-2">
-              <div id="wwPartyChatFeed" class="h-44 overflow-y-auto pr-1 space-y-1.5 text-xs"></div>
+            <div id="wwPartyChatTabView" class="px-4 py-3 flex flex-col gap-2">
+              <div id="wwPartyChatFeed" class="h-44 overflow-y-auto pr-1 space-y-2 text-xs"></div>
               <div class="flex items-center gap-1.5">
-                <input id="wwPartyChatInput" type="text" maxlength="400" placeholder="Plain-text message..." class="flex-1 min-w-0 bg-surface-950 border border-zinc-800 focus:border-brand-500 rounded-xl px-3 py-2 text-sm sm:text-xs text-white placeholder-zinc-500 focus:outline-none transition" />
-                <button type="button" onclick="window.WWParty.sendChatMessage()" class="w-8 h-8 rounded-xl bg-brand-500 hover:bg-brand-400 text-black flex items-center justify-center text-xs transition flex-shrink-0 shadow shadow-brand-500/20" title="Send">
-                  <i class="fa-solid fa-paper-plane"></i>
+                <input id="wwPartyChatInput" type="text" maxlength="400" placeholder="Plain-text message..." class="pm-input py-1.5 text-xs flex-1 min-w-0" />
+                <button type="button" onclick="window.WWParty.sendChatMessage()" class="pm-btn pm-btn-primary w-8 h-8 p-0 flex-shrink-0" title="Send">
+                  <i class="fa-solid fa-paper-plane text-[11px]"></i>
                 </button>
               </div>
-              <p class="text-[9px] text-zinc-500 text-center">Plain-text ephemeral chat • cleared when room closes</p>
+              <p class="pm-mono-label text-[10px] text-ink-muted text-center">Ephemeral plain-text · cleared on close</p>
             </div>
 
             <!-- Members View -->
-            <div id="wwPartyMembersTabView" class="hidden px-4 py-2.5 max-h-56 overflow-y-auto space-y-1.5"></div>
+            <div id="wwPartyMembersTabView" class="hidden px-4 py-3 max-h-56 overflow-y-auto space-y-1.5"></div>
           </div>
         </div>
       `;
@@ -4100,16 +4090,12 @@
 
     const isChat = state.activeTab === 'chat';
     if (chatTabBtn) {
-      chatTabBtn.className = isChat
-        ? 'px-2.5 py-1 rounded-lg text-[11px] font-heading font-bold transition bg-brand-500 text-black'
-        : 'px-2.5 py-1 rounded-lg text-[11px] font-heading font-bold transition text-zinc-400 hover:text-white';
-      chatTabBtn.innerHTML = `<i class="fa-solid fa-comments mr-1"></i>Chat${state.unreadCount > 0 ? ` <span class="ml-1 px-1 rounded-full bg-red-500 text-white text-[9px]">${state.unreadCount}</span>` : ''}`;
+      chatTabBtn.className = isChat ? 'pm-tab is-active py-1 px-2.5' : 'pm-tab py-1 px-2.5';
+      chatTabBtn.innerHTML = `<i class="fa-solid fa-comments text-[10px]"></i> Chat${state.unreadCount > 0 ? ` <span class="ml-1 px-1 rounded-tag bg-semantic-danger text-ink-inverse font-mono text-[10px]">${state.unreadCount}</span>` : ''}`;
     }
     if (memTabBtn) {
-      memTabBtn.className = !isChat
-        ? 'px-2.5 py-1 rounded-lg text-[11px] font-heading font-bold transition bg-brand-500 text-black'
-        : 'px-2.5 py-1 rounded-lg text-[11px] font-heading font-bold transition text-zinc-400 hover:text-white';
-      memTabBtn.innerHTML = `<i class="fa-solid fa-users mr-1"></i>People (${state.members.size})`;
+      memTabBtn.className = !isChat ? 'pm-tab is-active py-1 px-2.5' : 'pm-tab py-1 px-2.5';
+      memTabBtn.innerHTML = `<i class="fa-solid fa-users text-[10px]"></i> People (${state.members.size})`;
     }
     if (chatView) chatView.classList.toggle('hidden', !isChat);
     if (memView) memView.classList.toggle('hidden', isChat);
@@ -4141,38 +4127,38 @@
     banner.classList.remove('hidden');
 
     if (state.forceSyncOverride) {
-      banner.className = 'px-4 py-2.5 border-b border-amber-500/30 bg-amber-500/10 text-xs space-y-1.5';
+      banner.className = 'px-4 py-2.5 border-b border-semantic-warning/30 bg-semantic-warning/10 text-xs space-y-1.5';
       banner.innerHTML = `
         <div class="flex items-center justify-between gap-2">
-          <span class="text-[11px] font-bold text-amber-300 flex items-center gap-1.5">
+          <span class="text-[11px] font-medium text-semantic-warning flex items-center gap-1.5">
             <i class="fa-solid fa-triangle-exclamation text-[10px]"></i> Force Sync Active (Unverified Source)
           </span>
-          <button type="button" onclick="window.WWParty.disableForceSyncOverride()" class="px-2 py-0.5 rounded-lg bg-surface-900 hover:bg-surface-800 border border-amber-500/40 text-[10px] font-bold text-amber-200 transition">Turn Off</button>
+          <button type="button" onclick="window.WWParty.disableForceSyncOverride()" class="pm-btn pm-btn-secondary py-1 px-2 text-[10px]">Turn Off</button>
         </div>
-        <p class="text-[10px] text-amber-200/80 leading-snug">Source hash does not match the host. Timestamps or scenes may drift.</p>
+        <p class="text-[11px] text-ink-secondary leading-snug">Source hash does not match the host. Timestamps or scenes may drift.</p>
       `;
       return;
     }
 
-    banner.className = `px-4 py-3 border-b ${state.mismatchPromptOpen ? 'border-amber-400/60 bg-amber-500/15' : 'border-amber-500/25 bg-amber-500/8'} text-xs space-y-2`;
+    banner.className = `px-4 py-3 border-b ${state.mismatchPromptOpen ? 'border-semantic-warning/50 bg-semantic-warning/10' : 'border-hairline bg-canvas'} text-xs space-y-2`;
     banner.innerHTML = `
       <div class="flex items-start gap-2">
-        <i class="fa-solid fa-shield-halved text-amber-400 text-xs mt-0.5 flex-shrink-0"></i>
+        <i class="fa-solid fa-shield-halved text-semantic-warning text-xs mt-0.5 flex-shrink-0"></i>
         <div class="space-y-1 min-w-0">
-          <p class="text-[11px] font-semibold text-amber-200 leading-snug">
+          <p class="text-[11px] font-medium text-ink-primary leading-snug">
             Your loaded video source or duration does not match the host's stream. Playback sync is disabled until you load a matching local file or stream.
           </p>
-          ${state.mismatchPromptOpen ? `<p class="text-[10px] font-bold text-white leading-snug">Please load the same local file or media source as the host so your episode duration matches.</p>` : ''}
+          ${state.mismatchPromptOpen ? `<p class="text-[11px] text-semantic-warning leading-snug">Load the same local file or media source as the host so episode duration matches.</p>` : ''}
         </div>
       </div>
-      <details class="pt-0.5 text-[10px] text-zinc-400">
-        <summary class="cursor-pointer select-none text-zinc-500 hover:text-zinc-300 transition">Advanced: Force sync anyway</summary>
-        <div class="mt-2 p-2.5 rounded-xl bg-surface-950/90 border border-zinc-800 space-y-2">
-          <p class="text-[10px] text-zinc-400 leading-relaxed">
-            <strong class="text-amber-300">Warning:</strong> Forcing sync across mismatched sources or durations may cause persistent timestamp drift, out-of-sync scenes (different openings, recaps, or cuts), seeking past the end of your video, or repeated buffering loops.
+      <details class="pt-0.5 text-[11px] text-ink-secondary">
+        <summary class="cursor-pointer select-none text-ink-muted hover:text-ink-primary transition">Advanced: Force sync anyway</summary>
+        <div class="mt-2 p-2.5 rounded-control bg-surface-1 border border-hairline space-y-2">
+          <p class="text-[11px] text-ink-secondary leading-relaxed">
+            <strong class="text-semantic-warning font-medium">Warning:</strong> Forcing sync across mismatched sources or durations may cause persistent timestamp drift, out-of-sync scenes, seeking past the end of your video, or repeated buffering loops.
           </p>
-          <button type="button" onclick="window.WWParty.enableForceSyncOverride()" class="w-full py-1.5 px-3 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-200 font-heading font-bold text-[10px] transition">
-            I Understand — Enable Force Sync Anyway
+          <button type="button" onclick="window.WWParty.enableForceSyncOverride()" class="pm-btn pm-btn-secondary w-full py-1.5 text-[11px] border-semantic-warning/40 text-semantic-warning">
+            Enable Force Sync Anyway
           </button>
         </div>
       </details>
@@ -4191,65 +4177,65 @@
 
     box.innerHTML = `
       <div class="flex items-center justify-between gap-2">
-        <span class="text-[11px] font-heading font-bold uppercase tracking-wider text-zinc-400">Party &amp; Voice Settings</span>
-        <button type="button" onclick="window.WWParty.toggleSettingsPopover()" class="text-[11px] text-zinc-500 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+        <span class="pm-mono-label text-ink-secondary">Party &amp; Voice Settings</span>
+        <button type="button" onclick="window.WWParty.toggleSettingsPopover()" class="text-xs text-ink-muted hover:text-ink-primary"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <div class="space-y-1.5">
         <div class="flex items-center justify-between gap-2">
-          <label class="text-[10px] font-bold uppercase tracking-wider text-zinc-500">Microphone Input</label>
-          <span id="wwPartyMicStatusLabel" class="text-[10px] font-semibold ${state.hasRealMic && !state.muted && !state.deafened ? 'text-brand-400' : 'text-zinc-500'}">
+          <label class="pm-mono-label text-ink-muted">Microphone Input</label>
+          <span id="wwPartyMicStatusLabel" class="pm-mono-label ${state.hasRealMic && !state.muted && !state.deafened ? 'text-accent' : 'text-ink-muted'}">
             ${!state.inVoice ? 'Not in voice' : (!state.hasRealMic ? 'No mic' : (state.deafened ? 'Deafened' : (state.muted ? 'Muted' : 'Live')))}
           </span>
         </div>
-        <select onchange="window.WWParty.switchMicDevice(this.value)" class="w-full bg-surface-900 border border-zinc-800 rounded-xl px-2.5 py-1.5 text-[11px] text-zinc-200 focus:outline-none focus:border-brand-500">
+        <select onchange="window.WWParty.switchMicDevice(this.value)" class="pm-select py-1.5 text-xs">
           ${micOptions}
         </select>
         ${state.inVoice ? `
-        <div class="h-1.5 w-full rounded-full bg-surface-900 border border-zinc-800/80 overflow-hidden" title="Live microphone input level">
-          <div id="wwPartyMicMeterBar" class="h-full bg-brand-400 transition-[width] duration-75" style="width:${Math.min(100, Math.round((state.localMicLevel / 65) * 100))}%"></div>
+        <div class="h-1 w-full rounded-tag bg-surface-2 overflow-hidden" title="Live microphone input level">
+          <div id="wwPartyMicMeterBar" class="h-full bg-accent transition-[width] duration-75" style="width:${Math.min(100, Math.round((state.localMicLevel / 65) * 100))}%"></div>
         </div>` : ''}
       </div>
-      <div class="space-y-1">
+      <div class="space-y-1.5">
         <div class="flex items-center justify-between gap-2">
-          <span class="text-[11px] font-bold text-zinc-200">Voice Isolation</span>
-          <span class="text-[10px] text-zinc-500">${state.voiceIsolation === 'strong' ? 'Gate + Filters' : (state.voiceIsolation === 'standard' ? 'Filters Only' : 'Raw Mic')}</span>
+          <span class="text-xs font-medium text-ink-primary">Voice Isolation</span>
+          <span class="pm-mono-label text-ink-muted">${state.voiceIsolation === 'strong' ? 'Gate + Filters' : (state.voiceIsolation === 'standard' ? 'Filters Only' : 'Raw Mic')}</span>
         </div>
-        <div class="grid grid-cols-3 gap-1 p-0.5 rounded-xl bg-surface-900 border border-zinc-800">
-          <button type="button" onclick="window.WWParty.setVoiceIsolationMode('strong')" class="py-1 rounded-lg text-[10px] font-bold transition ${state.voiceIsolation === 'strong' ? 'bg-brand-500 text-black' : 'text-zinc-400 hover:text-white'}">Strong</button>
-          <button type="button" onclick="window.WWParty.setVoiceIsolationMode('standard')" class="py-1 rounded-lg text-[10px] font-bold transition ${state.voiceIsolation === 'standard' ? 'bg-brand-500 text-black' : 'text-zinc-400 hover:text-white'}">Standard</button>
-          <button type="button" onclick="window.WWParty.setVoiceIsolationMode('off')" class="py-1 rounded-lg text-[10px] font-bold transition ${state.voiceIsolation === 'off' ? 'bg-brand-500 text-black' : 'text-zinc-400 hover:text-white'}">Off</button>
+        <div class="pm-tabs grid grid-cols-3 w-full">
+          <button type="button" onclick="window.WWParty.setVoiceIsolationMode('strong')" class="pm-tab py-1 ${state.voiceIsolation === 'strong' ? 'is-active' : ''}">Strong</button>
+          <button type="button" onclick="window.WWParty.setVoiceIsolationMode('standard')" class="pm-tab py-1 ${state.voiceIsolation === 'standard' ? 'is-active' : ''}">Standard</button>
+          <button type="button" onclick="window.WWParty.setVoiceIsolationMode('off')" class="pm-tab py-1 ${state.voiceIsolation === 'off' ? 'is-active' : ''}">Off</button>
         </div>
       </div>
       <div class="flex items-center justify-between gap-2">
         <div>
-          <div class="text-[11px] font-bold text-zinc-200">Push-to-Talk (Hold V)</div>
-          <div class="text-[10px] text-zinc-500">Mute mic unless holding V key</div>
+          <div class="text-xs font-medium text-ink-primary">Push-to-Talk (Hold V)</div>
+          <div class="text-[11px] text-ink-secondary">Mute mic unless holding V key</div>
         </div>
-        <button type="button" onclick="window.WWParty.togglePttMode()" class="px-2.5 py-1 rounded-lg text-[10px] font-bold border transition ${state.pttEnabled ? 'bg-brand-500/20 border-brand-500/50 text-brand-400' : 'bg-surface-800 border-zinc-700 text-zinc-400'}">
+        <button type="button" onclick="window.WWParty.togglePttMode()" class="pm-tag cursor-pointer ${state.pttEnabled ? 'pm-tag-accent' : ''}">
           ${state.pttEnabled ? 'ON' : 'OFF'}
         </button>
       </div>
       ${state.isHost ? `
       <div class="flex items-center justify-between gap-2">
         <div>
-          <div class="text-[11px] font-bold text-zinc-200">Host-Only Controls</div>
-          <div class="text-[10px] text-zinc-500">Guests press Sync to let you control their player</div>
+          <div class="text-xs font-medium text-ink-primary">Host-Only Controls</div>
+          <div class="text-[11px] text-ink-secondary">Guests press Sync to let you control playback</div>
         </div>
-        <button type="button" onclick="window.WWParty.toggleHostOnlyControls()" class="px-2.5 py-1 rounded-lg text-[10px] font-bold border transition ${state.hostControlsOnly ? 'bg-brand-500/20 border-brand-500/50 text-brand-400' : 'bg-surface-800 border-zinc-700 text-zinc-400'}">
+        <button type="button" onclick="window.WWParty.toggleHostOnlyControls()" class="pm-tag cursor-pointer ${state.hostControlsOnly ? 'pm-tag-accent' : ''}">
           ${state.hostControlsOnly ? 'ON' : 'OFF'}
         </button>
       </div>` : `
       <div class="flex items-center justify-between gap-2">
         <div>
-          <div class="text-[11px] font-bold text-zinc-200">Sync Mode</div>
-          <div class="text-[10px] text-zinc-500">${state.isSynced ? 'Host controls your playback' : 'Independent playback (host will not affect you)'}</div>
+          <div class="text-xs font-medium text-ink-primary">Sync Mode</div>
+          <div class="text-[11px] text-ink-secondary">${state.isSynced ? 'Host controls your playback' : 'Independent playback'}</div>
         </div>
-        <button type="button" onclick="window.WWParty.toggleSyncMode()" class="px-2.5 py-1 rounded-lg text-[10px] font-bold border transition ${state.isSynced ? 'bg-brand-500/20 border-brand-500/50 text-brand-400' : 'bg-surface-800 border-zinc-700 text-zinc-300'}">
+        <button type="button" onclick="window.WWParty.toggleSyncMode()" class="pm-tag cursor-pointer ${state.isSynced ? 'pm-tag-accent' : ''}">
           ${state.isSynced ? 'Synced' : 'Unsynced'}
         </button>
       </div>
-      <div class="pt-1 border-t border-zinc-800/80 text-[10px] text-zinc-500 leading-relaxed">
-        Each participant plays from their own local video file or custom media source. Only anime, episode, and timestamps are shared.
+      <div class="pt-2 border-t border-hairline text-[11px] text-ink-muted leading-relaxed">
+        Each participant plays from their own local file or custom source. Only anime ID, episode, and timestamps are shared.
       </div>`}
     `;
   }
@@ -4269,36 +4255,36 @@
 
     let rightControls = '';
     if (state.reconnecting) {
-      rightControls = `<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/40 text-[10px] font-heading font-bold text-amber-300 flex-shrink-0"><i class="fa-solid fa-circle-notch fa-spin text-[9px]"></i> Reconnecting</span>`;
+      rightControls = `<span class="pm-tag pm-tag-warning flex-shrink-0"><i class="fa-solid fa-circle-notch fa-spin text-[9px]"></i> Reconnecting</span>`;
     } else if (state.isHost) {
       const hashBadge = state.roomState.mediaHash
-        ? '<span class="px-1.5 py-0.5 rounded bg-brand-500/12 text-brand-400 text-[9px] font-mono" title="SHA-256 media hash active">SHA-256</span>'
+        ? '<span class="pm-tag pm-tag-accent" title="SHA-256 media hash active">SHA-256</span>'
         : '';
-      rightControls = `<div class="flex items-center gap-1.5 flex-shrink-0">${hashBadge}<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-brand-500/12 border border-brand-500/30 text-[10px] font-heading font-bold text-brand-400"><span class="w-1.5 h-1.5 rounded-full bg-brand-400 animate-pulse"></span> Host • Live</span></div>`;
+      rightControls = `<div class="flex items-center gap-1.5 flex-shrink-0">${hashBadge}<span class="pm-tag pm-tag-accent"><span class="pm-status-dot"></span> Host · Live</span></div>`;
     } else if (state.isSynced) {
       const syncTag = state.forceSyncOverride && state.mediaMatchStatus !== 'matched'
-        ? '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/40 text-[10px] font-heading font-bold text-amber-300"><i class="fa-solid fa-triangle-exclamation text-[8px]"></i> Force Synced</span>'
-        : '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-brand-500/12 border border-brand-500/30 text-[10px] font-heading font-bold text-brand-400"><span class="w-1.5 h-1.5 rounded-full bg-brand-400 animate-pulse"></span> Synced</span>';
+        ? '<span class="pm-tag pm-tag-warning"><i class="fa-solid fa-triangle-exclamation text-[8px]"></i> Force Sync</span>'
+        : '<span class="pm-tag pm-tag-accent"><span class="pm-status-dot"></span> Synced</span>';
       rightControls = `
         <div class="flex items-center gap-1.5 flex-shrink-0">
           ${syncTag}
-          <button type="button" onclick="window.WWParty.toggleSyncMode()" class="px-2 py-0.5 rounded-lg bg-surface-800 hover:bg-red-500/20 border border-zinc-700/80 hover:border-red-500/40 text-[10px] font-heading font-bold text-zinc-300 hover:text-red-300 transition cursor-pointer" title="Switch to Unsynced so Host does not affect your player">Unsync</button>
+          <button type="button" onclick="window.WWParty.toggleSyncMode()" class="pm-btn pm-btn-danger py-1 px-2 text-[10px]" title="Switch to Unsynced so Host does not affect your player">Unsync</button>
         </div>
       `;
     } else {
       const isVerified = state.mediaMatchStatus === 'matched';
       rightControls = `
         <div class="flex items-center gap-1.5 flex-shrink-0">
-          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full ${isVerified ? 'bg-brand-500/10 border-brand-500/30 text-brand-400' : 'bg-zinc-800/90 border-zinc-700/70 text-zinc-400'} border text-[10px] font-heading font-bold">${isVerified ? 'Verified' : 'Unsynced'}</span>
-          <button type="button" onclick="window.WWParty.toggleSyncMode()" class="px-2.5 py-0.5 rounded-lg ${isVerified ? 'bg-brand-500 hover:bg-brand-400 text-black shadow shadow-brand-500/20' : 'bg-surface-800 hover:bg-surface-750 border border-zinc-700 text-zinc-300'} text-[10px] font-heading font-black transition cursor-pointer flex items-center gap-1" title="${isVerified ? 'Sync to Host and let Host control your playback' : 'Load a matching video source to enable verified sync'}"><i class="fa-solid fa-arrows-rotate text-[9px]"></i> Sync</button>
+          <span class="pm-tag ${isVerified ? 'pm-tag-accent' : ''}">${isVerified ? 'Verified' : 'Unsynced'}</span>
+          <button type="button" onclick="window.WWParty.toggleSyncMode()" class="pm-btn ${isVerified ? 'pm-btn-primary' : 'pm-btn-secondary'} py-1 px-2 text-[10px]" title="${isVerified ? 'Sync to Host and let Host control your playback' : 'Load a matching video source to enable verified sync'}"><i class="fa-solid fa-arrows-rotate text-[9px]"></i> Sync</button>
         </div>
       `;
     }
 
     strip.innerHTML = `
-      <div class="flex items-center gap-1.5 text-[11px] text-zinc-300 font-semibold min-w-0">
-        <i class="fa-solid fa-${isPaused ? 'pause text-amber-400' : 'play text-brand-400'} text-[10px]"></i>
-        <span class="truncate">${state.isHost ? '' : 'Host: '}Ep ${ep} • ${formatTime(estSec)}${pingText}</span>
+      <div class="flex items-center gap-1.5 font-mono text-[11px] text-ink-primary tabular-nums min-w-0">
+        <i class="fa-solid fa-${isPaused ? 'pause text-semantic-warning' : 'play text-accent'} text-[10px]"></i>
+        <span class="truncate">${state.isHost ? '' : 'HOST '}EP ${ep} · ${formatTime(estSec)}${pingText}</span>
       </div>
       ${rightControls}
     `;
@@ -4313,16 +4299,16 @@
     if (!state.inVoice) {
       box.innerHTML = `
         <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2 min-w-0">
-            <div class="w-8 h-8 rounded-xl bg-brand-500/12 border border-brand-500/30 text-brand-400 flex items-center justify-center text-xs flex-shrink-0">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-8 h-8 rounded-control bg-surface-2 border border-hairline text-accent flex items-center justify-center text-xs flex-shrink-0">
               <i class="fa-solid fa-headset"></i>
             </div>
             <div class="min-w-0">
-              <div class="text-xs font-heading font-bold text-white">Voice Chat</div>
-              <div class="text-[10px] text-zinc-400 truncate">${voiceMembers.length > 0 ? `${voiceMembers.length} in voice` : 'No one in voice yet'}</div>
+              <div class="text-xs font-medium text-ink-primary">Voice Chat</div>
+              <div class="font-mono text-[10px] text-ink-muted uppercase tracking-micro truncate">${voiceMembers.length > 0 ? `${voiceMembers.length} in voice` : 'No one connected'}</div>
             </div>
           </div>
-          <button type="button" onclick="window.WWParty.joinVoiceChat()" class="px-3 py-1.5 rounded-xl bg-brand-500 hover:bg-brand-400 text-black font-heading font-bold text-[11px] transition shadow shadow-brand-500/20 flex items-center gap-1.5 flex-shrink-0">
+          <button type="button" onclick="window.WWParty.joinVoiceChat()" class="pm-btn pm-btn-primary py-1.5 px-3 text-[11px] flex-shrink-0">
             <i class="fa-solid fa-microphone text-[10px]"></i> Join Voice
           </button>
         </div>
@@ -4331,8 +4317,8 @@
     }
 
     const autoplayBanner = state.audioBlockedByAutoplay ? `
-      <button type="button" onclick="window.WWParty.unlockBlockedVoiceAudio()" class="w-full py-1.5 px-3 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-300 text-[11px] font-bold flex items-center justify-center gap-1.5 hover:bg-amber-500/25 transition">
-        <i class="fa-solid fa-volume-high"></i> Tap here to unmute incoming voice audio
+      <button type="button" onclick="window.WWParty.unlockBlockedVoiceAudio()" class="pm-btn pm-btn-secondary w-full py-1.5 text-[11px] border-semantic-warning/40 text-semantic-warning">
+        <i class="fa-solid fa-volume-high"></i> Tap to unmute incoming voice audio
       </button>
     ` : '';
 
@@ -4341,35 +4327,35 @@
       const vp = !isMe ? state.voicePeers.get(m.peerId) : null;
       const vol = vp ? vp.volume : 100;
       const statusBadge = m.deafened
-        ? '<span class="w-4 h-4 rounded-full bg-red-500 text-white flex items-center justify-center text-[8px] absolute -bottom-0.5 -right-0.5 border border-surface-900"><i class="fa-solid fa-volume-xmark"></i></span>'
+        ? '<span class="w-4 h-4 rounded-tag bg-semantic-danger text-ink-inverse flex items-center justify-center text-[8px] absolute -bottom-1 -right-1 border border-surface-1"><i class="fa-solid fa-volume-xmark"></i></span>'
         : m.muted
-          ? '<span class="w-4 h-4 rounded-full bg-red-500 text-white flex items-center justify-center text-[8px] absolute -bottom-0.5 -right-0.5 border border-surface-900"><i class="fa-solid fa-microphone-slash"></i></span>'
+          ? '<span class="w-4 h-4 rounded-tag bg-semantic-danger text-ink-inverse flex items-center justify-center text-[8px] absolute -bottom-1 -right-1 border border-surface-1"><i class="fa-solid fa-microphone-slash"></i></span>'
           : (!isMe && (!vp || !vp.connected))
-            ? '<span class="w-4 h-4 rounded-full bg-amber-500 text-black flex items-center justify-center text-[8px] absolute -bottom-0.5 -right-0.5 border border-surface-900" title="Connecting voice audio..."><i class="fa-solid fa-circle-notch fa-spin"></i></span>'
+            ? '<span class="w-4 h-4 rounded-tag bg-semantic-warning text-ink-inverse flex items-center justify-center text-[8px] absolute -bottom-1 -right-1 border border-surface-1" title="Connecting voice audio..."><i class="fa-solid fa-circle-notch fa-spin"></i></span>'
             : '';
 
       const showVol = !isMe && state.volumePopoverPeerId === m.peerId;
 
       return `
         <div class="relative flex flex-col items-center gap-1 w-14 flex-shrink-0">
-          <button type="button" ${!isMe ? `onclick="window.WWParty.toggleVolumePopover('${esc(m.peerId)}')"` : ''} class="relative w-10 h-10 rounded-full bg-surface-800 border border-zinc-700 flex items-center justify-center font-heading font-black text-xs text-white transition ${m.speaking ? 'ww-speaking-ring' : ''} ${!isMe ? 'hover:border-brand-400 cursor-pointer' : 'cursor-default'}" data-ww-voice-avatar="${esc(m.peerId)}" title="${esc(m.name)}${!isMe ? ' (Click for volume)' : ' (You)'}">
+          <button type="button" ${!isMe ? `onclick="window.WWParty.toggleVolumePopover('${esc(m.peerId)}')"` : ''} class="relative w-10 h-10 rounded-control bg-surface-2 border border-hairline flex items-center justify-center font-mono font-semibold text-xs text-ink-primary transition ${m.speaking ? 'ww-speaking-ring' : ''} ${!isMe ? 'hover:border-hairline-hover cursor-pointer' : 'cursor-default'}" data-ww-voice-avatar="${esc(m.peerId)}" title="${esc(m.name)}${!isMe ? ' (Click for volume)' : ' (You)'}">
             ${m.avatar
-              ? `<img src="${esc(m.avatar)}" class="w-full h-full rounded-full object-cover" alt="">`
+              ? `<img src="${esc(m.avatar)}" class="w-full h-full rounded-control object-cover" alt="">`
               : `<span>${esc(getInitial(m.name))}</span>`}
-            ${m.isHost ? '<i class="fa-solid fa-crown text-[8px] text-amber-400 absolute -top-1.5 left-1/2 -translate-x-1/2 drop-shadow"></i>' : ''}
+            ${m.isHost ? '<i class="fa-solid fa-crown text-[8px] text-semantic-warning absolute -top-1.5 left-1/2 -translate-x-1/2"></i>' : ''}
             ${statusBadge}
           </button>
           <div class="flex items-center gap-0.5 max-w-full">
-            <span class="text-[10px] font-semibold ${isMe ? 'text-brand-400' : 'text-zinc-300'} truncate max-w-[46px]">${esc(isMe ? 'You' : m.name)}</span>
+            <span class="text-[10px] font-medium ${isMe ? 'text-accent' : 'text-ink-secondary'} truncate max-w-[46px]">${esc(isMe ? 'You' : m.name)}</span>
             <span data-ww-voice-eq="${esc(m.peerId)}" class="${m.speaking ? '' : 'hidden'} ww-eq-bars flex items-end gap-[1.5px] h-2.5 flex-shrink-0"><span></span><span></span><span></span></span>
           </div>
           ${showVol ? `
-            <div class="absolute top-12 left-1/2 -translate-x-1/2 z-40 w-36 bg-surface-950 border border-zinc-700 rounded-xl p-2.5 shadow-2xl space-y-1.5">
-              <div class="flex items-center justify-between text-[10px] font-bold text-zinc-300">
+            <div class="pm-popover absolute top-12 left-1/2 -translate-x-1/2 z-40 w-36 p-2.5 space-y-1.5">
+              <div class="flex items-center justify-between font-mono text-[10px] text-ink-primary">
                 <span class="truncate">${esc(m.name)}</span>
-                <span id="wwVolVal_${esc(m.peerId)}" class="text-brand-400">${vol}%</span>
+                <span id="wwVolVal_${esc(m.peerId)}" class="text-accent">${vol}%</span>
               </div>
-              <input type="range" min="0" max="100" value="${vol}" oninput="window.WWParty.setPeerVolume('${esc(m.peerId)}', this.value)" class="w-full accent-[#3BFF53] h-1.5 cursor-pointer" />
+              <input type="range" min="0" max="100" value="${vol}" oninput="window.WWParty.setPeerVolume('${esc(m.peerId)}', this.value)" class="ww-cinema-range w-full cursor-pointer" />
             </div>
           ` : ''}
         </div>
@@ -4378,8 +4364,8 @@
 
     const micActive = state.hasRealMic && !state.deafened && (state.pttEnabled ? state.pttHolding : !state.muted);
     const micBtnClass = micActive
-      ? 'bg-brand-500/15 hover:bg-brand-500/25 border-brand-500/50 text-brand-400'
-      : 'bg-red-500/15 hover:bg-red-500/25 border-red-500/40 text-red-400';
+      ? 'pm-btn pm-btn-accent-subtle'
+      : 'pm-btn pm-btn-danger';
 
     const micLabel = state.deafened
       ? 'Muted'
@@ -4389,25 +4375,25 @@
 
     box.innerHTML = `
       <div class="flex items-center justify-between gap-2">
-        <span class="text-[10px] font-heading font-extrabold uppercase tracking-wider text-brand-400 flex items-center gap-1.5">
-          <span class="w-1.5 h-1.5 rounded-full bg-brand-400 animate-pulse"></span>
+        <span class="pm-mono-label text-accent flex items-center gap-1.5">
+          <span class="pm-status-dot"></span>
           Voice Connected (${voiceMembers.length})
         </span>
-        <span class="text-[10px] text-zinc-500">${state.pttEnabled ? 'PTT: Hold V' : 'M to mute'}</span>
+        <span class="pm-mono-label text-[10px] text-ink-muted">${state.pttEnabled ? 'PTT: Hold V' : 'M to mute'}</span>
       </div>
       ${autoplayBanner}
       <div class="flex items-start gap-2 overflow-x-auto no-scrollbar py-1">
         ${peersHtml}
       </div>
       <div class="flex items-center gap-1.5">
-        <button type="button" onclick="window.WWParty.toggleMute()" class="flex-1 py-1.5 px-2.5 rounded-xl border text-[11px] font-heading font-bold transition flex items-center justify-center gap-1.5 ${micBtnClass}">
+        <button type="button" onclick="window.WWParty.toggleMute()" class="${micBtnClass} flex-1 py-1.5 px-2.5 text-[11px]">
           <i class="fa-solid fa-${micActive ? 'microphone' : 'microphone-slash'} text-[11px]"></i>
           <span>${micLabel}</span>
         </button>
-        <button type="button" onclick="window.WWParty.toggleDeafen()" class="px-2.5 py-1.5 rounded-xl border text-[11px] font-bold transition ${state.deafened ? 'bg-red-500/15 border-red-500/40 text-red-400' : 'bg-surface-800 hover:bg-surface-750 border-zinc-700/70 text-zinc-300 hover:text-white'}" title="${state.deafened ? 'Undeafen' : 'Deafen'}">
+        <button type="button" onclick="window.WWParty.toggleDeafen()" class="pm-btn ${state.deafened ? 'pm-btn-danger' : 'pm-btn-secondary'} px-2.5 py-1.5 text-[11px]" title="${state.deafened ? 'Undeafen' : 'Deafen'}">
           <i class="fa-solid fa-${state.deafened ? 'volume-xmark' : 'headphones'}"></i>
         </button>
-        <button type="button" onclick="window.WWParty.leaveVoiceChat()" class="px-2.5 py-1.5 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/35 text-red-400 text-[11px] font-bold transition" title="Disconnect Voice">
+        <button type="button" onclick="window.WWParty.leaveVoiceChat()" class="pm-btn pm-btn-danger px-2.5 py-1.5 text-[11px]" title="Disconnect Voice">
           <i class="fa-solid fa-phone-slash"></i>
         </button>
       </div>
@@ -4421,11 +4407,11 @@
 
     if (state.messages.length === 0) {
       const empty = document.createElement('div');
-      empty.className = 'h-full flex flex-col items-center justify-center text-center text-zinc-500 text-[11px] px-4';
+      empty.className = 'h-full flex flex-col items-center justify-center text-center text-ink-muted text-xs px-4';
       const ico = document.createElement('i');
-      ico.className = 'fa-regular fa-comments text-lg mb-1 opacity-60';
+      ico.className = 'fa-regular fa-comments text-base mb-1.5 opacity-60';
       const lbl = document.createElement('span');
-      lbl.textContent = 'No messages yet. Say hi to your party!';
+      lbl.textContent = 'No messages yet.';
       empty.appendChild(ico);
       empty.appendChild(lbl);
       feed.appendChild(empty);
@@ -4437,9 +4423,9 @@
     state.messages.forEach(m => {
       if (m.system) {
         const row = document.createElement('div');
-        row.className = 'text-center text-[10px] text-zinc-500 py-0.5 px-2';
+        row.className = 'text-center font-mono text-[10px] text-ink-muted py-0.5 px-2';
         const pill = document.createElement('span');
-        pill.className = 'bg-surface-950/90 border border-zinc-800/70 rounded-full px-2.5 py-0.5 inline-block';
+        pill.className = 'bg-canvas border border-hairline rounded-tag px-2 py-0.5 inline-block';
         pill.textContent = String(m.text || '');
         row.appendChild(pill);
         frag.appendChild(row);
@@ -4452,14 +4438,14 @@
       wrap.className = `flex flex-col ${isMe ? 'items-end' : 'items-start'}`;
 
       const meta = document.createElement('div');
-      meta.className = 'flex items-center gap-1 text-[10px] text-zinc-500 px-1 mb-0.5';
+      meta.className = 'flex items-center gap-1.5 font-mono text-[10px] text-ink-muted px-0.5 mb-0.5 tabular-nums';
       if (m.isHost) {
         const crown = document.createElement('i');
-        crown.className = 'fa-solid fa-crown text-[8px] text-amber-400';
+        crown.className = 'fa-solid fa-crown text-[8px] text-semantic-warning';
         meta.appendChild(crown);
       }
       const nameSpan = document.createElement('span');
-      nameSpan.className = `font-bold ${isMe ? 'text-brand-400' : 'text-zinc-300'}`;
+      nameSpan.className = `font-medium ${isMe ? 'text-accent' : 'text-ink-secondary'}`;
       nameSpan.textContent = isMe ? 'You' : String(m.name || 'Guest');
       const timeSpan = document.createElement('span');
       timeSpan.textContent = timeStr;
@@ -4467,10 +4453,10 @@
       meta.appendChild(timeSpan);
 
       const bubble = document.createElement('div');
-      bubble.className = `max-w-[88%] px-3 py-1.5 rounded-2xl text-xs leading-snug break-words whitespace-pre-wrap ${
+      bubble.className = `max-w-[88%] px-2.5 py-1.5 rounded-control text-xs leading-snug break-words whitespace-pre-wrap ${
         isMe
-          ? 'bg-brand-500/18 border border-brand-500/35 text-zinc-100 rounded-tr-sm'
-          : 'bg-surface-800 border border-zinc-700/60 text-zinc-200 rounded-tl-sm'
+          ? 'bg-accent-tint border border-accent-border text-ink-primary'
+          : 'bg-surface-2 border border-hairline text-ink-primary'
       }`;
       bubble.textContent = String(m.text || '');
 
@@ -4490,27 +4476,27 @@
     list.innerHTML = members.map(m => {
       const isMe = m.peerId === state.myPeerId;
       return `
-        <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-surface-950/80 border border-zinc-800/80">
+        <div class="flex items-center justify-between gap-2 p-2 rounded-control bg-canvas border border-hairline">
           <div class="flex items-center gap-2 min-w-0">
-            <div class="w-7 h-7 rounded-full bg-surface-800 border border-zinc-700 flex items-center justify-center font-heading font-black text-[11px] text-white overflow-hidden flex-shrink-0">
+            <div class="w-7 h-7 rounded-tag bg-surface-2 border border-hairline flex items-center justify-center font-mono font-semibold text-[11px] text-ink-primary overflow-hidden flex-shrink-0">
               ${m.avatar ? `<img src="${esc(m.avatar)}" class="w-full h-full object-cover" alt="">` : esc(getInitial(m.name))}
             </div>
             <div class="min-w-0">
-              <div class="text-xs font-bold text-white truncate flex items-center gap-1.5">
+              <div class="text-xs font-medium text-ink-primary truncate flex items-center gap-1.5">
                 <span>${esc(m.name)}</span>
-                ${isMe ? '<span class="text-[9px] text-brand-400 font-normal">(You)</span>' : ''}
-                ${m.isHost ? '<span class="px-1.5 py-0.2 rounded bg-amber-400/15 border border-amber-400/35 text-amber-300 text-[9px] font-heading font-bold uppercase">Host</span>' : ''}
+                ${isMe ? '<span class="font-mono text-[10px] text-accent">(You)</span>' : ''}
+                ${m.isHost ? '<span class="pm-tag pm-tag-warning">Host</span>' : ''}
               </div>
-              <div class="text-[10px] text-zinc-400 flex items-center gap-1.5">
+              <div class="font-mono text-[10px] text-ink-secondary flex items-center gap-1.5 mt-0.5">
                 ${m.inVoice
-                  ? `<span class="${m.deafened || m.muted ? 'text-red-400' : 'text-brand-400'}"><i class="fa-solid fa-${m.deafened ? 'volume-xmark' : (m.muted ? 'microphone-slash' : 'microphone')} mr-1"></i>${m.deafened ? 'Deafened' : (m.muted ? 'Muted' : 'Mic On')}</span>`
-                  : '<span>Watching</span>'}
-                ${!m.isHost ? `<span class="px-1.5 py-0.2 rounded ${m.synced ? 'bg-brand-500/12 text-brand-400' : 'bg-zinc-800 text-zinc-400'} text-[9px] font-bold">${m.synced ? 'Synced' : 'Unsynced'}</span>` : ''}
+                  ? `<span class="${m.deafened || m.muted ? 'text-semantic-danger' : 'text-accent'}"><i class="fa-solid fa-${m.deafened ? 'volume-xmark' : (m.muted ? 'microphone-slash' : 'microphone')} mr-1"></i>${m.deafened ? 'Deafened' : (m.muted ? 'Muted' : 'Mic On')}</span>`
+                  : '<span class="text-ink-muted">Watching</span>'}
+                ${!m.isHost ? `<span class="pm-tag ${m.synced ? 'pm-tag-accent' : ''}">${m.synced ? 'Synced' : 'Unsynced'}</span>` : ''}
               </div>
             </div>
           </div>
           ${state.isHost && !isMe ? `
-            <button type="button" onclick="window.WWParty.kickMember('${esc(m.peerId)}')" class="w-7 h-7 rounded-lg bg-red-500/10 hover:bg-red-500/25 border border-red-500/30 text-red-400 flex items-center justify-center text-[10px] transition flex-shrink-0" title="Remove from party">
+            <button type="button" onclick="window.WWParty.kickMember('${esc(m.peerId)}')" class="pm-btn pm-btn-danger w-7 h-7 p-0 text-[10px] flex-shrink-0" title="Remove from party">
               <i class="fa-solid fa-user-xmark"></i>
             </button>
           ` : ''}
@@ -4599,12 +4585,12 @@
     // If user logged out while in an active Watch Party, leave immediately
     if (!isLoggedIn()) {
       if (state.active) {
-        toast('<i class="fa-solid fa-user-lock text-amber-400"></i> Left Watch Party (logged out).');
+        toast('<i class="fa-solid fa-user-lock text-semantic-warning"></i> Left Watch Party (logged out).');
         leaveRoom(true);
       }
       if (state.pendingUrlJoin) {
         state.pendingUrlJoin = null;
-        toast('<i class="fa-solid fa-user-lock text-amber-400"></i> Log in to join this Watch Party.');
+        toast('<i class="fa-solid fa-user-lock text-semantic-warning"></i> Log in to join this Watch Party.');
       }
       return;
     }

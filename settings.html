@@ -3,179 +3,47 @@
 <head>
   <link rel="icon" type="image/x-icon" href="./favicon.ico">
   <link rel="icon" type="image/png" sizes="128x128" href="./favicon.png">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='100%25' x2='100%25' y2='0%25'%3E%3Cstop offset='0%25' stop-color='%2322cc37'/%3E%3Cstop offset='55%25' stop-color='%233BFF53'/%3E%3Cstop offset='100%25' stop-color='%239effab'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='2' y='2' width='96' height='96' rx='26' fill='url(%23g)'/%3E%3Cpath d='M38 30 L72 50 L38 70 Z' fill='%23080a0c' stroke='%23080a0c' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='2' y='2' width='96' height='96' rx='14' fill='%23B4F030'/%3E%3Cpath d='M38 30 L72 50 L38 70 Z' fill='%230C0D0C' stroke='%230C0D0C' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="apple-touch-icon" href="./favicon.png">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Settings | WonderWatch Anime Vault</title>
+  <!-- Google Fonts: Instrument Sans & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS CDN & Centralized Precision Matte Tokens -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="./tailwind.config.js"></script>
+  <link rel="stylesheet" href="./design-tokens.css">
   <script src="./theme.js"></script>
   <script src="./media-sources.js"></script>
   <script src="./local-vault.js"></script>
   <script src="./folder-scanner.js"></script>
   <script src="./guide.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-            heading: ['"Outfit"', 'sans-serif'],
-          },
-          colors: {
-            brand: {
-              300: '#9effab',
-              400: '#6aff7f',
-              500: '#3BFF53',
-              600: '#22cc37',
-            },
-            surface: {
-              750: '#20222a',
-              800: '#171821',
-              850: '#111218',
-              900: '#0b0c10',
-              950: '#050608',
-            }
-          }
-        }
-      }
-    }
-  </script>
-  <style>
-    *, *::before, *::after {
-      -webkit-user-select: none;
-      -moz-user-select: none;
-      user-select: none;
-      -webkit-touch-callout: none;
-    }
-    input, textarea, select {
-      -webkit-user-select: text;
-      -moz-user-select: text;
-      user-select: text;
-      -webkit-touch-callout: default;
-    }
-    html {
-      background-color: #050608;
-      -webkit-tap-highlight-color: transparent;
-      overscroll-behavior-y: contain;
-    }
-    body {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      background-color: #050608;
-      touch-action: manipulation;
-    }
-    .ww-sticky-header {
-      background: rgba(5, 6, 8, 0.96);
-      box-shadow: 0 -240px 0 0 rgba(5, 6, 8, 0.98);
-      transform: translateZ(0);
-    }
-    ::-webkit-scrollbar { width: 8px; height: 8px; }
-    ::-webkit-scrollbar-track { background: #050608; }
-    ::-webkit-scrollbar-thumb { background: #1c1d27; border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #3BFF53; }
-
-    .ww-toast {
-      position: fixed;
-      bottom: max(1.25rem, env(safe-area-inset-bottom));
-      left: 50%;
-      transform: translateX(-50%) translateY(120%) scale(0.95);
-      background: rgba(17, 18, 24, 0.96);
-      border: 1px solid rgba(59, 255, 83, 0.32);
-      color: #f4f4f5;
-      padding: 0.7rem 1.2rem;
-      border-radius: 9999px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
-      backdrop-filter: blur(18px);
-      z-index: 120;
-      opacity: 0;
-      pointer-events: none;
-      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.55rem;
-      max-width: calc(100vw - 2rem);
-    }
-    .ww-toast.show {
-      transform: translateX(-50%) translateY(0) scale(1);
-      opacity: 1;
-    }
-
-    /* Toggle Switch */
-    .ww-switch {
-      position: relative;
-      width: 44px;
-      height: 24px;
-      border-radius: 9999px;
-      background: #20222a;
-      border: 1px solid #2e313d;
-      transition: background 0.2s ease, border-color 0.2s ease;
-      flex-shrink: 0;
-      cursor: pointer;
-    }
-    .ww-switch::after {
-      content: "";
-      position: absolute;
-      top: 2px;
-      left: 2px;
-      width: 18px;
-      height: 18px;
-      border-radius: 9999px;
-      background: #a1a1aa;
-      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease;
-    }
-    .ww-switch[aria-checked="true"] {
-      background: rgba(59, 255, 83, 0.22);
-      border-color: rgba(59, 255, 83, 0.65);
-    }
-    .ww-switch[aria-checked="true"]::after {
-      transform: translateX(20px);
-      background: #3BFF53;
-    }
-
-    @keyframes wwFadeUp {
-      from { opacity: 0; transform: translate3d(0, 10px, 0); }
-      to { opacity: 1; transform: translate3d(0, 0, 0); }
-    }
-    .ww-fade-in {
-      animation: wwFadeUp 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
-    }
-    html, body {
-      overflow-x: clip;
-      -webkit-tap-highlight-color: transparent;
-    }
-    button, a, [role="button"] {
-      touch-action: manipulation;
-    }
-  </style>
 </head>
-<body class="bg-surface-950 text-zinc-100 min-h-screen flex flex-col font-sans selection:bg-brand-500 selection:text-black">
+<body class="bg-canvas text-ink-primary min-h-screen flex flex-col font-sans">
 
   <!-- Toast -->
   <div id="toastNotif" class="ww-toast"></div>
 
   <!-- Header -->
-  <header class="ww-sticky-header border-b border-zinc-900/90 backdrop-blur-md sticky top-0 z-50 px-3 sm:px-8 py-2.5 sm:py-3 w-full">
+  <header class="pm-header px-4 sm:px-8 py-3 w-full">
     <div class="max-w-4xl mx-auto flex items-center justify-between gap-3 w-full">
-      <a href="index.html" onclick="event.preventDefault(); playSoundCue('logo'); setTimeout(() => { window.location.href = 'index.html'; }, 180);" class="flex items-center gap-2 group flex-shrink-0 min-w-0">
-        <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-brand-500 to-brand-300 flex items-center justify-center text-black font-black text-xs shadow-lg shadow-brand-500/25 group-hover:scale-105 transition flex-shrink-0">
+      <a href="index.html" onclick="event.preventDefault(); playSoundCue('logo'); setTimeout(() => { window.location.href = 'index.html'; }, 180);" class="flex items-center gap-2.5 flex-shrink-0 min-w-0">
+        <div class="w-7 h-7 rounded-control bg-accent flex items-center justify-center text-ink-inverse flex-shrink-0">
           <i class="fa-solid fa-play text-[10px] ml-0.5"></i>
         </div>
-        <span class="text-base sm:text-xl font-heading font-black tracking-wider text-white truncate">WONDER<span class="text-brand-400">WATCH</span></span>
+        <span class="text-base sm:text-lg font-semibold tracking-display text-ink-primary truncate">WONDER<span class="text-accent">WATCH</span></span>
       </a>
 
       <div class="flex items-center gap-2 flex-shrink-0">
-        <button type="button" onclick="playSoundCue('click'); if(window.WWGuide) window.WWGuide.open('sources');" class="px-3 py-2 inline-flex items-center gap-1.5 bg-surface-900 hover:bg-surface-800 border border-zinc-800 hover:border-brand-500/50 text-zinc-300 hover:text-brand-400 rounded-xl text-xs font-semibold transition whitespace-nowrap" title="How WonderWatch Works">
-          <i class="fa-solid fa-circle-question text-brand-400 text-[11px]"></i>
+        <button type="button" onclick="playSoundCue('click'); if(window.WWGuide) window.WWGuide.open('sources');" class="pm-btn pm-btn-secondary py-2 px-3 text-xs" title="How WonderWatch Works">
+          <i class="fa-solid fa-circle-question text-accent text-[11px]"></i>
           <span class="hidden sm:inline">Guide</span>
         </button>
-        <button type="button" onclick="goBackSafely()" class="px-3.5 py-2 inline-flex items-center gap-2 bg-surface-900 hover:bg-surface-800 border border-zinc-800 hover:border-brand-500/50 text-zinc-200 hover:text-white rounded-xl text-xs font-semibold transition whitespace-nowrap">
+        <button type="button" onclick="goBackSafely()" class="pm-btn pm-btn-secondary py-2 px-3 text-xs">
           <i class="fa-solid fa-arrow-left text-[11px]"></i>
           <span>Back</span>
         </button>
@@ -184,81 +52,73 @@
   </header>
 
   <!-- Main Content -->
-  <main class="flex-1 max-w-4xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-9 space-y-4 sm:space-y-6 ww-fade-in">
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-6 ww-fade-in">
 
     <!-- Page Title -->
-    <div class="flex items-center justify-between gap-4 pb-4 border-b border-zinc-900">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-2xl bg-brand-500/15 border border-brand-500/35 text-brand-400 flex items-center justify-center text-base flex-shrink-0">
-          <i class="fa-solid fa-sliders"></i>
-        </div>
-        <div>
-          <h1 class="text-xl sm:text-2xl font-heading font-black text-white tracking-tight">Settings</h1>
-          <p class="text-xs text-zinc-400">Configure your personal anime vault, custom media servers, cinema player, and themes</p>
-        </div>
+    <div class="flex items-end justify-between gap-4 pb-5 border-b border-hairline">
+      <div class="space-y-1">
+        <span class="pm-mono-label text-accent">System / Preferences</span>
+        <h1 class="pm-display text-2xl sm:text-3xl text-ink-primary">Settings</h1>
+        <p class="text-xs sm:text-sm text-ink-secondary">Configure custom media servers, playback behavior, palettes, and local maintenance.</p>
       </div>
-      <span id="envBadge" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-heading font-extrabold uppercase tracking-wider bg-surface-900 border border-zinc-800 text-zinc-400">
+      <span id="envBadge" class="hidden sm:inline-flex pm-tag">
         <i class="fa-solid fa-globe text-[9px]"></i> Web
       </span>
     </div>
 
     <!-- 1. Media Sources / Custom Stream Settings (100% Client-Side localStorage) -->
-    <section class="bg-surface-900 border border-zinc-800/80 rounded-2xl sm:rounded-3xl p-3.5 sm:p-6 space-y-4">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-        <div>
-          <h2 class="text-sm sm:text-base font-heading font-black text-white flex items-center gap-2">
-            <i class="fa-solid fa-photo-film text-brand-400 text-xs"></i> Media Sources / Custom Stream Settings
-          </h2>
-          <p class="text-xs text-zinc-400 mt-0.5">Configure your own self-hosted media server templates (Jellyfin, Plex, local NAS). Local video files can also be opened directly on the player page.</p>
+    <section class="pm-panel p-4 sm:p-6 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-4 border-b border-hairline">
+        <div class="space-y-1">
+          <h2 class="pm-section-title text-base text-ink-primary">Media Sources &amp; Custom Stream Templates</h2>
+          <p class="text-xs text-ink-secondary">Connect self-hosted media servers (Jellyfin, Plex, local NAS). Local video files can also be attached directly in the player.</p>
         </div>
-        <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto flex-shrink-0">
-          <button type="button" onclick="playSoundCue('click'); if(window.WWFolderScanner) window.WWFolderScanner.open();" class="px-3 py-1.5 rounded-xl bg-brand-500/15 hover:bg-brand-500/25 border border-brand-500/40 text-[11px] font-bold text-brand-400 hover:text-brand-300 inline-flex items-center gap-1.5 transition">
+        <div class="flex flex-wrap items-center gap-2 self-start flex-shrink-0">
+          <button type="button" onclick="playSoundCue('click'); if(window.WWFolderScanner) window.WWFolderScanner.open();" class="pm-btn pm-btn-accent-subtle py-1.5 px-3 text-xs">
             <i class="fa-solid fa-folder-tree text-[10px]"></i> Import Folder
           </button>
           <input type="file" id="settingsImportSourcesInput" accept=".json,application/json" class="hidden" onchange="handleSettingsImportSources(event)">
-          <button type="button" onclick="triggerSettingsImportSources()" class="px-3 py-1.5 rounded-xl bg-surface-950 hover:bg-surface-850 border border-zinc-800 text-[11px] font-bold text-zinc-300 hover:text-white inline-flex items-center gap-1.5 transition">
-            <i class="fa-solid fa-file-import text-brand-400 text-[10px]"></i> Import JSON
+          <button type="button" onclick="triggerSettingsImportSources()" class="pm-btn pm-btn-secondary py-1.5 px-3 text-xs">
+            <i class="fa-solid fa-file-import text-accent text-[10px]"></i> Import JSON
           </button>
-          <button type="button" onclick="handleSettingsExportSources()" class="px-3 py-1.5 rounded-xl bg-surface-950 hover:bg-surface-850 border border-zinc-800 text-[11px] font-bold text-zinc-300 hover:text-white inline-flex items-center gap-1.5 transition">
-            <i class="fa-solid fa-file-export text-sky-400 text-[10px]"></i> Export JSON
+          <button type="button" onclick="handleSettingsExportSources()" class="pm-btn pm-btn-secondary py-1.5 px-3 text-xs">
+            <i class="fa-solid fa-file-export text-ink-secondary text-[10px]"></i> Export JSON
           </button>
         </div>
       </div>
 
-      <div class="rounded-2xl bg-surface-950/80 border border-zinc-800/90 px-3.5 py-2.5 flex items-start gap-2.5 text-[11px] text-zinc-400">
-        <i class="fa-solid fa-shield-halved text-brand-400 mt-0.5 flex-shrink-0"></i>
-        <span>Your custom URL templates are stored exclusively in this browser's <code class="text-brand-300">localStorage</code> and are never transmitted to or stored on any server or database.</span>
+      <div class="rounded-control bg-canvas border border-hairline px-3.5 py-2.5 flex items-start gap-2.5 text-xs text-ink-secondary">
+        <i class="fa-solid fa-shield-halved text-accent mt-0.5 flex-shrink-0"></i>
+        <span>Custom URL templates are stored exclusively in this browser's <code class="font-mono text-ink-primary">localStorage</code> and are never transmitted to any server or database.</span>
       </div>
 
       <!-- Saved Sources List -->
-      <div id="customSourcesList" class="space-y-2.5">
+      <div id="customSourcesList" class="space-y-2">
         <!-- Populated by JS -->
       </div>
 
       <!-- Add / Edit Form -->
-      <form id="settingsSourceForm" onsubmit="handleSettingsSourceSubmit(event)" class="rounded-2xl bg-surface-950 border border-zinc-800/90 p-4 space-y-3" novalidate>
-        <div class="flex items-center justify-between gap-2">
-          <h3 id="settingsSourceFormTitle" class="text-xs font-heading font-bold text-white flex items-center gap-1.5">
-            <i class="fa-solid fa-plus text-brand-400 text-[10px]"></i> Add Custom Media Source
+      <form id="settingsSourceForm" onsubmit="handleSettingsSourceSubmit(event)" class="rounded-card bg-canvas border border-hairline p-4 space-y-3.5" novalidate>
+        <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-hairline">
+          <h3 id="settingsSourceFormTitle" class="pm-mono-label text-ink-primary flex items-center gap-1.5">
+            <i class="fa-solid fa-plus text-accent text-[10px]"></i> Add Custom Media Source
           </h3>
-          <button type="button" id="settingsSourceCancelBtn" onclick="resetSettingsSourceForm()" class="hidden text-[11px] font-semibold text-zinc-400 hover:text-white transition">
+          <button type="button" id="settingsSourceCancelBtn" onclick="resetSettingsSourceForm()" class="hidden text-xs font-medium text-ink-secondary hover:text-ink-primary transition">
             Cancel Edit
           </button>
         </div>
 
         <input type="hidden" id="settingsSourceEditId" value="">
-        <div id="settingsSourceError" class="hidden text-[11px] text-red-400 bg-red-500/10 border border-red-500/30 px-3 py-2 rounded-xl font-medium"></div>
+        <div id="settingsSourceError" class="hidden text-xs text-semantic-danger bg-semantic-danger/10 border border-semantic-danger/30 px-3 py-2 rounded-control font-medium"></div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-          <div class="sm:col-span-2 space-y-1">
-            <label for="settingsSourceName" class="text-[11px] font-semibold text-zinc-300">Source Name</label>
-            <input type="text" id="settingsSourceName" maxlength="60" placeholder="e.g. My Home Jellyfin Server"
-              class="w-full bg-surface-900 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-brand-500">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2 space-y-1.5">
+            <label for="settingsSourceName" class="block pm-mono-label text-ink-secondary">Source Name</label>
+            <input type="text" id="settingsSourceName" maxlength="60" placeholder="e.g. My Home Jellyfin Server" class="pm-input text-xs">
           </div>
-          <div class="space-y-1">
-            <label for="settingsSourceMode" class="text-[11px] font-semibold text-zinc-300">Player Mode</label>
-            <select id="settingsSourceMode" onchange="updateSettingsSourcePreview()"
-              class="w-full bg-surface-900 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-zinc-100 focus:outline-none focus:border-brand-500">
+          <div class="space-y-1.5">
+            <label for="settingsSourceMode" class="block pm-mono-label text-ink-secondary">Player Mode</label>
+            <select id="settingsSourceMode" onchange="updateSettingsSourcePreview()" class="pm-select text-xs">
               <option value="auto">Auto Detect</option>
               <option value="video">HTML5 / HLS</option>
               <option value="iframe">Sandboxed Iframe</option>
@@ -266,103 +126,98 @@
           </div>
         </div>
 
-        <div class="space-y-1.5">
-          <label for="settingsSourceTemplate" class="text-[11px] font-semibold text-zinc-300">URL Template</label>
-          <input type="url" id="settingsSourceTemplate" oninput="updateSettingsSourcePreview()" placeholder="https://my-media-server.local/anime/{mal_id}/ep-{episode}.m3u8"
-            class="w-full bg-surface-900 border border-zinc-800 rounded-xl px-3 py-2 text-xs font-mono text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-brand-500">
+        <div class="space-y-2">
+          <label for="settingsSourceTemplate" class="block pm-mono-label text-ink-secondary">URL Template</label>
+          <input type="url" id="settingsSourceTemplate" oninput="updateSettingsSourcePreview()" placeholder="https://my-media-server.local/anime/{mal_id}/ep-{episode}.m3u8" class="pm-input font-mono text-xs">
           <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
-            <span class="text-[10px] text-zinc-500 font-semibold mr-0.5">Placeholders:</span>
-            <button type="button" onclick="insertSettingsPlaceholder('{anilist_id}')" class="px-2 py-0.5 rounded-lg bg-surface-850 hover:bg-brand-500/20 border border-zinc-800 hover:border-brand-500/40 text-[10px] font-mono text-brand-400 transition">{anilist_id}</button>
-            <button type="button" onclick="insertSettingsPlaceholder('{mal_id}')" class="px-2 py-0.5 rounded-lg bg-surface-850 hover:bg-brand-500/20 border border-zinc-800 hover:border-brand-500/40 text-[10px] font-mono text-brand-400 transition">{mal_id}</button>
-            <button type="button" onclick="insertSettingsPlaceholder('{title_slug}')" class="px-2 py-0.5 rounded-lg bg-surface-850 hover:bg-brand-500/20 border border-zinc-800 hover:border-brand-500/40 text-[10px] font-mono text-brand-400 transition">{title_slug}</button>
-            <button type="button" onclick="insertSettingsPlaceholder('{season}')" class="px-2 py-0.5 rounded-lg bg-surface-850 hover:bg-brand-500/20 border border-zinc-800 hover:border-brand-500/40 text-[10px] font-mono text-brand-400 transition">{season}</button>
-            <button type="button" onclick="insertSettingsPlaceholder('{season_padded}')" class="px-2 py-0.5 rounded-lg bg-surface-850 hover:bg-brand-500/20 border border-zinc-800 hover:border-brand-500/40 text-[10px] font-mono text-brand-400 transition">{season_padded}</button>
-            <button type="button" onclick="insertSettingsPlaceholder('{episode}')" class="px-2 py-0.5 rounded-lg bg-surface-850 hover:bg-brand-500/20 border border-zinc-800 hover:border-brand-500/40 text-[10px] font-mono text-brand-400 transition">{episode}</button>
-            <button type="button" onclick="insertSettingsPlaceholder('{episode_padded}')" class="px-2 py-0.5 rounded-lg bg-surface-850 hover:bg-brand-500/20 border border-zinc-800 hover:border-brand-500/40 text-[10px] font-mono text-brand-400 transition">{episode_padded}</button>
-            <button type="button" onclick="insertSettingsPlaceholder('{time}')" class="px-2 py-0.5 rounded-lg bg-surface-850 hover:bg-brand-500/20 border border-zinc-800 hover:border-brand-500/40 text-[10px] font-mono text-brand-400 transition">{time}</button>
-            <button type="button" onclick="insertSettingsPlaceholder('{audio}')" class="px-2 py-0.5 rounded-lg bg-surface-850 hover:bg-brand-500/20 border border-zinc-800 hover:border-brand-500/40 text-[10px] font-mono text-brand-400 transition">{audio}</button>
-            <button type="button" onclick="insertSettingsPlaceholder('{autoplay}')" class="px-2 py-0.5 rounded-lg bg-surface-850 hover:bg-brand-500/20 border border-zinc-800 hover:border-brand-500/40 text-[10px] font-mono text-brand-400 transition">{autoplay}</button>
-            <button type="button" onclick="insertSettingsPlaceholder('{color}')" class="px-2 py-0.5 rounded-lg bg-surface-850 hover:bg-brand-500/20 border border-zinc-800 hover:border-brand-500/40 text-[10px] font-mono text-brand-400 transition">{color}</button>
+            <span class="pm-mono-label text-ink-muted mr-1">Tokens:</span>
+            <button type="button" onclick="insertSettingsPlaceholder('{anilist_id}')" class="pm-tag hover:border-accent-border hover:text-accent cursor-pointer transition">{anilist_id}</button>
+            <button type="button" onclick="insertSettingsPlaceholder('{mal_id}')" class="pm-tag hover:border-accent-border hover:text-accent cursor-pointer transition">{mal_id}</button>
+            <button type="button" onclick="insertSettingsPlaceholder('{title_slug}')" class="pm-tag hover:border-accent-border hover:text-accent cursor-pointer transition">{title_slug}</button>
+            <button type="button" onclick="insertSettingsPlaceholder('{season}')" class="pm-tag hover:border-accent-border hover:text-accent cursor-pointer transition">{season}</button>
+            <button type="button" onclick="insertSettingsPlaceholder('{season_padded}')" class="pm-tag hover:border-accent-border hover:text-accent cursor-pointer transition">{season_padded}</button>
+            <button type="button" onclick="insertSettingsPlaceholder('{episode}')" class="pm-tag hover:border-accent-border hover:text-accent cursor-pointer transition">{episode}</button>
+            <button type="button" onclick="insertSettingsPlaceholder('{episode_padded}')" class="pm-tag hover:border-accent-border hover:text-accent cursor-pointer transition">{episode_padded}</button>
+            <button type="button" onclick="insertSettingsPlaceholder('{time}')" class="pm-tag hover:border-accent-border hover:text-accent cursor-pointer transition">{time}</button>
+            <button type="button" onclick="insertSettingsPlaceholder('{audio}')" class="pm-tag hover:border-accent-border hover:text-accent cursor-pointer transition">{audio}</button>
+            <button type="button" onclick="insertSettingsPlaceholder('{autoplay}')" class="pm-tag hover:border-accent-border hover:text-accent cursor-pointer transition">{autoplay}</button>
+            <button type="button" onclick="insertSettingsPlaceholder('{color}')" class="pm-tag hover:border-accent-border hover:text-accent cursor-pointer transition">{color}</button>
           </div>
         </div>
 
-        <div id="settingsSourcePreviewWrap" class="hidden rounded-xl bg-surface-900 border border-zinc-800/90 px-3 py-2 space-y-1">
-          <div class="flex items-center justify-between text-[10px]">
-            <span class="font-semibold text-zinc-400">Sample Resolved URL</span>
-            <span id="settingsSourcePreviewKind" class="font-bold uppercase text-brand-400"></span>
+        <div id="settingsSourcePreviewWrap" class="hidden rounded-control bg-surface-1 border border-hairline px-3 py-2.5 space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="pm-mono-label text-ink-muted">Sample Resolved URL</span>
+            <span id="settingsSourcePreviewKind" class="pm-mono-label text-accent"></span>
           </div>
-          <div id="settingsSourcePreviewUrl" class="text-[11px] font-mono text-zinc-200 break-all"></div>
+          <div id="settingsSourcePreviewUrl" class="text-[11px] font-mono text-ink-primary break-all"></div>
         </div>
 
         <div class="flex items-center justify-end pt-1">
-          <button type="submit" id="settingsSourceSubmitBtn" class="bg-brand-500 hover:bg-brand-400 text-black font-heading font-bold px-4 py-2 rounded-xl text-xs transition shadow-lg shadow-brand-500/20 inline-flex items-center gap-1.5">
-            <i class="fa-solid fa-check"></i> Save Source
+          <button type="submit" id="settingsSourceSubmitBtn" class="pm-btn pm-btn-primary">
+            <i class="fa-solid fa-check text-xs"></i> Save Source
           </button>
         </div>
       </form>
     </section>
 
     <!-- 2. Playback Quality of Life -->
-    <section class="bg-surface-900 border border-zinc-800/80 rounded-3xl p-4 sm:p-6 space-y-1 divide-y divide-zinc-800/70">
-      <div class="pb-3">
-        <h2 class="text-sm sm:text-base font-heading font-black text-white flex items-center gap-2">
-          <i class="fa-solid fa-circle-play text-brand-400 text-xs"></i> Playback
-        </h2>
+    <section class="pm-panel p-4 sm:p-6 divide-y divide-hairline">
+      <div class="pb-3.5">
+        <h2 class="pm-section-title text-base text-ink-primary">Playback</h2>
       </div>
 
       <!-- Auto-Next Episode -->
       <div class="py-3.5 flex items-center justify-between gap-4">
         <div class="min-w-0">
-          <div class="text-xs sm:text-sm font-bold text-white">Auto-Next Episode</div>
-          <div class="text-[11px] text-zinc-400">Automatically play the next episode when the current one ends</div>
+          <div class="text-sm font-medium text-ink-primary">Auto-Next Episode</div>
+          <div class="text-xs text-ink-secondary">Automatically play the next episode when the current one ends</div>
         </div>
-        <button type="button" role="switch" data-toggle="autoNext" onclick="toggleSetting('autoNext')" class="ww-switch" aria-checked="true" aria-label="Auto-Next Episode"></button>
+        <button type="button" role="switch" data-toggle="autoNext" onclick="toggleSetting('autoNext')" class="pm-switch" aria-checked="true" aria-label="Auto-Next Episode"></button>
       </div>
 
       <!-- Auto-Resume Playback -->
       <div class="py-3.5 flex items-center justify-between gap-4">
         <div class="min-w-0">
-          <div class="text-xs sm:text-sm font-bold text-white">Auto-Resume Timestamp</div>
-          <div class="text-[11px] text-zinc-400">Automatically jump back to where you left off</div>
+          <div class="text-sm font-medium text-ink-primary">Auto-Resume Timestamp</div>
+          <div class="text-xs text-ink-secondary">Automatically jump back to where you left off</div>
         </div>
-        <button type="button" role="switch" data-toggle="autoResume" onclick="toggleSetting('autoResume')" class="ww-switch" aria-checked="true" aria-label="Auto-Resume Timestamp"></button>
+        <button type="button" role="switch" data-toggle="autoResume" onclick="toggleSetting('autoResume')" class="pm-switch" aria-checked="true" aria-label="Auto-Resume Timestamp"></button>
       </div>
 
       <!-- Auto-Skip Opening & Ending -->
       <div class="py-3.5 flex items-center justify-between gap-4">
         <div class="min-w-0">
-          <div class="text-xs sm:text-sm font-bold text-white">Auto-Skip Opening &amp; Ending</div>
-          <div class="text-[11px] text-zinc-400">Automatically skip detected Opening and Ending segments (displays a skip button when disabled)</div>
+          <div class="text-sm font-medium text-ink-primary">Auto-Skip Opening &amp; Ending</div>
+          <div class="text-xs text-ink-secondary">Automatically skip detected Opening and Ending segments (displays a manual button when off)</div>
         </div>
-        <button type="button" role="switch" data-toggle="autoSkipOpEd" onclick="toggleSetting('autoSkipOpEd')" class="ww-switch" aria-checked="false" aria-label="Auto-Skip Opening and Ending"></button>
+        <button type="button" role="switch" data-toggle="autoSkipOpEd" onclick="toggleSetting('autoSkipOpEd')" class="pm-switch" aria-checked="false" aria-label="Auto-Skip Opening and Ending"></button>
       </div>
 
       <!-- Keep Fullscreen Across Episodes -->
       <div id="settingAutoFullscreenRow" class="py-3.5 flex items-center justify-between gap-4">
         <div class="min-w-0">
-          <div class="text-xs sm:text-sm font-bold text-white">Keep Fullscreen on Next Episode</div>
-          <div class="text-[11px] text-zinc-400">Stay in fullscreen automatically when switching episodes</div>
+          <div class="text-sm font-medium text-ink-primary">Keep Fullscreen on Next Episode</div>
+          <div class="text-xs text-ink-secondary">Stay in fullscreen automatically when switching episodes</div>
         </div>
-        <button type="button" role="switch" data-toggle="autoFullscreen" onclick="toggleSetting('autoFullscreen')" class="ww-switch" aria-checked="true" aria-label="Keep Fullscreen on Next Episode"></button>
+        <button type="button" role="switch" data-toggle="autoFullscreen" onclick="toggleSetting('autoFullscreen')" class="pm-switch" aria-checked="true" aria-label="Keep Fullscreen on Next Episode"></button>
       </div>
 
       <!-- Show Filler & Recap Badges -->
       <div class="py-3.5 flex items-center justify-between gap-4">
         <div class="min-w-0">
-          <div class="text-xs sm:text-sm font-bold text-white">Filler &amp; Recap Badges</div>
-          <div class="text-[11px] text-zinc-400">Highlight filler and recap episodes in the episode list</div>
+          <div class="text-sm font-medium text-ink-primary">Filler &amp; Recap Badges</div>
+          <div class="text-xs text-ink-secondary">Highlight filler and recap episodes in the episode list</div>
         </div>
-        <button type="button" role="switch" data-toggle="showFillerBadges" onclick="toggleSetting('showFillerBadges')" class="ww-switch" aria-checked="true" aria-label="Filler and Recap Badges"></button>
+        <button type="button" role="switch" data-toggle="showFillerBadges" onclick="toggleSetting('showFillerBadges')" class="pm-switch" aria-checked="true" aria-label="Filler and Recap Badges"></button>
       </div>
     </section>
 
-    <!-- 2.5 Special Themes -->
-    <section class="bg-surface-900 border border-zinc-800/80 rounded-3xl p-4 sm:p-6 space-y-4">
-      <div>
-        <h2 class="text-sm sm:text-base font-heading font-black text-white flex items-center gap-2">
-          <i class="fa-solid fa-palette text-brand-400 text-xs"></i> Special Themes
-        </h2>
-        <p class="text-xs text-zinc-400 mt-0.5">Personalize WonderWatch with custom accent and surface palettes.</p>
+    <!-- 2.5 Themes -->
+    <section class="pm-panel p-4 sm:p-6 space-y-4">
+      <div class="pb-3 border-b border-hairline">
+        <h2 class="pm-section-title text-base text-ink-primary">Color Palettes &amp; Themes</h2>
+        <p class="text-xs text-ink-secondary mt-0.5">Default uses Precision Matte (Lime &amp; Obsidian). Select another palette to swap surface and accent tokens.</p>
       </div>
       <div id="themeGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
         <!-- Populated by JS -->
@@ -370,95 +225,91 @@
     </section>
 
     <!-- 3. Interface & Experience -->
-    <section class="bg-surface-900 border border-zinc-800/80 rounded-3xl p-4 sm:p-6 space-y-1 divide-y divide-zinc-800/70">
-      <div class="pb-3">
-        <h2 class="text-sm sm:text-base font-heading font-black text-white flex items-center gap-2">
-          <i class="fa-solid fa-sparkles text-brand-400 text-xs"></i> Interface &amp; Experience
-        </h2>
+    <section class="pm-panel p-4 sm:p-6 divide-y divide-hairline">
+      <div class="pb-3.5">
+        <h2 class="pm-section-title text-base text-ink-primary">Interface &amp; Experience</h2>
       </div>
 
       <!-- Title Language -->
       <div class="py-3.5 flex items-center justify-between gap-4">
         <div class="min-w-0">
-          <div class="text-xs sm:text-sm font-bold text-white">Title Language</div>
-          <div class="text-[11px] text-zinc-400">Display English or Japanese Romaji anime titles</div>
+          <div class="text-sm font-medium text-ink-primary">Title Language</div>
+          <div class="text-xs text-ink-secondary">Display English or Japanese Romaji anime titles</div>
         </div>
-        <div class="inline-flex bg-surface-950 border border-zinc-800 p-1 rounded-xl flex-shrink-0">
-          <button type="button" data-seg="titleLanguage" data-val="english" onclick="setSetting('titleLanguage', 'english')" class="px-3 py-1 rounded-lg text-xs font-bold transition">English</button>
-          <button type="button" data-seg="titleLanguage" data-val="romaji" onclick="setSetting('titleLanguage', 'romaji')" class="px-3 py-1 rounded-lg text-xs font-bold transition">Romaji</button>
+        <div class="pm-tabs flex-shrink-0">
+          <button type="button" data-seg="titleLanguage" data-val="english" onclick="setSetting('titleLanguage', 'english')" class="pm-tab">English</button>
+          <button type="button" data-seg="titleLanguage" data-val="romaji" onclick="setSetting('titleLanguage', 'romaji')" class="pm-tab">Romaji</button>
         </div>
       </div>
 
       <!-- UI Sound Effects -->
       <div class="py-3.5 flex items-center justify-between gap-4">
         <div class="min-w-0">
-          <div class="text-xs sm:text-sm font-bold text-white">UI Sound Effects</div>
-          <div class="text-[11px] text-zinc-400">Play subtle audio cues on clicks, favourites, and navigation</div>
+          <div class="text-sm font-medium text-ink-primary">UI Sound Effects</div>
+          <div class="text-xs text-ink-secondary">Play subtle audio cues on clicks, favourites, and navigation</div>
         </div>
-        <button type="button" role="switch" data-toggle="soundCues" onclick="toggleSetting('soundCues')" class="ww-switch" aria-checked="true" aria-label="UI Sound Effects"></button>
+        <button type="button" role="switch" data-toggle="soundCues" onclick="toggleSetting('soundCues')" class="pm-switch" aria-checked="true" aria-label="UI Sound Effects"></button>
       </div>
 
       <!-- Typing Sounds -->
       <div class="py-3.5 flex items-center justify-between gap-4">
         <div class="min-w-0">
-          <div class="text-xs sm:text-sm font-bold text-white">Typing Sound Feedback</div>
-          <div class="text-[11px] text-zinc-400">Play soft mechanical key taps when typing in search boxes</div>
+          <div class="text-sm font-medium text-ink-primary">Typing Sound Feedback</div>
+          <div class="text-xs text-ink-secondary">Play soft mechanical key taps when typing in search boxes</div>
         </div>
-        <button type="button" role="switch" data-toggle="typingSounds" onclick="toggleSetting('typingSounds')" class="ww-switch" aria-checked="true" aria-label="Typing Sound Feedback"></button>
+        <button type="button" role="switch" data-toggle="typingSounds" onclick="toggleSetting('typingSounds')" class="pm-switch" aria-checked="true" aria-label="Typing Sound Feedback"></button>
       </div>
 
       <!-- Spotlight Auto-Rotate -->
       <div class="py-3.5 flex items-center justify-between gap-4">
         <div class="min-w-0">
-          <div class="text-xs sm:text-sm font-bold text-white">Auto-Rotate Spotlight Banner</div>
-          <div class="text-[11px] text-zinc-400">Automatically cycle featured anime on the home page</div>
+          <div class="text-sm font-medium text-ink-primary">Auto-Rotate Spotlight Banner</div>
+          <div class="text-xs text-ink-secondary">Automatically cycle featured anime on the home page</div>
         </div>
-        <button type="button" role="switch" data-toggle="spotlightAutoRotate" onclick="toggleSetting('spotlightAutoRotate')" class="ww-switch" aria-checked="true" aria-label="Auto-Rotate Spotlight Banner"></button>
+        <button type="button" role="switch" data-toggle="spotlightAutoRotate" onclick="toggleSetting('spotlightAutoRotate')" class="pm-switch" aria-checked="true" aria-label="Auto-Rotate Spotlight Banner"></button>
       </div>
 
       <!-- Reduced Motion -->
       <div class="py-3.5 flex items-center justify-between gap-4">
         <div class="min-w-0">
-          <div class="text-xs sm:text-sm font-bold text-white">Reduced Motion</div>
-          <div class="text-[11px] text-zinc-400">Minimize animations for a snappier, lower-power experience</div>
+          <div class="text-sm font-medium text-ink-primary">Reduced Motion</div>
+          <div class="text-xs text-ink-secondary">Disable transitions and animations for lower power consumption</div>
         </div>
-        <button type="button" role="switch" data-toggle="reducedMotion" onclick="toggleSetting('reducedMotion')" class="ww-switch" aria-checked="false" aria-label="Reduced Motion"></button>
+        <button type="button" role="switch" data-toggle="reducedMotion" onclick="toggleSetting('reducedMotion')" class="pm-switch" aria-checked="false" aria-label="Reduced Motion"></button>
       </div>
     </section>
 
     <!-- 4. App Updates (Client Only) -->
-    <section id="sectionAppUpdates" class="hidden bg-surface-900 border border-zinc-800/80 rounded-3xl p-4 sm:p-6 space-y-4">
+    <section id="sectionAppUpdates" class="hidden pm-panel p-4 sm:p-6 space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 class="text-sm sm:text-base font-heading font-black text-white flex items-center gap-2">
-            <i class="fa-solid fa-arrows-rotate text-brand-400 text-xs"></i> App &amp; Updates
-          </h2>
-          <p id="updateSubtitle" class="text-xs text-zinc-400 mt-0.5">Check for the latest WonderWatch Desktop &amp; Android releases.</p>
+          <h2 class="pm-section-title text-base text-ink-primary">App &amp; Updates</h2>
+          <p id="updateSubtitle" class="text-xs text-ink-secondary mt-0.5">Check for the latest WonderWatch Desktop &amp; Android releases.</p>
         </div>
-        <button type="button" id="settingsCheckUpdatesBtn" onclick="triggerUpdateCheck()" class="px-4 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-400 text-black font-heading font-bold text-xs transition shadow-lg shadow-brand-500/20 inline-flex items-center justify-center gap-2 flex-shrink-0">
-          <i id="settingsUpdateIcon" class="fa-solid fa-arrows-rotate"></i>
+        <button type="button" id="settingsCheckUpdatesBtn" onclick="triggerUpdateCheck()" class="pm-btn pm-btn-primary flex-shrink-0">
+          <i id="settingsUpdateIcon" class="fa-solid fa-arrows-rotate text-xs"></i>
           <span id="settingsUpdateBtnText">Check for Updates</span>
         </button>
       </div>
 
       <!-- Dynamic Update Status Panel -->
-      <div id="updateStatusBox" class="hidden rounded-2xl bg-surface-950 border border-zinc-800 p-4 space-y-3">
+      <div id="updateStatusBox" class="hidden rounded-control bg-canvas border border-hairline p-4 space-y-3">
         <div class="flex items-center justify-between gap-2">
-          <span id="updateStatusTitle" class="text-xs font-heading font-bold text-white">Checking for updates...</span>
-          <span id="updateVersionPill" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-surface-800 text-zinc-300 border border-zinc-700"></span>
+          <span id="updateStatusTitle" class="text-xs font-medium text-ink-primary">Checking for updates...</span>
+          <span id="updateVersionPill" class="pm-tag"></span>
         </div>
-        <p id="updateStatusDesc" class="text-[11px] text-zinc-400"></p>
+        <p id="updateStatusDesc" class="text-xs text-ink-secondary"></p>
         <div id="updateProgWrap" class="hidden space-y-1.5">
-          <div class="w-full h-1.5 rounded-full bg-surface-800 overflow-hidden">
-            <div id="updateProgBar" class="h-full bg-gradient-to-r from-brand-600 via-brand-500 to-brand-300 rounded-full transition-all duration-150" style="width: 0%"></div>
+          <div class="w-full h-1 rounded-tag bg-surface-2 overflow-hidden">
+            <div id="updateProgBar" class="h-full bg-accent transition-all duration-150" style="width: 0%"></div>
           </div>
-          <p id="updateProgText" class="text-[10px] text-zinc-400">0%</p>
+          <p id="updateProgText" class="font-mono text-[11px] text-ink-secondary tabular-nums">0%</p>
         </div>
         <div id="updateActionRow" class="hidden flex items-center gap-2 pt-1">
-          <button type="button" id="updateInstallBtn" onclick="startNativeUpdate()" class="px-4 py-2 rounded-xl bg-brand-500 hover:bg-brand-400 text-black font-heading font-bold text-xs transition">
+          <button type="button" id="updateInstallBtn" onclick="startNativeUpdate()" class="pm-btn pm-btn-primary">
             Download &amp; Install
           </button>
-          <a id="updateDownloadsLink" href="downloads.html" class="hidden px-4 py-2 rounded-xl bg-surface-800 hover:bg-surface-750 text-zinc-200 font-semibold text-xs border border-zinc-700 transition">
+          <a id="updateDownloadsLink" href="downloads.html" class="hidden pm-btn pm-btn-secondary">
             Open Downloads Page
           </a>
         </div>
@@ -466,31 +317,31 @@
     </section>
 
     <!-- 5. Data & Maintenance -->
-    <section class="bg-surface-900 border border-zinc-800/80 rounded-3xl p-4 sm:p-6 space-y-3">
-      <h2 class="text-sm sm:text-base font-heading font-black text-white flex items-center gap-2">
-        <i class="fa-solid fa-database text-brand-400 text-xs"></i> Data &amp; Maintenance
-      </h2>
+    <section class="pm-panel p-4 sm:p-6 space-y-4">
+      <div class="pb-3 border-b border-hairline">
+        <h2 class="pm-section-title text-base text-ink-primary">Data &amp; Maintenance</h2>
+      </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
-        <button type="button" onclick="clearCatalogCache()" class="p-3.5 rounded-2xl bg-surface-950 hover:bg-surface-850 border border-zinc-800 hover:border-zinc-700 text-left transition space-y-1">
-          <div class="text-xs font-bold text-white flex items-center gap-2">
-            <i class="fa-solid fa-broom text-amber-400"></i> Clear Catalog Cache
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <button type="button" onclick="clearCatalogCache()" class="p-4 rounded-control bg-canvas hover:bg-surface-2 border border-hairline hover:border-hairline-hover text-left transition space-y-1">
+          <div class="text-xs font-medium text-ink-primary flex items-center gap-2">
+            <i class="fa-solid fa-broom text-semantic-warning"></i> Clear Catalog Cache
           </div>
-          <div class="text-[11px] text-zinc-400">Refresh stuck or outdated anime lists</div>
+          <div class="text-xs text-ink-secondary">Refresh stuck or outdated anime lists</div>
         </button>
 
-        <button type="button" onclick="exportLocalBackup()" class="p-3.5 rounded-2xl bg-surface-950 hover:bg-surface-850 border border-zinc-800 hover:border-zinc-700 text-left transition space-y-1">
-          <div class="text-xs font-bold text-white flex items-center gap-2">
-            <i class="fa-solid fa-file-export text-sky-400"></i> Export Backup
+        <button type="button" onclick="exportLocalBackup()" class="p-4 rounded-control bg-canvas hover:bg-surface-2 border border-hairline hover:border-hairline-hover text-left transition space-y-1">
+          <div class="text-xs font-medium text-ink-primary flex items-center gap-2">
+            <i class="fa-solid fa-file-export text-accent"></i> Export Backup
           </div>
-          <div class="text-[11px] text-zinc-400">Save settings &amp; local library as JSON</div>
+          <div class="text-xs text-ink-secondary">Save settings &amp; local library as JSON</div>
         </button>
 
-        <button type="button" onclick="resetAllSettings()" class="p-3.5 rounded-2xl bg-surface-950 hover:bg-red-500/10 border border-zinc-800 hover:border-red-500/40 text-left transition space-y-1">
-          <div class="text-xs font-bold text-red-400 flex items-center gap-2">
+        <button type="button" onclick="resetAllSettings()" class="p-4 rounded-control bg-canvas hover:bg-semantic-danger/10 border border-hairline hover:border-semantic-danger/40 text-left transition space-y-1">
+          <div class="text-xs font-medium text-semantic-danger flex items-center gap-2">
             <i class="fa-solid fa-rotate-left"></i> Reset Settings
           </div>
-          <div class="text-[11px] text-zinc-400">Restore defaults (keeps library)</div>
+          <div class="text-xs text-ink-secondary">Restore defaults (keeps library)</div>
         </button>
       </div>
     </section>
@@ -530,6 +381,7 @@
 
     function saveSettings() {
       try { localStorage.setItem(LS_SETTINGS, JSON.stringify(settings)); } catch (_) {}
+      document.documentElement.setAttribute('data-reduced-motion', settings.reducedMotion ? 'true' : 'false');
     }
 
     // Sound cues
@@ -586,9 +438,9 @@
 
       if (!sources.length) {
         container.innerHTML = `
-          <div class="rounded-2xl bg-surface-950/70 border border-dashed border-zinc-800 px-4 py-6 text-center space-y-1">
-            <p class="text-xs font-bold text-zinc-300">No Custom Media Sources Configured</p>
-            <p class="text-[11px] text-zinc-500">Add a self-hosted server URL template below, or open local video files directly inside the player.</p>
+          <div class="rounded-control bg-canvas border border-hairline px-4 py-6 text-center space-y-1">
+            <p class="text-xs font-medium text-ink-primary">No Custom Media Sources Configured</p>
+            <p class="text-xs text-ink-muted">Add a self-hosted server URL template below, or attach local video files inside the player.</p>
           </div>
         `;
         return;
@@ -598,25 +450,25 @@
       container.innerHTML = sources.map(src => {
         const isActive = src.enabled && src.id === activeId;
         return `
-          <div class="rounded-2xl border p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition ${
-            isActive ? 'bg-brand-500/10 border-brand-500/55 shadow-lg shadow-brand-500/5' : 'bg-surface-950 border-zinc-800/90'
+          <div class="rounded-control border p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition ${
+            isActive ? 'bg-accent-tint border-accent-border' : 'bg-canvas border-hairline hover:border-hairline-hover'
           }">
             <div class="min-w-0 flex-1 space-y-1">
               <div class="flex items-center gap-2 flex-wrap">
-                <span class="text-xs sm:text-sm font-heading font-bold ${src.enabled ? 'text-white' : 'text-zinc-500 line-through'} truncate">${escapeHtml(src.name)}</span>
-                <span class="px-2 py-0.5 rounded-md bg-surface-850 border border-zinc-800 text-[9px] font-bold uppercase text-zinc-400">${escapeHtml(modeLabels[src.mode] || 'Auto Detect')}</span>
-                ${isActive ? '<span class="px-2 py-0.5 rounded-md bg-brand-500 text-black text-[9px] font-black uppercase">Active</span>' : ''}
+                <span class="text-xs sm:text-sm font-medium ${src.enabled ? 'text-ink-primary' : 'text-ink-muted line-through'} truncate">${escapeHtml(src.name)}</span>
+                <span class="pm-tag">${escapeHtml(modeLabels[src.mode] || 'Auto Detect')}</span>
+                ${isActive ? '<span class="pm-tag pm-tag-accent-solid">Active</span>' : ''}
               </div>
-              <div class="text-[11px] font-mono text-zinc-400 truncate">${escapeHtml(src.template)}</div>
+              <div class="text-[11px] font-mono text-ink-secondary truncate">${escapeHtml(src.template)}</div>
             </div>
             <div class="flex items-center gap-2 flex-shrink-0">
-              ${src.enabled && !isActive ? `<button type="button" onclick="setActiveCustomSource('${escapeHtml(src.id)}')" class="px-2.5 py-1.5 rounded-xl bg-brand-500/15 hover:bg-brand-500 text-brand-400 hover:text-black text-[11px] font-bold transition">Set Active</button>` : ''}
-              <button type="button" role="switch" aria-checked="${src.enabled ? 'true' : 'false'}" onclick="toggleCustomSource('${escapeHtml(src.id)}')" class="ww-switch" aria-label="Toggle ${escapeHtml(src.name)}"></button>
-              <button type="button" onclick="editCustomSource('${escapeHtml(src.id)}')" class="w-8 h-8 rounded-xl bg-surface-850 hover:bg-surface-800 border border-zinc-800 text-zinc-300 hover:text-white flex items-center justify-center text-xs transition" title="Edit">
-                <i class="fa-solid fa-pen"></i>
+              ${src.enabled && !isActive ? `<button type="button" onclick="setActiveCustomSource('${escapeHtml(src.id)}')" class="pm-btn pm-btn-accent-subtle py-1.5 px-2.5 text-[11px]">Set Active</button>` : ''}
+              <button type="button" role="switch" aria-checked="${src.enabled ? 'true' : 'false'}" onclick="toggleCustomSource('${escapeHtml(src.id)}')" class="pm-switch" aria-label="Toggle ${escapeHtml(src.name)}"></button>
+              <button type="button" onclick="editCustomSource('${escapeHtml(src.id)}')" class="pm-btn pm-btn-secondary w-8 h-8 p-0 text-xs" title="Edit">
+                <i class="fa-solid fa-pen text-[11px]"></i>
               </button>
-              <button type="button" onclick="deleteCustomSource('${escapeHtml(src.id)}')" class="w-8 h-8 rounded-xl bg-surface-850 hover:bg-red-500/20 border border-zinc-800 hover:border-red-500/40 text-zinc-400 hover:text-red-400 flex items-center justify-center text-xs transition" title="Delete">
-                <i class="fa-solid fa-trash-can"></i>
+              <button type="button" onclick="deleteCustomSource('${escapeHtml(src.id)}')" class="pm-btn pm-btn-danger w-8 h-8 p-0 text-xs" title="Delete">
+                <i class="fa-solid fa-trash-can text-[11px]"></i>
               </button>
             </div>
           </div>
@@ -629,8 +481,8 @@
       document.getElementById('settingsSourceName').value = '';
       document.getElementById('settingsSourceTemplate').value = '';
       document.getElementById('settingsSourceMode').value = 'auto';
-      document.getElementById('settingsSourceFormTitle').innerHTML = '<i class="fa-solid fa-plus text-brand-400 text-[10px]"></i> Add Custom Media Source';
-      document.getElementById('settingsSourceSubmitBtn').innerHTML = '<i class="fa-solid fa-check"></i> Save Source';
+      document.getElementById('settingsSourceFormTitle').innerHTML = '<i class="fa-solid fa-plus text-accent text-[10px]"></i> Add Custom Media Source';
+      document.getElementById('settingsSourceSubmitBtn').innerHTML = '<i class="fa-solid fa-check text-xs"></i> Save Source';
       document.getElementById('settingsSourceCancelBtn').classList.add('hidden');
       const errEl = document.getElementById('settingsSourceError');
       errEl.classList.add('hidden');
@@ -673,18 +525,18 @@
         time: 120,
         audio: 'sub',
         autoplay: 1,
-        color: '3BFF53'
+        color: 'B4F030'
       });
       wrap.classList.remove('hidden');
       if (sample.url) {
         const kind = api.detectPlaybackKind(sample.url, modeEl ? modeEl.value : 'auto');
         const kindMap = { hls: 'HLS (.m3u8)', video: 'HTML5 Video', iframe: 'Sandboxed Iframe' };
         kindEl.innerText = kindMap[kind] || kind;
-        kindEl.className = 'font-bold uppercase text-brand-400';
+        kindEl.className = 'pm-mono-label text-accent';
         urlEl.innerText = sample.url;
       } else {
         kindEl.innerText = 'Invalid';
-        kindEl.className = 'font-bold uppercase text-red-400';
+        kindEl.className = 'pm-mono-label text-semantic-danger';
         urlEl.innerText = sample.error || 'Enter a valid http:// or https:// template';
       }
     }
@@ -714,7 +566,7 @@
       }
       resetSettingsSourceForm();
       renderCustomSources();
-      showToast(`<i class="fa-solid fa-check text-brand-400"></i> ${editId ? 'Media source updated' : 'Media source saved to localStorage'}`);
+      showToast(`<i class="fa-solid fa-check text-accent"></i> ${editId ? 'Media source updated' : 'Media source saved to localStorage'}`);
     }
 
     function setActiveCustomSource(id) {
@@ -723,7 +575,7 @@
       playSoundCue('click');
       api.setActiveSourceId(id);
       renderCustomSources();
-      showToast('<i class="fa-solid fa-circle-check text-brand-400"></i> Active media source updated');
+      showToast('<i class="fa-solid fa-circle-check text-accent"></i> Active media source updated');
     }
 
     function toggleCustomSource(id) {
@@ -732,7 +584,7 @@
       playSoundCue('click');
       api.toggleSource(id);
       renderCustomSources();
-      showToast('<i class="fa-solid fa-check text-brand-400"></i> Media source updated');
+      showToast('<i class="fa-solid fa-check text-accent"></i> Media source updated');
     }
 
     function editCustomSource(id) {
@@ -745,8 +597,8 @@
       document.getElementById('settingsSourceName').value = src.name;
       document.getElementById('settingsSourceTemplate').value = src.template;
       document.getElementById('settingsSourceMode').value = src.mode || 'auto';
-      document.getElementById('settingsSourceFormTitle').innerHTML = '<i class="fa-solid fa-pen text-brand-400 text-[10px]"></i> Edit Media Source';
-      document.getElementById('settingsSourceSubmitBtn').innerHTML = '<i class="fa-solid fa-check"></i> Update Source';
+      document.getElementById('settingsSourceFormTitle').innerHTML = '<i class="fa-solid fa-pen text-accent text-[10px]"></i> Edit Media Source';
+      document.getElementById('settingsSourceSubmitBtn').innerHTML = '<i class="fa-solid fa-check text-xs"></i> Update Source';
       document.getElementById('settingsSourceCancelBtn').classList.remove('hidden');
       document.getElementById('settingsSourceError').classList.add('hidden');
       updateSettingsSourcePreview();
@@ -768,13 +620,13 @@
         const text = await file.text();
         const res = window.WWMediaSources.importSourcesJson(text);
         if (!res.ok) {
-          showToast(`<i class="fa-solid fa-triangle-exclamation text-amber-400"></i> ${escapeHtml(res.error || 'Import failed')}`);
+          showToast(`<i class="fa-solid fa-triangle-exclamation text-semantic-warning"></i> ${escapeHtml(res.error || 'Import failed')}`);
           return;
         }
         renderCustomSources();
-        showToast(`<i class="fa-solid fa-file-import text-brand-400"></i> Imported ${res.added} ${res.added === 1 ? 'source' : 'sources'}${res.skipped ? ` (${res.skipped} skipped)` : ''}`);
+        showToast(`<i class="fa-solid fa-file-import text-accent"></i> Imported ${res.added} ${res.added === 1 ? 'source' : 'sources'}${res.skipped ? ` (${res.skipped} skipped)` : ''}`);
       } catch (_) {
-        showToast('<i class="fa-solid fa-triangle-exclamation text-amber-400"></i> Could not read JSON file');
+        showToast('<i class="fa-solid fa-triangle-exclamation text-semantic-warning"></i> Could not read JSON file');
       }
     }
 
@@ -782,7 +634,7 @@
       if (!window.WWMediaSources) return;
       const list = window.WWMediaSources.getSources();
       if (!list.length) {
-        showToast('<i class="fa-solid fa-circle-info text-zinc-400"></i> No custom sources to export yet');
+        showToast('<i class="fa-solid fa-circle-info text-ink-secondary"></i> No custom sources to export yet');
         return;
       }
       playSoundCue('click');
@@ -795,7 +647,7 @@
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
-      showToast('<i class="fa-solid fa-file-export text-brand-400"></i> Exported custom sources JSON');
+      showToast('<i class="fa-solid fa-file-export text-accent"></i> Exported custom sources JSON');
     }
 
     function deleteCustomSource(id) {
@@ -807,7 +659,7 @@
         resetSettingsSourceForm();
       }
       renderCustomSources();
-      showToast('<i class="fa-solid fa-trash-can text-zinc-400"></i> Media source removed');
+      showToast('<i class="fa-solid fa-trash-can text-ink-secondary"></i> Media source removed');
     }
 
     function renderThemes() {
@@ -818,22 +670,21 @@
         const t = window.WW_THEMES[id];
         const active = activeId === id;
         return `
-          <button type="button" onclick="setTheme('${id}')" class="p-3 rounded-2xl border text-left transition flex items-center gap-3 ${
+          <button type="button" onclick="setTheme('${id}')" class="p-3 rounded-control border text-left transition flex items-center gap-3 ${
             active
-              ? 'bg-brand-500/12 border-brand-500/60 shadow-lg shadow-brand-500/10'
-              : 'bg-surface-950 hover:bg-surface-850 border-zinc-800 hover:border-zinc-700'
+              ? 'bg-accent-tint border-accent-border'
+              : 'bg-canvas hover:bg-surface-2 border-hairline hover:border-hairline-hover'
           }">
-            <div class="w-8 h-8 rounded-xl flex-shrink-0 border border-white/15 flex items-center justify-center shadow-inner" style="background: linear-gradient(135deg, ${t.bg} 45%, ${t.b500} 100%);">
-              ${active
-                ? '<i class="fa-solid fa-check text-[10px] text-black bg-white/90 rounded-full w-4 h-4 flex items-center justify-center"></i>'
-                : (t.limited ? '<i class="fa-solid fa-snowflake text-[11px] text-white/90"></i>' : '')}
+            <div class="w-8 h-8 rounded-tag flex-shrink-0 border border-hairline-hover overflow-hidden grid grid-cols-2" aria-hidden="true">
+              <span style="background-color: ${t.bg};"></span>
+              <span style="background-color: ${t.b500};"></span>
             </div>
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-1.5">
-                <span class="text-xs font-heading font-bold text-white truncate">${t.name}</span>
-                ${t.limited ? '<span class="px-1.5 py-0.5 rounded-md text-[8px] font-heading font-black uppercase tracking-wider bg-amber-400/20 text-amber-300 border border-amber-400/40 flex-shrink-0">Limited</span>' : ''}
+                <span class="text-xs font-medium text-ink-primary truncate">${escapeHtml(t.name)}</span>
+                ${t.limited ? '<span class="pm-tag pm-tag-warning text-[9px] px-1 py-0 flex-shrink-0">Limited</span>' : ''}
               </div>
-              <div class="text-[10px] text-zinc-400 truncate">${t.interactive ? 'Interactive FX' : (id === 'wonder' ? 'Default' : 'Special')}</div>
+              <div class="pm-mono-label text-[10px] ${active ? 'text-accent' : 'text-ink-muted'} mt-0.5">${active ? 'Active' : (t.interactive ? 'Interactive FX' : (id === 'wonder' ? 'Default' : 'Palette'))}</div>
             </div>
           </button>
         `;
@@ -849,7 +700,7 @@
       playSoundCue('click');
       renderThemes();
       const t = window.WW_THEMES && window.WW_THEMES[id];
-      showToast(`<i class="fa-solid fa-palette text-brand-400"></i> Theme set to ${t ? t.name : id}`);
+      showToast(`<i class="fa-solid fa-palette text-accent"></i> Theme set to ${t ? t.name : id}`);
     }
 
     function renderControls() {
@@ -865,9 +716,8 @@
         const key = btn.getAttribute('data-seg');
         const val = btn.getAttribute('data-val');
         const active = settings[key] === val;
-        btn.className = active
-          ? 'px-3 py-1 rounded-lg text-xs font-bold transition bg-brand-500 text-black'
-          : 'px-3 py-1 rounded-lg text-xs font-bold transition text-zinc-400 hover:text-white';
+        btn.className = active ? 'pm-tab is-active' : 'pm-tab';
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
       });
     }
 
@@ -876,7 +726,7 @@
       saveSettings();
       playSoundCue('click');
       renderControls();
-      showToast('<i class="fa-solid fa-check text-brand-400"></i> Preference saved');
+      showToast('<i class="fa-solid fa-check text-accent"></i> Preference saved');
     }
 
     function toggleSetting(key) {
@@ -884,7 +734,7 @@
       saveSettings();
       playSoundCue('click');
       renderControls();
-      showToast('<i class="fa-solid fa-check text-brand-400"></i> Preference saved');
+      showToast('<i class="fa-solid fa-check text-accent"></i> Preference saved');
     }
 
     // Native & Web Update Checker
@@ -899,8 +749,8 @@
         document.getElementById('sectionAppUpdates')?.classList.remove('hidden');
         if (badge) {
           badge.innerHTML = isDesktopClient
-            ? '<i class="fa-brands fa-windows text-brand-400 text-[10px]"></i> Desktop Client'
-            : '<i class="fa-brands fa-android text-brand-400 text-[10px]"></i> Android Client';
+            ? '<i class="fa-brands fa-windows text-accent text-[10px]"></i> Desktop Client'
+            : '<i class="fa-brands fa-android text-accent text-[10px]"></i> Android Client';
         }
       } else if (badge) {
         badge.classList.add('hidden');
@@ -927,7 +777,7 @@
       pill.innerText = latVer ? (curVer ? `${curVer} → ${latVer}` : latVer) : (curVer || 'Checking');
 
       const st = payload.state || 'checking';
-      if (icon) icon.className = st === 'checking' ? 'fa-solid fa-arrows-rotate fa-spin' : 'fa-solid fa-arrows-rotate';
+      if (icon) icon.className = st === 'checking' ? 'fa-solid fa-arrows-rotate fa-spin text-xs' : 'fa-solid fa-arrows-rotate text-xs';
 
       progWrap.classList.add('hidden');
       actionRow.classList.add('hidden');
@@ -942,12 +792,12 @@
         desc.innerText = payload.message || 'A newer version of WonderWatch is ready to install.';
         actionRow.classList.remove('hidden');
       } else if (st === 'uptodate' || st === 'up_to_date') {
-        title.innerText = "You're up to date!";
+        title.innerText = 'Up to date';
         desc.innerText = payload.message || `WonderWatch ${curVer} is the latest version.`;
       } else if (st === 'downloading') {
         const pct = Math.max(0, Math.min(100, Math.round(Number(payload.progress) || 0)));
         title.innerText = 'Downloading update...';
-        desc.innerText = 'Please keep the app open while the update downloads.';
+        desc.innerText = 'Keep the application open while the update downloads.';
         progWrap.classList.remove('hidden');
         progBar.style.width = `${pct}%`;
         progText.innerText = `${pct}%`;
@@ -998,7 +848,7 @@
       const icon = document.getElementById('settingsUpdateIcon');
 
       box.classList.remove('hidden');
-      if (icon) icon.className = 'fa-solid fa-arrows-rotate fa-spin';
+      if (icon) icon.className = 'fa-solid fa-arrows-rotate fa-spin text-xs';
       title.innerText = 'Checking latest versions...';
       desc.innerText = 'Fetching WonderWatch release info...';
       pill.innerText = 'Web';
@@ -1011,7 +861,7 @@
         const dVer = data?.desktop?.version ? `v${data.desktop.version}` : '—';
         const aVer = data?.android?.version ? `v${data.android.version}` : '—';
         title.innerText = `Web App ${wVer}`;
-        desc.innerText = `Web: ${wVer} • Desktop: ${dVer} • Android: ${aVer}`;
+        desc.innerText = `Web: ${wVer} · Desktop: ${dVer} · Android: ${aVer}`;
         pill.innerText = `Web ${wVer}`;
         installBtn.classList.add('hidden');
         dlLink.classList.remove('hidden');
@@ -1020,7 +870,7 @@
         title.innerText = 'Could Not Check Versions';
         desc.innerText = 'Unable to load version.json right now.';
       } finally {
-        if (icon) icon.className = 'fa-solid fa-arrows-rotate';
+        if (icon) icon.className = 'fa-solid fa-arrows-rotate text-xs';
       }
     }
 
@@ -1036,7 +886,7 @@
           }
         }
       } catch (_) {}
-      showToast(`<i class="fa-solid fa-broom text-brand-400"></i> Cleared ${count} cached catalog ${count === 1 ? 'entry' : 'entries'}`);
+      showToast(`<i class="fa-solid fa-broom text-accent"></i> Cleared ${count} cached catalog ${count === 1 ? 'entry' : 'entries'}`);
     }
 
     function exportLocalBackup() {
@@ -1058,9 +908,9 @@
         a.click();
         a.remove();
         URL.revokeObjectURL(url);
-        showToast('<i class="fa-solid fa-file-export text-brand-400"></i> Backup downloaded');
+        showToast('<i class="fa-solid fa-file-export text-accent"></i> Backup downloaded');
       } catch (_) {
-        showToast('<i class="fa-solid fa-triangle-exclamation text-amber-400"></i> Could not export backup');
+        showToast('<i class="fa-solid fa-triangle-exclamation text-semantic-warning"></i> Could not export backup');
       }
     }
 
@@ -1072,7 +922,7 @@
       }
       playSoundCue('click');
       renderControls();
-      showToast('<i class="fa-solid fa-rotate-left text-brand-400"></i> Settings restored to defaults');
+      showToast('<i class="fa-solid fa-rotate-left text-accent"></i> Settings restored to defaults');
     }
 
     renderControls();

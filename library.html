@@ -3,17 +3,19 @@
 <head>
   <link rel="icon" type="image/x-icon" href="./favicon.ico">
   <link rel="icon" type="image/png" sizes="128x128" href="./favicon.png">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='100%25' x2='100%25' y2='0%25'%3E%3Cstop offset='0%25' stop-color='%2322cc37'/%3E%3Cstop offset='55%25' stop-color='%233BFF53'/%3E%3Cstop offset='100%25' stop-color='%239effab'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='2' y='2' width='96' height='96' rx='26' fill='url(%23g)'/%3E%3Cpath d='M38 30 L72 50 L38 70 Z' fill='%23080a0c' stroke='%23080a0c' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='2' y='2' width='96' height='96' rx='14' fill='%23B4F030'/%3E%3Cpath d='M38 30 L72 50 L38 70 Z' fill='%230C0D0C' stroke='%230C0D0C' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="apple-touch-icon" href="./favicon.png">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>My Anime Vault | WonderWatch</title>
-  <!-- Google Fonts: Plus Jakarta Sans & Outfit -->
+  <!-- Google Fonts: Instrument Sans & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <!-- Tailwind CSS CDN -->
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS CDN & Centralized Precision Matte Tokens -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="./tailwind.config.js"></script>
+  <link rel="stylesheet" href="./design-tokens.css">
   <script src="./theme.js"></script>
   <script src="./local-vault.js"></script>
   <script src="./folder-scanner.js"></script>
@@ -23,173 +25,29 @@
   <script src="https://www.gstatic.com/firebasejs/11.3.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/11.3.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/11.3.0/firebase-firestore-compat.js"></script>
-
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-            heading: ['"Outfit"', 'sans-serif'],
-          },
-          colors: {
-            brand: {
-              300: '#9effab',
-              400: '#6aff7f',
-              500: '#3BFF53',
-              600: '#22cc37',
-            },
-            surface: {
-              750: '#20222a',
-              800: '#171821',
-              850: '#111218',
-              900: '#0b0c10',
-              950: '#050608',
-            }
-          }
-        }
-      }
-    }
-  </script>
-  <style>
-    *, *::before, *::after {
-      -webkit-user-select: none;
-      -moz-user-select: none;
-      -ms-user-select: none;
-      user-select: none;
-      -webkit-touch-callout: none;
-    }
-    input, textarea, [contenteditable="true"] {
-      -webkit-user-select: text;
-      -moz-user-select: text;
-      -ms-user-select: text;
-      user-select: text;
-      -webkit-touch-callout: default;
-    }
-    html {
-      background-color: #050608;
-      -webkit-tap-highlight-color: transparent;
-      overscroll-behavior-y: contain;
-    }
-    body {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      background-color: #050608;
-      -webkit-overflow-scrolling: touch;
-      touch-action: manipulation;
-    }
-    .ww-sticky-header {
-      background: rgba(5, 6, 8, 0.96);
-      box-shadow: 0 -240px 0 0 rgba(5, 6, 8, 0.98);
-      transform: translateZ(0);
-    }
-    @media (hover: none) {
-      .ww-sticky-header {
-        backdrop-filter: none !important;
-        -webkit-backdrop-filter: none !important;
-        background: #050608 !important;
-      }
-    }
-    ::-webkit-scrollbar { width: 8px; height: 8px; }
-    ::-webkit-scrollbar-track { background: #050608; }
-    ::-webkit-scrollbar-thumb { background: #1c1d27; border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #2c2e3d; }
-
-    .ww-skeleton {
-      position: relative;
-      overflow: hidden;
-      background: #14151c;
-    }
-    .ww-skeleton::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      transform: translateX(-100%);
-      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.055), transparent);
-      animation: ww-shimmer 1.4s infinite;
-    }
-    @keyframes ww-shimmer {
-      100% { transform: translateX(100%); }
-    }
-
-    .ww-toast {
-      position: fixed;
-      bottom: max(1.25rem, env(safe-area-inset-bottom));
-      left: 50%;
-      transform: translateX(-50%) translateY(120%) scale(0.95);
-      background: rgba(17, 18, 24, 0.95);
-      border: 1px solid rgba(59, 255, 83, 0.3);
-      color: #f4f4f5;
-      padding: 0.7rem 1.15rem;
-      border-radius: 1rem;
-      font-size: 0.8rem;
-      font-weight: 600;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
-      backdrop-filter: blur(18px);
-      z-index: 120;
-      opacity: 0;
-      pointer-events: none;
-      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
-      display: flex;
-      align-items: center;
-      gap: 0.55rem;
-      max-width: calc(100vw - 2rem);
-    }
-    .ww-toast.show {
-      transform: translateX(-50%) translateY(0) scale(1);
-      opacity: 1;
-    }
-    @keyframes wwFadeUp {
-      from { opacity: 0; transform: translate3d(0, 12px, 0); }
-      to { opacity: 1; transform: translate3d(0, 0, 0); }
-    }
-    .ww-fade-in {
-      animation: wwFadeUp 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
-    }
-    @media (hover: none), (pointer: coarse) {
-      .group:hover img,
-      .group:hover [class*="group-hover:scale-"],
-      [class*="hover:scale-"]:hover {
-        transform: none !important;
-      }
-      [class*="hover:"]:hover {
-        transition: none !important;
-      }
-    }
-    html, body {
-      overflow-x: clip;
-      -webkit-tap-highlight-color: transparent;
-    }
-    button, a, [role="button"] {
-      touch-action: manipulation;
-    }
-  </style>
 </head>
-<body class="bg-surface-950 text-zinc-100 min-h-screen flex flex-col font-sans selection:bg-brand-500 selection:text-black">
+<body class="bg-canvas text-ink-primary min-h-screen flex flex-col font-sans">
 
   <!-- Toast -->
   <div id="toastNotif" class="ww-toast"></div>
 
-  <!-- Prominent Clear All Confirmation Modal (for Continue Watching, Watch Later, & My Favourites) -->
-  <div id="clearListModal" onpointerdown="this._bdDown=(event.target===this)" onclick="if(event.target===this && this._bdDown) closeClearListModal(); this._bdDown=false;" class="fixed inset-0 bg-black/85 backdrop-blur-md z-[80] hidden items-center justify-center p-4">
-    <div class="relative w-full max-w-md bg-surface-900 border-2 border-red-500/40 rounded-3xl p-5 sm:p-8 shadow-2xl shadow-red-950/50 space-y-4 sm:space-y-5 text-center ring-1 ring-red-500/20">
-      <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-red-500/15 border border-red-500/40 text-red-400 flex items-center justify-center mx-auto text-xl sm:text-2xl shadow-lg shadow-red-500/20">
-        <i class="fa-solid fa-triangle-exclamation"></i>
-      </div>
-      <div class="space-y-1.5 sm:space-y-2">
-        <span class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-[10px] font-heading font-extrabold uppercase tracking-wider bg-red-500/15 border border-red-500/35 text-red-400">
+  <!-- Clear All Confirmation Modal -->
+  <div id="clearListModal" onpointerdown="this._bdDown=(event.target===this)" onclick="if(event.target===this && this._bdDown) closeClearListModal(); this._bdDown=false;" class="fixed inset-0 pm-scrim z-[80] hidden items-center justify-center p-4">
+    <div class="ww-modal-card pm-modal border-semantic-danger/40 relative w-full max-w-md p-6 space-y-5">
+      <div class="space-y-2">
+        <span class="pm-tag pm-tag-danger">
           <i class="fa-solid fa-trash-can text-[9px]"></i> Irreversible Action
         </span>
-        <h3 id="clearModalTitle" class="text-lg sm:text-xl font-heading font-black text-white">Clear All Items?</h3>
-        <p id="clearModalDesc" class="text-xs sm:text-sm text-zinc-300 leading-relaxed">
+        <h3 id="clearModalTitle" class="pm-display text-xl text-ink-primary">Clear All Items?</h3>
+        <p id="clearModalDesc" class="text-sm text-ink-secondary leading-body">
           This will permanently delete all saved items in this list from this device and your cloud account.
         </p>
       </div>
-      <div class="pt-1 sm:pt-2 flex items-center gap-2.5 sm:gap-3">
-        <button type="button" onclick="closeClearListModal()" class="flex-1 bg-surface-800 hover:bg-surface-750 text-zinc-200 hover:text-white font-semibold py-2.5 sm:py-3 px-4 rounded-xl text-xs sm:text-sm transition border border-zinc-700/70">
+      <div class="pt-3 border-t border-hairline flex items-center justify-end gap-2.5">
+        <button type="button" onclick="closeClearListModal()" class="pm-btn pm-btn-secondary">
           Cancel
         </button>
-        <button type="button" id="clearModalConfirmBtn" onclick="confirmClearActiveList()" class="flex-1 bg-red-500 hover:bg-red-400 text-white font-heading font-bold py-2.5 sm:py-3 px-4 rounded-xl text-xs sm:text-sm transition shadow-lg shadow-red-500/30 flex items-center justify-center gap-2">
+        <button type="button" id="clearModalConfirmBtn" onclick="confirmClearActiveList()" class="pm-btn pm-btn-danger-solid">
           <i class="fa-solid fa-trash-can text-xs"></i> Yes, Clear All
         </button>
       </div>
@@ -197,22 +55,22 @@
   </div>
 
   <!-- Header -->
-  <header class="ww-sticky-header border-b border-zinc-900/90 backdrop-blur-md sticky top-0 z-50 px-3 sm:px-8 py-2.5 sm:py-3 w-full">
-    <div class="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-3 w-full">
-      <a href="index.html" onclick="event.preventDefault(); playSoundCue('logo'); setTimeout(() => { window.location.href = 'index.html'; }, 220);" class="flex items-center gap-2 group flex-shrink-0 min-w-0">
-        <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-brand-500 to-brand-300 flex items-center justify-center text-black font-black text-xs shadow-lg shadow-brand-500/25 group-hover:scale-105 transition flex-shrink-0">
+  <header class="pm-header px-4 sm:px-8 py-3 w-full">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-3 w-full">
+      <a href="index.html" onclick="event.preventDefault(); playSoundCue('logo'); setTimeout(() => { window.location.href = 'index.html'; }, 220);" class="flex items-center gap-2.5 flex-shrink-0 min-w-0">
+        <div class="w-7 h-7 rounded-control bg-accent flex items-center justify-center text-ink-inverse flex-shrink-0">
           <i class="fa-solid fa-play text-[10px] ml-0.5"></i>
         </div>
-        <span class="text-base sm:text-xl font-heading font-black tracking-wider text-white truncate">WONDER<span class="text-brand-400">WATCH</span></span>
+        <span class="text-base sm:text-lg font-semibold tracking-display text-ink-primary truncate">WONDER<span class="text-accent">WATCH</span></span>
       </a>
 
       <div class="flex items-center gap-2 flex-shrink-0">
-        <button type="button" onclick="playSoundCue('click'); if(window.WWFolderScanner) window.WWFolderScanner.open({ onImported: () => { if(typeof loadAllLocal==='function') loadAllLocal(); if(typeof refreshVaultStats==='function') refreshVaultStats(); if(typeof renderActiveTab==='function') renderActiveTab(); } });" class="h-8 sm:h-auto px-2.5 sm:px-3.5 sm:py-2 inline-flex items-center justify-center gap-1.5 bg-brand-500/15 hover:bg-brand-500/25 border border-brand-500/40 text-brand-400 hover:text-brand-300 rounded-xl text-xs font-heading font-bold transition whitespace-nowrap" title="Import Anime Folder">
-          <i class="fa-solid fa-folder-tree text-xs sm:text-[11px]"></i>
+        <button type="button" onclick="playSoundCue('click'); if(window.WWFolderScanner) window.WWFolderScanner.open({ onImported: () => { if(typeof loadAllLocal==='function') loadAllLocal(); if(typeof refreshVaultStats==='function') refreshVaultStats(); if(typeof renderActiveTab==='function') renderActiveTab(); } });" class="pm-btn pm-btn-accent-subtle py-2 px-3 text-xs" title="Import Anime Folder">
+          <i class="fa-solid fa-folder-tree text-[11px]"></i>
           <span>Import Folder</span>
         </button>
-        <button type="button" onclick="goBackSafely()" class="w-8 h-8 sm:w-auto p-0 sm:px-3.5 sm:py-2 inline-flex items-center justify-center sm:justify-start gap-2 bg-surface-900 hover:bg-surface-800 border border-zinc-800 hover:border-brand-500/50 text-zinc-200 hover:text-white rounded-xl text-xs font-semibold transition whitespace-nowrap" title="Back">
-          <i class="fa-solid fa-arrow-left text-xs sm:text-[11px]"></i>
+        <button type="button" onclick="goBackSafely()" class="pm-btn pm-btn-secondary py-2 px-3 text-xs" title="Back">
+          <i class="fa-solid fa-arrow-left text-[11px]"></i>
           <span class="hidden sm:inline">Back</span>
         </button>
       </div>
@@ -220,64 +78,63 @@
   </header>
 
   <!-- Main Content -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-9 space-y-5 sm:space-y-6 ww-fade-in">
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-6 ww-fade-in">
     <!-- Top Title, Tabs & Filter Bar -->
-    <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 sm:gap-5 pb-4 border-b border-zinc-900">
-      <div class="space-y-3 w-full lg:w-auto">
-        <div class="flex items-center gap-2.5 sm:gap-3">
-          <div id="libraryAccentBar" class="w-2 sm:w-2.5 h-6 sm:h-8 bg-brand-400 rounded-full flex-shrink-0"></div>
-          <div class="min-w-0">
-            <h1 id="libraryHeading" class="text-xl sm:text-3xl font-heading font-black tracking-tight text-white flex items-center gap-2 sm:gap-2.5">
-              <i id="libraryHeadingIcon" class="fa-solid fa-clock-rotate-left text-brand-400 text-base sm:text-xl"></i>
-              <span id="libraryHeadingText" class="truncate">Continue Watching</span>
-            </h1>
-            <p id="librarySubtitle" class="text-[11px] sm:text-sm text-zinc-400 mt-0.5">Store, organize, watch &amp; track your personal anime vault</p>
-            <div id="vaultStatsPill" class="hidden mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-heading font-bold bg-brand-500/12 border border-brand-500/30 text-brand-400">
-              <i class="fa-solid fa-vault text-[9px]"></i>
-              <span id="vaultStatsText">0 local episodes vaulted on this device</span>
-            </div>
+    <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-5 pb-5 border-b border-hairline">
+      <div class="space-y-4 w-full lg:w-auto">
+        <div class="space-y-1.5">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="pm-mono-label text-accent">Personal Vault</span>
+            <span id="vaultStatsPill" class="hidden pm-tag pm-tag-accent">
+              <span id="vaultStatsText">0 local episodes vaulted</span>
+            </span>
           </div>
+          <h1 id="libraryHeading" class="pm-display text-2xl sm:text-3xl text-ink-primary flex items-center gap-2.5">
+            <i id="libraryHeadingIcon" class="fa-solid fa-clock-rotate-left text-accent text-lg"></i>
+            <span id="libraryHeadingText" class="truncate">Continue Watching</span>
+          </h1>
+          <p id="librarySubtitle" class="text-xs sm:text-sm text-ink-secondary">Store, organize, watch &amp; track your personal anime vault.</p>
         </div>
 
-        <!-- Tab Switcher: 3-col full-width segmented bar on mobile, inline pills on sm+ -->
-        <div class="grid grid-cols-3 sm:inline-flex items-center gap-1 sm:gap-1.5 bg-surface-900 border border-zinc-800/90 p-1 rounded-2xl w-full sm:w-auto">
-          <button type="button" id="tabHistory" onclick="switchTab('history')" class="px-1.5 sm:px-3.5 py-2 rounded-xl text-[11px] sm:text-xs font-bold transition flex items-center justify-center gap-1 sm:gap-2 whitespace-nowrap min-w-0">
-            <i class="fa-solid fa-clock-rotate-left text-brand-400 text-[10px] sm:text-[11px] flex-shrink-0"></i>
+        <!-- Tab Switcher -->
+        <div class="pm-tabs grid grid-cols-3 sm:inline-flex w-full sm:w-auto">
+          <button type="button" id="tabHistory" onclick="switchTab('history')" class="pm-tab min-w-0">
+            <i class="fa-solid fa-clock-rotate-left text-[10px] flex-shrink-0"></i>
             <span class="sm:hidden truncate">Continue</span>
             <span class="hidden sm:inline">Continue Watching</span>
-            <span id="tabHistoryCount" class="px-1 sm:px-1.5 py-0.5 rounded-md text-[10px] font-black bg-surface-800 text-zinc-400 flex-shrink-0">0</span>
+            <span id="tabHistoryCount" class="font-mono text-[10px] px-1.5 py-0.5 rounded-tag bg-canvas/30 tabular-nums flex-shrink-0">0</span>
           </button>
-          <button type="button" id="tabWatchLater" onclick="switchTab('watchlater')" class="px-1.5 sm:px-3.5 py-2 rounded-xl text-[11px] sm:text-xs font-bold transition flex items-center justify-center gap-1 sm:gap-2 whitespace-nowrap min-w-0">
-            <i class="fa-solid fa-bookmark text-amber-400 text-[10px] sm:text-[11px] flex-shrink-0"></i>
+          <button type="button" id="tabWatchLater" onclick="switchTab('watchlater')" class="pm-tab min-w-0">
+            <i class="fa-solid fa-bookmark text-[10px] flex-shrink-0"></i>
             <span class="sm:hidden truncate">Later</span>
             <span class="hidden sm:inline">Watch Later</span>
-            <span id="tabWatchLaterCount" class="px-1 sm:px-1.5 py-0.5 rounded-md text-[10px] font-black bg-surface-800 text-zinc-400 flex-shrink-0">0</span>
+            <span id="tabWatchLaterCount" class="font-mono text-[10px] px-1.5 py-0.5 rounded-tag bg-canvas/30 tabular-nums flex-shrink-0">0</span>
           </button>
-          <button type="button" id="tabFavorites" onclick="switchTab('favorites')" class="px-1.5 sm:px-3.5 py-2 rounded-xl text-[11px] sm:text-xs font-bold transition flex items-center justify-center gap-1 sm:gap-2 whitespace-nowrap min-w-0">
-            <i class="fa-solid fa-heart text-red-500 text-[10px] sm:text-[11px] flex-shrink-0"></i>
+          <button type="button" id="tabFavorites" onclick="switchTab('favorites')" class="pm-tab min-w-0">
+            <i class="fa-solid fa-heart text-[10px] flex-shrink-0"></i>
             <span class="sm:hidden truncate">Favs</span>
             <span class="hidden sm:inline">My Favourites</span>
-            <span id="tabFavoritesCount" class="px-1 sm:px-1.5 py-0.5 rounded-md text-[10px] font-black bg-surface-800 text-zinc-400 flex-shrink-0">0</span>
+            <span id="tabFavoritesCount" class="font-mono text-[10px] px-1.5 py-0.5 rounded-tag bg-canvas/30 tabular-nums flex-shrink-0">0</span>
           </button>
         </div>
       </div>
 
-      <!-- Filter Input + Clear All Button (available for all 3 tabs) -->
-      <div class="flex items-center gap-2 sm:gap-2.5 w-full lg:w-auto">
-        <button type="button" id="libraryClearAllBtn" onclick="promptClearActiveList()" class="hidden group inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-2.5 rounded-xl bg-surface-900 hover:bg-red-500/15 border border-zinc-800 hover:border-red-500/50 text-xs font-semibold text-zinc-300 hover:text-red-400 transition flex-shrink-0 whitespace-nowrap" title="Clear all items in this list">
-          <i class="fa-solid fa-trash-can text-[11px] text-zinc-500 group-hover:text-red-400 transition"></i>
+      <!-- Filter Input + Clear All Button -->
+      <div class="flex items-center gap-2.5 w-full lg:w-auto">
+        <button type="button" id="libraryClearAllBtn" onclick="promptClearActiveList()" class="hidden pm-btn pm-btn-danger py-2 px-3 text-xs flex-shrink-0" title="Clear all items in this list">
+          <i class="fa-solid fa-trash-can text-[11px]"></i>
           <span>Clear All</span>
         </button>
         <div class="relative flex-1 lg:w-72 min-w-0">
-          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500 text-xs pointer-events-none"></i>
+          <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-ink-muted text-xs pointer-events-none"></i>
           <input
             type="text"
             id="librarySearchInput"
             placeholder="Filter by title or genre..."
             autocomplete="off"
-            class="w-full bg-surface-900 border border-zinc-800 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15 rounded-xl pl-9 pr-9 py-2.5 text-[13px] sm:text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none transition"
+            class="pm-input pl-9 pr-8 py-2 text-xs"
           >
-          <button type="button" id="librarySearchClear" onclick="clearLibraryFilter()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-surface-800 hover:bg-zinc-700 text-zinc-400 hover:text-white flex items-center justify-center text-[10px] transition" title="Clear filter">
+          <button type="button" id="librarySearchClear" onclick="clearLibraryFilter()" class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-tag bg-surface-3 text-ink-secondary hover:text-ink-primary flex items-center justify-center text-[10px] transition" title="Clear filter">
             <i class="fa-solid fa-xmark"></i>
           </button>
         </div>
@@ -288,24 +145,26 @@
     <div id="libraryGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4"></div>
 
     <!-- Empty State -->
-    <div id="libraryEmptyState" class="hidden py-16 px-6 text-center rounded-3xl bg-surface-900/70 border border-zinc-800/80 space-y-3">
-      <div id="emptyIconWrap" class="w-14 h-14 rounded-2xl bg-brand-500/10 border border-brand-500/25 text-brand-400 flex items-center justify-center mx-auto text-xl">
+    <div id="libraryEmptyState" class="hidden pm-empty-state space-y-3">
+      <div id="emptyIconWrap" class="w-11 h-11 rounded-control bg-surface-2 border border-hairline text-accent flex items-center justify-center mx-auto text-base">
         <i id="emptyIcon" class="fa-solid fa-clock-rotate-left"></i>
       </div>
-      <h2 id="emptyTitle" class="text-lg font-heading font-bold text-white">Nothing here yet</h2>
-      <p id="emptyDesc" class="text-xs sm:text-sm text-zinc-400 max-w-md mx-auto">Start watching an anime and it will appear here automatically.</p>
+      <h2 id="emptyTitle" class="pm-section-title text-base text-ink-primary">Nothing here yet</h2>
+      <p id="emptyDesc" class="text-xs sm:text-sm text-ink-secondary max-w-md mx-auto">Start watching an anime and it will appear here automatically.</p>
       <div class="pt-2">
-        <a href="index.html" onclick="playSoundCue('nav')" class="inline-flex items-center gap-2 bg-brand-500 hover:bg-brand-400 text-black font-heading font-bold px-5 py-2.5 rounded-xl text-xs transition shadow-lg shadow-brand-500/20">
-          <i class="fa-solid fa-compass"></i> Browse Anime
+        <a href="index.html" onclick="playSoundCue('nav')" class="pm-btn pm-btn-primary">
+          <i class="fa-solid fa-compass text-xs"></i> Browse Catalog
         </a>
       </div>
     </div>
   </main>
 
   <!-- Footer -->
-  <footer class="border-t border-zinc-900 bg-surface-950 py-8 px-6 text-center text-zinc-500 text-xs space-y-2 mt-10">
-    <div class="text-zinc-400 font-heading font-semibold tracking-wider">WONDER<span class="text-brand-400">WATCH</span></div>
-    <p>Store, organize, watch &amp; track your personal anime vault — local files, self-hosted servers &amp; official links.</p>
+  <footer class="border-t border-hairline bg-canvas py-6 px-6 text-xs text-ink-muted mt-10">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <div class="font-semibold tracking-display text-ink-secondary">WONDER<span class="text-accent">WATCH</span></div>
+      <p class="text-center sm:text-right">Store, organize, watch &amp; track your personal anime vault — local files, self-hosted servers &amp; official links.</p>
+    </div>
   </footer>
 
   <script>
@@ -324,7 +183,7 @@
         const pill = document.getElementById('vaultStatsPill');
         const txt = document.getElementById('vaultStatsText');
         if (pill && txt && count > 0) {
-          txt.innerText = `${count} local ${count === 1 ? 'episode' : 'episodes'} vaulted on this device`;
+          txt.innerText = `${count} local ${count === 1 ? 'episode' : 'episodes'} vaulted`;
           pill.classList.remove('hidden');
         }
       } catch (_) {}
@@ -734,7 +593,7 @@
         userDataCache.history = userDataCache.history.filter(item => Number(item.id) !== numId);
         localStorage.setItem(LS_HISTORY, JSON.stringify(userDataCache.history));
         renderLibrary();
-        showToast('<i class="fa-solid fa-xmark text-zinc-300"></i> Removed from watch history');
+        showToast('<i class="fa-solid fa-xmark text-ink-secondary"></i> Removed from watch history');
         if (currentUser) {
           try { await userDoc('history').doc(String(animeId)).delete(); } catch (_) {}
         }
@@ -766,8 +625,8 @@
 
       renderLibrary();
       showToast(isFav
-        ? '<i class="fa-regular fa-heart text-zinc-400"></i> Removed from favourites'
-        : '<i class="fa-regular fa-bookmark text-zinc-400"></i> Removed from Watch Later');
+        ? '<i class="fa-regular fa-heart text-ink-secondary"></i> Removed from favourites'
+        : '<i class="fa-regular fa-bookmark text-ink-secondary"></i> Removed from Watch Later');
 
       if (currentUser) {
         try {
@@ -816,18 +675,18 @@
 
       let lsKey = LS_WATCH_LATER;
       let colName = 'watchLater';
-      let toastMsg = '<i class="fa-solid fa-trash-can text-red-400"></i> Watch Later list cleared';
+      let toastMsg = '<i class="fa-solid fa-trash-can text-semantic-danger"></i> Watch Later list cleared';
 
       if (tabToClear === 'history') {
         userDataCache.history = [];
         lsKey = LS_HISTORY;
         colName = 'history';
-        toastMsg = '<i class="fa-solid fa-trash-can text-red-400"></i> Watch history cleared';
+        toastMsg = '<i class="fa-solid fa-trash-can text-semantic-danger"></i> Watch history cleared';
       } else if (tabToClear === 'favorites') {
         userDataCache.favorites = [];
         lsKey = LS_FAVORITES;
         colName = 'favorites';
-        toastMsg = '<i class="fa-solid fa-trash-can text-red-400"></i> My Favourites cleared';
+        toastMsg = '<i class="fa-solid fa-trash-can text-semantic-danger"></i> My Favourites cleared';
       } else {
         userDataCache.watchLater = [];
       }
@@ -910,11 +769,9 @@
       const clearAllBtn = document.getElementById('libraryClearAllBtn');
       if (clearAllBtn) clearAllBtn.classList.toggle('hidden', sourceList.length === 0);
 
-      // Update header aesthetics
-      document.getElementById('libraryAccentBar').className = `w-2 sm:w-2.5 h-6 sm:h-8 rounded-full flex-shrink-0 ${isHist ? 'bg-brand-400' : (isFav ? 'bg-red-500' : 'bg-amber-400')}`;
       document.getElementById('libraryHeadingIcon').className = isHist
-        ? 'fa-solid fa-clock-rotate-left text-brand-400 text-base sm:text-xl'
-        : (isFav ? 'fa-solid fa-heart text-red-500 text-base sm:text-xl' : 'fa-solid fa-bookmark text-amber-400 text-base sm:text-xl');
+        ? 'fa-solid fa-clock-rotate-left text-accent text-lg'
+        : (isFav ? 'fa-solid fa-heart text-semantic-danger text-lg' : 'fa-solid fa-bookmark text-semantic-warning text-lg');
       document.getElementById('libraryHeadingText').innerText = isHist ? 'Continue Watching' : (isFav ? 'My Favourites' : 'Watch Later');
       document.getElementById('librarySubtitle').innerText = isHist
         ? `${histList.length} ${histList.length === 1 ? 'anime' : 'anime'} in your watch history`
@@ -922,20 +779,12 @@
           ? `${favList.length} saved ${favList.length === 1 ? 'franchise' : 'franchises'} in your favourites`
           : `${wlList.length} saved ${wlList.length === 1 ? 'franchise' : 'franchises'} to watch next`);
 
-      // Tab button styles (mobile 3-col segmented bar + desktop inline pills)
       const tabHist = document.getElementById('tabHistory');
       const tabWl = document.getElementById('tabWatchLater');
       const tabFav = document.getElementById('tabFavorites');
-      const tabBase = 'px-2 sm:px-3.5 py-2 rounded-xl text-[11px] sm:text-xs font-bold transition flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap';
-      tabHist.className = isHist
-        ? `${tabBase} bg-brand-500/15 text-brand-400 border border-brand-500/35 shadow-sm`
-        : `${tabBase} text-zinc-400 hover:text-white hover:bg-surface-800/80 border border-transparent`;
-      tabWl.className = isWl
-        ? `${tabBase} bg-amber-400/15 text-amber-300 border border-amber-400/35 shadow-sm`
-        : `${tabBase} text-zinc-400 hover:text-white hover:bg-surface-800/80 border border-transparent`;
-      tabFav.className = isFav
-        ? `${tabBase} bg-red-500/15 text-red-400 border border-red-500/35 shadow-sm`
-        : `${tabBase} text-zinc-400 hover:text-white hover:bg-surface-800/80 border border-transparent`;
+      tabHist.className = `pm-tab min-w-0 ${isHist ? 'is-active' : ''}`;
+      tabWl.className = `pm-tab min-w-0 ${isWl ? 'is-active' : ''}`;
+      tabFav.className = `pm-tab min-w-0 ${isFav ? 'is-active' : ''}`;
 
       const filtered = filterQuery
         ? sourceList.filter(anime => {
@@ -959,22 +808,22 @@
         const emptyDesc = document.getElementById('emptyDesc');
 
         if (filterQuery && sourceList.length > 0) {
-          emptyIconWrap.className = 'w-14 h-14 rounded-2xl bg-zinc-800/80 border border-zinc-700 text-zinc-400 flex items-center justify-center mx-auto text-xl';
+          emptyIconWrap.className = 'w-11 h-11 rounded-control bg-surface-2 border border-hairline text-ink-secondary flex items-center justify-center mx-auto text-base';
           emptyIcon.className = 'fa-solid fa-magnifying-glass';
           emptyTitle.innerText = 'No matching anime';
           emptyDesc.innerText = `No saved titles matched "${filterQuery}".`;
         } else if (isHist) {
-          emptyIconWrap.className = 'w-14 h-14 rounded-2xl bg-brand-500/10 border border-brand-500/25 text-brand-400 flex items-center justify-center mx-auto text-xl';
+          emptyIconWrap.className = 'w-11 h-11 rounded-control bg-accent-tint border border-accent-border text-accent flex items-center justify-center mx-auto text-base';
           emptyIcon.className = 'fa-solid fa-clock-rotate-left';
           emptyTitle.innerText = 'No watch history yet';
           emptyDesc.innerText = 'Start watching any anime and your episode progress and timestamps will show up here.';
         } else if (isFav) {
-          emptyIconWrap.className = 'w-14 h-14 rounded-2xl bg-red-500/10 border border-red-500/25 text-red-500 flex items-center justify-center mx-auto text-xl';
+          emptyIconWrap.className = 'w-11 h-11 rounded-control bg-semantic-danger/10 border border-semantic-danger/30 text-semantic-danger flex items-center justify-center mx-auto text-base';
           emptyIcon.className = 'fa-regular fa-heart';
           emptyTitle.innerText = 'No favourites yet';
           emptyDesc.innerText = 'Tap the heart icon on any anime to add its whole franchise to your favourites.';
         } else {
-          emptyIconWrap.className = 'w-14 h-14 rounded-2xl bg-amber-400/10 border border-amber-400/25 text-amber-400 flex items-center justify-center mx-auto text-xl';
+          emptyIconWrap.className = 'w-11 h-11 rounded-control bg-semantic-warning/10 border border-semantic-warning/30 text-semantic-warning flex items-center justify-center mx-auto text-base';
           emptyIcon.className = 'fa-regular fa-bookmark';
           emptyTitle.innerText = 'Your Watch Later list is empty';
           emptyDesc.innerText = 'Tap the bookmark icon on any anime to save it here for later.';
@@ -995,29 +844,27 @@
           const secs = Math.floor(timeSec % 60);
           const timeStr = mins > 0 ? `${mins}m ${secs}s` : `${secs}s`;
           const posterHtml = posterUrl
-            ? `<img src="${escapeHtml(posterUrl)}" alt="${safeTitle}" loading="lazy" decoding="async" class="w-full h-full object-cover md:group-hover:scale-105 md:transition-transform md:duration-300">`
-            : `<div class="w-full h-full ww-skeleton"></div>`;
+            ? `<img src="${escapeHtml(posterUrl)}" alt="${safeTitle}" loading="lazy" decoding="async" class="w-full h-full object-cover">`
+            : `<div class="w-full h-full pm-skeleton border-0 rounded-none"></div>`;
 
           const card = document.createElement('div');
-          card.className = 'group relative bg-surface-900 border border-zinc-800/80 rounded-2xl overflow-hidden cursor-pointer hover:border-brand-500/60 transition-colors duration-200 flex flex-col';
+          card.className = 'pm-card group relative overflow-hidden cursor-pointer flex flex-col';
           card.style.contain = 'layout style paint';
           card.innerHTML = `
-            <div class="relative aspect-[3/4.2] overflow-hidden bg-surface-950">
+            <div class="relative aspect-[3/4.2] overflow-hidden bg-canvas border-b border-hairline">
               ${posterHtml}
-              <div class="absolute inset-0 bg-gradient-to-t from-surface-950 via-transparent to-transparent opacity-80"></div>
-
-              <span class="absolute top-2 left-2 bg-brand-500 text-black text-[10px] font-black uppercase px-2 py-0.5 rounded-md">${item.format === 'MOVIE' ? 'MOVIE' : `EP ${escapeHtml(item.episode || 1)}`}</span>
-              <button type="button" onclick="event.stopPropagation(); removeItem('history', ${Number(item.id)})" class="absolute top-2 right-2 w-7 h-7 rounded-lg bg-black/80 border border-zinc-700/80 text-zinc-300 hover:bg-red-500/20 hover:text-red-400 hover:border-red-500/60 flex items-center justify-center text-xs transition z-10 shadow-md" title="Remove from history" aria-label="Remove from history">
+              <span class="pm-tag pm-tag-accent-solid absolute top-2 left-2">${item.format === 'MOVIE' ? 'MOVIE' : `EP ${escapeHtml(item.episode || 1)}`}</span>
+              <button type="button" onclick="event.stopPropagation(); removeItem('history', ${Number(item.id)})" class="absolute top-2 right-2 w-7 h-7 rounded-control bg-canvas/90 border border-hairline text-ink-secondary hover:bg-semantic-danger hover:text-ink-inverse hover:border-semantic-danger flex items-center justify-center text-xs transition z-10" title="Remove from history" aria-label="Remove from history">
                 <i class="fa-solid fa-xmark"></i>
               </button>
-              <span class="absolute bottom-2 left-2 bg-surface-950/90 text-brand-400 text-[10px] font-bold px-2 py-0.5 rounded-md border border-zinc-800">
-                <i class="fa-solid fa-clock text-[9px]"></i> ${timeStr}
+              <span class="pm-tag bg-canvas/90 text-accent border-hairline absolute bottom-2 left-2">
+                ${timeStr}
               </span>
             </div>
 
-            <div class="p-3 flex flex-col justify-between flex-1">
-              <h3 class="text-xs sm:text-sm font-heading font-bold text-zinc-200 line-clamp-1 group-hover:text-brand-400 transition" title="${safeTitle}">${safeTitle}</h3>
-              <p class="text-[11px] text-zinc-500 mt-1 line-clamp-1">${escapeHtml(item.format === 'MOVIE' ? 'Resume Movie' : (item.seasonLabel ? `${item.seasonLabel} • Ep ${item.episode || 1}` : `Resume Episode ${item.episode || 1}`))}</p>
+            <div class="p-3 flex flex-col justify-between flex-1 gap-1">
+              <h3 class="text-xs sm:text-sm font-medium text-ink-primary line-clamp-1 group-hover:text-accent transition" title="${safeTitle}">${safeTitle}</h3>
+              <p class="font-mono text-[10px] uppercase tracking-micro text-ink-muted line-clamp-1">${escapeHtml(item.format === 'MOVIE' ? 'Resume Movie' : (item.seasonLabel ? `${item.seasonLabel} · EP ${item.episode || 1}` : `Resume EP ${item.episode || 1}`))}</p>
             </div>
           `;
           card.onclick = () => {
@@ -1043,46 +890,39 @@
           const year = anime.startDate?.year || '';
           const isHD = format === 'MOVIE' || (year ? year >= 2000 : true);
           const qualityTag = isHD ? 'HD' : 'SD';
-          const qualityBadgeClass = isHD
-            ? 'bg-brand-500/20 text-brand-400 border border-brand-500/30'
-            : 'bg-zinc-800 text-zinc-400 border border-zinc-700/60';
 
           const removeBtnClass = isFav
-            ? 'text-red-400 hover:bg-red-500/20 hover:text-red-300 hover:border-red-500/60'
-            : 'text-amber-400 hover:bg-amber-500/20 hover:text-amber-300 hover:border-amber-400/60';
+            ? 'text-semantic-danger hover:bg-semantic-danger hover:text-ink-inverse hover:border-semantic-danger'
+            : 'text-semantic-warning hover:bg-semantic-warning hover:text-ink-inverse hover:border-semantic-warning';
           const removeLabel = isFav ? 'Remove from Favourites' : 'Remove from Watch Later';
           const posterHtml = imgUrl
-            ? `<img src="${escapeHtml(imgUrl)}" alt="${safeTitle}" loading="lazy" decoding="async" class="w-full h-full object-cover md:group-hover:scale-105 md:transition-transform md:duration-300">`
-            : `<div class="w-full h-full ww-skeleton"></div>`;
+            ? `<img src="${escapeHtml(imgUrl)}" alt="${safeTitle}" loading="lazy" decoding="async" class="w-full h-full object-cover">`
+            : `<div class="w-full h-full pm-skeleton border-0 rounded-none"></div>`;
 
           const card = document.createElement('div');
-          card.className = 'group relative bg-surface-900 border border-zinc-800/80 rounded-2xl overflow-hidden cursor-pointer hover:border-brand-500/60 transition-colors duration-200 flex flex-col';
+          card.className = 'pm-card group relative overflow-hidden cursor-pointer flex flex-col';
           card.style.contain = 'layout style paint';
           card.innerHTML = `
-            <div class="relative aspect-[3/4.2] overflow-hidden bg-surface-950">
+            <div class="relative aspect-[3/4.2] overflow-hidden bg-canvas border-b border-hairline">
               ${posterHtml}
-              <div class="absolute inset-0 bg-gradient-to-t from-surface-950 via-surface-950/20 to-transparent opacity-85 group-hover:opacity-40 transition-opacity duration-200"></div>
-
               <div class="absolute top-2 left-2 flex items-center gap-1">
-                <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded-md ${qualityBadgeClass}">${qualityTag}</span>
-                <span class="bg-surface-950/90 text-[10px] font-bold px-1.5 py-0.5 rounded-md text-zinc-300 border border-zinc-800">${escapeHtml(format)}</span>
+                <span class="pm-tag ${isHD ? 'bg-canvas/90 text-accent border-accent-border' : 'bg-canvas/90 text-ink-secondary border-hairline'}">${qualityTag}</span>
+                <span class="pm-tag bg-canvas/90 text-ink-primary border-hairline">${escapeHtml(format)}</span>
               </div>
 
-              <button type="button" onclick="event.stopPropagation(); removeItem('${isFav ? 'favorites' : 'watchlater'}', ${Number(anilistId)})" class="absolute top-2 right-2 w-7 h-7 rounded-lg bg-black/80 border border-zinc-700/80 ${removeBtnClass} flex items-center justify-center text-xs transition z-10 shadow-md" title="${removeLabel}" aria-label="${removeLabel}">
+              <button type="button" onclick="event.stopPropagation(); removeItem('${isFav ? 'favorites' : 'watchlater'}', ${Number(anilistId)})" class="absolute top-2 right-2 w-7 h-7 rounded-control bg-canvas/90 border border-hairline ${removeBtnClass} flex items-center justify-center text-xs transition z-10" title="${removeLabel}" aria-label="${removeLabel}">
                 <i class="fa-solid fa-xmark"></i>
               </button>
 
-              <div class="absolute bottom-2 left-2 right-2 flex justify-between items-center text-[11px] text-zinc-300 font-medium">
-                <span class="bg-surface-950/90 px-2 py-0.5 rounded-md border border-zinc-800/80">EPS ${eps}</span>
-                <span class="bg-surface-950/90 text-brand-400 text-[10px] font-black px-1.5 py-0.5 rounded-md border border-zinc-800 flex items-center gap-0.5">
-                  <i class="fa-solid fa-star text-[9px]"></i> ${score}
-                </span>
+              <div class="absolute bottom-2 left-2 right-2 flex justify-between items-center">
+                <span class="pm-tag bg-canvas/90 text-ink-secondary border-hairline">EPS ${eps}</span>
+                <span class="pm-tag bg-canvas/90 text-accent border-hairline">${score}</span>
               </div>
             </div>
 
-            <div class="p-3 flex flex-col justify-between flex-1">
-              <h3 class="text-xs sm:text-sm font-heading font-bold text-zinc-200 line-clamp-1 group-hover:text-brand-400 transition" title="${safeTitle}">${safeTitle}</h3>
-              <p class="text-[11px] text-zinc-500 mt-1 line-clamp-1">${escapeHtml(anime.genres?.slice(0, 2).join(' • ') || 'Anime')}</p>
+            <div class="p-3 flex flex-col justify-between flex-1 gap-1">
+              <h3 class="text-xs sm:text-sm font-medium text-ink-primary line-clamp-1 group-hover:text-accent transition" title="${safeTitle}">${safeTitle}</h3>
+              <p class="font-mono text-[10px] uppercase tracking-micro text-ink-muted line-clamp-1">${escapeHtml(anime.genres?.slice(0, 2).join(' · ') || 'Anime')}</p>
             </div>
           `;
 

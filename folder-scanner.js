@@ -401,7 +401,7 @@
     if (document.getElementById(MODAL_ID)) return;
     const wrap = document.createElement('div');
     wrap.id = MODAL_ID;
-    wrap.className = 'fixed inset-0 bg-black/82 backdrop-blur-md z-[96] hidden items-center justify-center p-3 sm:p-4';
+    wrap.className = 'fixed inset-0 pm-scrim z-[96] hidden items-center justify-center p-3 sm:p-4';
     wrap.setAttribute('role', 'dialog');
     wrap.setAttribute('aria-modal', 'true');
     wrap.setAttribute('aria-label', 'Import Anime Folder');
@@ -412,78 +412,73 @@
     });
 
     wrap.innerHTML = `
-      <div class="relative w-full max-w-2xl bg-surface-900 border border-zinc-700/80 rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-2xl space-y-4 ring-1 ring-white/5 max-h-[90dvh] flex flex-col">
-        <button type="button" id="wwFolderCloseBtn" class="absolute top-3.5 right-3.5 sm:top-4 sm:right-4 w-8 h-8 rounded-xl bg-surface-800 hover:bg-surface-750 border border-zinc-700/60 text-zinc-400 hover:text-white flex items-center justify-center text-xs transition" aria-label="Close">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-
-        <div class="flex items-center gap-3 pr-9 flex-shrink-0">
-          <div class="w-10 h-10 rounded-2xl bg-brand-500/15 border border-brand-500/35 text-brand-400 flex items-center justify-center text-base flex-shrink-0">
-            <i class="fa-solid fa-folder-tree"></i>
+      <div class="ww-modal-card pm-modal relative w-full max-w-2xl p-5 sm:p-6 space-y-5 max-h-[90dvh] flex flex-col">
+        <div class="flex items-start justify-between gap-4 pb-4 border-b border-hairline flex-shrink-0">
+          <div class="space-y-1">
+            <span class="pm-mono-label text-accent">Local Vault / Importer</span>
+            <h3 class="pm-display text-lg sm:text-xl text-ink-primary">Import Anime Folder</h3>
+            <p class="text-xs text-ink-secondary">Detect series, seasons, episodes, and matching sidecar subtitles locally.</p>
           </div>
-          <div>
-            <h3 class="text-base sm:text-lg font-heading font-black text-white leading-tight">Import Anime Folder</h3>
-            <p class="text-[11px] sm:text-xs text-zinc-400">Automatically detect series, seasons, episodes, and matching subtitles</p>
-          </div>
+          <button type="button" id="wwFolderCloseBtn" class="pm-btn pm-btn-secondary pm-btn-icon flex-shrink-0" aria-label="Close">
+            <i class="fa-solid fa-xmark text-xs"></i>
+          </button>
         </div>
 
         <!-- Stage 1: Start / Pick Folder -->
-        <div id="wwFolderStageStart" class="space-y-3.5 py-2">
-          <div class="rounded-2xl bg-surface-950 border border-zinc-800/90 p-4 space-y-2.5 text-xs text-zinc-300 leading-relaxed">
-            <p>Select a single anime folder or your entire anime directory. WonderWatch scans video files (<code class="text-brand-300">.mp4</code>, <code class="text-brand-300">.mkv</code>, <code class="text-brand-300">.webm</code>) and sidecar subtitles (<code class="text-brand-300">.vtt</code>, <code class="text-brand-300">.srt</code>), matches each series on AniList, and assigns every episode automatically.</p>
-            <p class="text-[11px] text-zinc-500 flex items-center gap-1.5">
-              <i class="fa-solid fa-shield-halved text-brand-400"></i>
-              100% local — your files and folder paths never leave this device.
+        <div id="wwFolderStageStart" class="space-y-4">
+          <div class="rounded-control bg-canvas border border-hairline p-4 space-y-2.5 text-xs text-ink-secondary leading-body">
+            <p>Select a single anime folder or your full local anime directory. WonderWatch scans video files (<code class="font-mono text-accent">.mp4</code>, <code class="font-mono text-accent">.mkv</code>, <code class="font-mono text-accent">.webm</code>) and sidecar subtitles (<code class="font-mono text-accent">.vtt</code>, <code class="font-mono text-accent">.srt</code>), matches each series via AniList, and assigns every episode automatically.</p>
+            <p class="pm-mono-label text-ink-muted flex items-center gap-2 pt-1 border-t border-hairline">
+              <span class="pm-status-dot"></span>
+              100% Client-Side — files and directory paths never leave this device
             </p>
           </div>
-          <button type="button" id="wwFolderPickBtn" class="w-full py-3 px-4 rounded-xl bg-brand-500 hover:bg-brand-400 text-black font-heading font-black text-xs uppercase tracking-wider transition shadow-lg shadow-brand-500/20 flex items-center justify-center gap-2">
-            <i class="fa-solid fa-folder-open"></i> Choose Folder to Scan
+          <button type="button" id="wwFolderPickBtn" class="pm-btn pm-btn-primary w-full py-3">
+            <i class="fa-solid fa-folder-open text-xs"></i> Choose Folder to Scan
           </button>
         </div>
 
         <!-- Stage 2: Scanning / Matching Progress -->
-        <div id="wwFolderStageProgress" class="hidden py-6 space-y-3 text-center">
-          <div class="w-12 h-12 rounded-2xl bg-brand-500/15 border border-brand-500/35 text-brand-400 flex items-center justify-center mx-auto text-lg">
-            <i class="fa-solid fa-circle-notch fa-spin"></i>
+        <div id="wwFolderStageProgress" class="hidden py-8 space-y-4 text-center">
+          <div class="flex items-center justify-center">
+            <span class="pm-spinner"></span>
           </div>
           <div class="space-y-1">
-            <p id="wwFolderProgressTitle" class="text-sm font-heading font-bold text-white">Scanning folder...</p>
-            <p id="wwFolderProgressSub" class="text-xs text-zinc-400">Reading video files and detecting episode numbers</p>
+            <p id="wwFolderProgressTitle" class="text-sm font-medium text-ink-primary">Scanning folder...</p>
+            <p id="wwFolderProgressSub" class="text-xs text-ink-secondary font-mono">Reading video files and detecting episode numbers</p>
           </div>
-          <div class="max-w-xs mx-auto w-full h-1.5 rounded-full bg-surface-800 overflow-hidden">
-            <div id="wwFolderProgressBar" class="h-full bg-brand-500 rounded-full transition-all duration-200" style="width: 15%"></div>
+          <div class="max-w-xs mx-auto w-full h-1 rounded-tag bg-surface-2 overflow-hidden">
+            <div id="wwFolderProgressBar" class="h-full bg-accent transition-all duration-150" style="width: 15%"></div>
           </div>
         </div>
 
         <!-- Stage 3: Review Matches -->
         <div id="wwFolderStageReview" class="hidden flex-1 min-h-0 flex flex-col gap-3">
-          <div class="flex items-center justify-between gap-2 text-xs text-zinc-400 flex-shrink-0">
-            <span id="wwFolderReviewSummary" class="font-semibold text-zinc-300"></span>
-            <button type="button" id="wwFolderRescanBtn" class="text-[11px] font-bold text-brand-400 hover:text-brand-300 transition">
-              <i class="fa-solid fa-folder-open mr-1"></i>Choose Another
+          <div class="flex items-center justify-between gap-2 text-xs text-ink-secondary flex-shrink-0">
+            <span id="wwFolderReviewSummary" class="font-mono text-[11px] uppercase tracking-micro text-ink-primary"></span>
+            <button type="button" id="wwFolderRescanBtn" class="pm-btn pm-btn-ghost py-1.5 px-2.5 text-xs text-accent">
+              <i class="fa-solid fa-folder-open text-[10px]"></i> Choose Another
             </button>
           </div>
-          <div id="wwFolderReviewList" class="flex-1 min-h-0 overflow-y-auto pr-1 space-y-2.5 max-h-[46vh]"></div>
-          <div class="flex items-center justify-end gap-2 pt-2 border-t border-zinc-800/80 flex-shrink-0">
-            <button type="button" id="wwFolderCancelBtn" class="px-4 py-2 rounded-xl bg-surface-800 hover:bg-surface-750 border border-zinc-700/80 text-zinc-300 text-xs font-semibold transition">Cancel</button>
-            <button type="button" id="wwFolderImportBtn" class="px-5 py-2 rounded-xl bg-brand-500 hover:bg-brand-400 text-black font-heading font-black text-xs transition shadow-lg shadow-brand-500/20 inline-flex items-center gap-1.5">
-              <i class="fa-solid fa-vault"></i> Import to Local Vault
+          <div id="wwFolderReviewList" class="flex-1 min-h-0 overflow-y-auto pr-1 space-y-2 max-h-[46vh]"></div>
+          <div class="flex items-center justify-end gap-2 pt-3 border-t border-hairline flex-shrink-0">
+            <button type="button" id="wwFolderCancelBtn" class="pm-btn pm-btn-secondary">Cancel</button>
+            <button type="button" id="wwFolderImportBtn" class="pm-btn pm-btn-primary">
+              <i class="fa-solid fa-hard-drive text-xs"></i> Import to Local Vault
             </button>
           </div>
         </div>
 
         <!-- Stage 4: Done Summary -->
-        <div id="wwFolderStageDone" class="hidden space-y-3.5 py-2">
-          <div class="text-center space-y-1.5">
-            <div class="w-12 h-12 rounded-2xl bg-brand-500/15 border border-brand-500/35 text-brand-400 flex items-center justify-center mx-auto text-lg">
-              <i class="fa-solid fa-circle-check"></i>
-            </div>
-            <h4 id="wwFolderDoneTitle" class="text-base font-heading font-black text-white">Import Complete</h4>
-            <p id="wwFolderDoneSub" class="text-xs text-zinc-400"></p>
+        <div id="wwFolderStageDone" class="hidden space-y-4">
+          <div class="rounded-control bg-canvas border border-hairline p-4 space-y-1">
+            <span class="pm-mono-label text-semantic-success">Import Complete</span>
+            <h4 id="wwFolderDoneTitle" class="pm-section-title text-base text-ink-primary">Import Complete</h4>
+            <p id="wwFolderDoneSub" class="text-xs text-ink-secondary"></p>
           </div>
-          <div id="wwFolderDoneLinks" class="space-y-2 max-h-52 overflow-y-auto pr-1"></div>
-          <div class="flex justify-end pt-1">
-            <button type="button" id="wwFolderDoneCloseBtn" class="px-4 py-2 rounded-xl bg-brand-500 hover:bg-brand-400 text-black font-heading font-bold text-xs transition">Done</button>
+          <div id="wwFolderDoneLinks" class="space-y-1.5 max-h-52 overflow-y-auto pr-1"></div>
+          <div class="flex justify-end pt-3 border-t border-hairline">
+            <button type="button" id="wwFolderDoneCloseBtn" class="pm-btn pm-btn-primary">Done</button>
           </div>
         </div>
       </div>
@@ -536,31 +531,31 @@
       const subCount = g.files.filter(f => f.subtitlePath || f.subtitleHandle || f.subtitleFile).length;
 
       return `
-        <div class="rounded-2xl bg-surface-950 border ${m ? 'border-zinc-800/90' : 'border-amber-500/40'} p-3 space-y-2.5">
+        <div class="rounded-card bg-canvas border ${m ? 'border-hairline' : 'border-semantic-warning/50'} p-3 space-y-2.5">
           <div class="flex items-center gap-3">
-            <input type="checkbox" ${g.selected && m ? 'checked' : ''} ${!m ? 'disabled' : ''} onchange="window.WWFolderScanner._toggleGroup(${idx}, this.checked)" class="w-4 h-4 accent-[#3BFF53] rounded cursor-pointer flex-shrink-0">
-            <div class="w-10 h-14 rounded-lg bg-surface-900 border border-zinc-800 overflow-hidden flex-shrink-0 flex items-center justify-center">
-              ${cover ? `<img src="${esc(cover)}" class="w-full h-full object-cover" alt="">` : '<i class="fa-solid fa-film text-zinc-600 text-xs"></i>'}
+            <input type="checkbox" ${g.selected && m ? 'checked' : ''} ${!m ? 'disabled' : ''} onchange="window.WWFolderScanner._toggleGroup(${idx}, this.checked)" class="w-4 h-4 accent-accent rounded-tag cursor-pointer flex-shrink-0">
+            <div class="w-10 h-14 rounded-tag bg-surface-1 border border-hairline overflow-hidden flex-shrink-0 flex items-center justify-center">
+              ${cover ? `<img src="${esc(cover)}" class="w-full h-full object-cover" alt="">` : '<i class="fa-solid fa-film text-ink-muted text-xs"></i>'}
             </div>
             <div class="flex-1 min-w-0">
               <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="text-xs font-heading font-bold text-white truncate">${esc(title)}</span>
-                ${m?.format ? `<span class="px-1.5 py-0.5 rounded bg-surface-800 text-[9px] font-bold text-zinc-400 uppercase">${esc(m.format)}</span>` : ''}
-                ${!m ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-400 text-[9px] font-bold uppercase">No Match</span>' : ''}
+                <span class="text-xs font-medium text-ink-primary truncate">${esc(title)}</span>
+                ${m?.format ? `<span class="pm-tag">${esc(m.format)}</span>` : ''}
+                ${!m ? '<span class="pm-tag pm-tag-warning">No Match</span>' : ''}
               </div>
-              <div class="text-[11px] text-zinc-400 mt-0.5">
-                ${g.files.length} ${g.files.length === 1 ? 'file' : 'files'} (${epRange})${subCount > 0 ? ` • ${subCount} subtitles` : ''}
+              <div class="font-mono text-[11px] text-ink-secondary mt-0.5 tabular-nums">
+                ${g.files.length} ${g.files.length === 1 ? 'file' : 'files'} (${epRange})${subCount > 0 ? ` · ${subCount} sub` : ''}
               </div>
-              <div class="text-[10px] text-zinc-500 truncate">Detected: ${esc(g.seriesTitle)}${g.season > 1 ? ` • Season ${g.season}` : ''}</div>
+              <div class="text-[11px] text-ink-muted truncate">Detected: ${esc(g.seriesTitle)}${g.season > 1 ? ` · S${g.season}` : ''}</div>
             </div>
-            <button type="button" onclick="window.WWFolderScanner._toggleRematch(${idx})" class="px-2.5 py-1.5 rounded-lg bg-surface-850 hover:bg-surface-800 border border-zinc-700/80 text-[10px] font-bold text-zinc-300 hover:text-white flex-shrink-0 transition">
+            <button type="button" onclick="window.WWFolderScanner._toggleRematch(${idx})" class="pm-btn pm-btn-secondary py-1.5 px-2.5 text-[11px] flex-shrink-0">
               Change
             </button>
           </div>
-          <div id="wwRematchBox_${idx}" class="hidden pt-2 border-t border-zinc-800/80 space-y-2">
+          <div id="wwRematchBox_${idx}" class="hidden pt-2.5 border-t border-hairline space-y-2">
             <div class="flex items-center gap-1.5">
-              <input id="wwRematchInput_${idx}" type="text" value="${esc(g.seriesTitle)}" placeholder="Search AniList title..." onkeydown="if(event.key==='Enter'){event.preventDefault();window.WWFolderScanner._runRematch(${idx});}" class="flex-1 min-w-0 bg-surface-900 border border-zinc-700/80 focus:border-brand-500 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none">
-              <button type="button" onclick="window.WWFolderScanner._runRematch(${idx})" class="px-3 py-1.5 rounded-lg bg-brand-500 hover:bg-brand-400 text-black font-heading font-bold text-xs transition">Search</button>
+              <input id="wwRematchInput_${idx}" type="text" value="${esc(g.seriesTitle)}" placeholder="Search AniList title..." onkeydown="if(event.key==='Enter'){event.preventDefault();window.WWFolderScanner._runRematch(${idx});}" class="pm-input py-1.5 text-xs">
+              <button type="button" onclick="window.WWFolderScanner._runRematch(${idx})" class="pm-btn pm-btn-primary py-1.5 px-3 text-xs flex-shrink-0">Search</button>
             </div>
             <div id="wwRematchResults_${idx}" class="space-y-1 max-h-36 overflow-y-auto"></div>
           </div>
@@ -584,7 +579,7 @@
     if (!files.length) {
       showStage('Start');
       if (typeof global.showToast === 'function') {
-        global.showToast('<i class="fa-solid fa-circle-info text-amber-400"></i> No video files (.mp4, .mkv, .webm) found in that folder');
+        global.showToast('<i class="fa-solid fa-circle-info text-semantic-warning"></i> No video files (.mp4, .mkv, .webm) found in that folder');
       }
       return;
     }
@@ -632,7 +627,7 @@
     const chosen = scanState.groups.filter(g => g.selected && g.match && g.match.id);
     if (!chosen.length) {
       if (typeof global.showToast === 'function') {
-        global.showToast('<i class="fa-solid fa-triangle-exclamation text-amber-400"></i> Select at least one matched anime to import');
+        global.showToast('<i class="fa-solid fa-triangle-exclamation text-semantic-warning"></i> Select at least one matched anime to import');
       }
       return;
     }
@@ -713,15 +708,15 @@
       doneLinks.innerHTML = importedSummary.map(item => {
         const href = `watch.html?id=${encodeURIComponent(item.id)}&malId=${encodeURIComponent(item.malId)}&title=${encodeURIComponent(item.title)}&eps=${encodeURIComponent(item.episodes)}&ep=${encodeURIComponent(item.firstEp)}`;
         return `
-          <a href="${href}" class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-surface-950 hover:bg-surface-850 border border-zinc-800 hover:border-brand-500/40 transition">
+          <a href="${href}" class="flex items-center justify-between gap-3 p-2.5 rounded-control bg-canvas hover:bg-surface-2 border border-hairline hover:border-hairline-hover transition">
             <div class="flex items-center gap-2.5 min-w-0">
-              ${item.cover ? `<img src="${esc(item.cover)}" class="w-8 h-11 rounded-lg object-cover flex-shrink-0" alt="">` : ''}
+              ${item.cover ? `<img src="${esc(item.cover)}" class="w-8 h-11 rounded-tag object-cover flex-shrink-0 border border-hairline" alt="">` : ''}
               <div class="min-w-0">
-                <div class="text-xs font-heading font-bold text-white truncate">${esc(item.title)}</div>
-                <div class="text-[10px] text-brand-400 font-semibold">${item.count} ${item.count === 1 ? 'episode' : 'episodes'} vaulted</div>
+                <div class="text-xs font-medium text-ink-primary truncate">${esc(item.title)}</div>
+                <div class="pm-mono-label text-accent mt-0.5">${item.count} ${item.count === 1 ? 'episode' : 'episodes'} vaulted</div>
               </div>
             </div>
-            <span class="px-2.5 py-1 rounded-lg bg-brand-500/15 text-brand-400 text-[10px] font-heading font-bold flex-shrink-0">Watch</span>
+            <span class="pm-tag pm-tag-accent flex-shrink-0">Watch</span>
           </a>
         `;
       }).join('');
@@ -767,19 +762,19 @@
       const box = document.getElementById(`wwRematchResults_${idx}`);
       const q = (input?.value || '').trim();
       if (!q || !box) return;
-      box.innerHTML = '<div class="text-[11px] text-zinc-400 py-1">Searching AniList...</div>';
+      box.innerHTML = '<div class="font-mono text-[11px] text-ink-secondary py-1">Searching AniList...</div>';
       const hits = await searchAniListAnime(q);
       if (!hits.length) {
-        box.innerHTML = '<div class="text-[11px] text-zinc-500 py-1">No matches found.</div>';
+        box.innerHTML = '<div class="font-mono text-[11px] text-ink-muted py-1">No matches found.</div>';
         return;
       }
       global.WWFolderScanner._lastHits = hits;
       box.innerHTML = hits.map((h, hIdx) => {
         const t = h.title?.english || h.title?.romaji || 'Anime';
         return `
-          <button type="button" onclick="window.WWFolderScanner._pickRematch(${idx}, ${hIdx})" class="w-full text-left px-2.5 py-1.5 rounded-lg bg-surface-900 hover:bg-brand-500/15 border border-zinc-800 hover:border-brand-500/40 text-xs text-zinc-200 hover:text-white flex items-center justify-between gap-2 transition">
+          <button type="button" onclick="window.WWFolderScanner._pickRematch(${idx}, ${hIdx})" class="w-full text-left px-2.5 py-1.5 rounded-control bg-surface-1 hover:bg-surface-2 border border-hairline hover:border-hairline-hover text-xs text-ink-primary flex items-center justify-between gap-2 transition">
             <span class="truncate">${esc(t)}</span>
-            <span class="text-[10px] text-zinc-400 flex-shrink-0">${esc(h.format || 'TV')}${h.seasonYear ? ' • ' + h.seasonYear : ''}</span>
+            <span class="pm-mono-label text-ink-muted flex-shrink-0">${esc(h.format || 'TV')}${h.seasonYear ? ' · ' + h.seasonYear : ''}</span>
           </button>
         `;
       }).join('');

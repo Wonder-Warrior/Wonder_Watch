@@ -84,12 +84,12 @@ namespace WonderWatchDesktop
                 {
                     DwmSetWindowAttribute(handle, DWMWA_USE_IMMERSIVE_DARK_MODE_OLD, ref darkMode, sizeof(int));
                 }
-                // Match #050608 surface-950 caption color (Win32 COLORREF is 0x00BBGGRR)
-                int captionColor = 0x00080605;
+                // Match #0C0D0C Precision Matte canvas caption color (Win32 COLORREF is 0x00BBGGRR)
+                int captionColor = 0x000C0D0C;
                 DwmSetWindowAttribute(handle, DWMWA_CAPTION_COLOR, ref captionColor, sizeof(int));
 
-                // Match #171821 surface-800 border color
-                int borderColor = 0x00211817;
+                // Match #1B1E1B Precision Matte surface-2 border color
+                int borderColor = 0x001B1E1B;
                 DwmSetWindowAttribute(handle, DWMWA_BORDER_COLOR, ref borderColor, sizeof(int));
             }
             catch
@@ -102,8 +102,16 @@ namespace WonderWatchDesktop
     internal sealed class MainForm : Form
     {
         private const string DefaultHomeUrl = "https://wonder-warrior.github.io/Wonder_Watch/";
-        private static readonly Color BgDark = Color.FromArgb(255, 5, 6, 8);       // #050608
-        private static readonly Color BrandLime = Color.FromArgb(255, 59, 255, 83); // #3BFF53
+        private static readonly Color BgDark = Color.FromArgb(255, 12, 13, 12);         // #0C0D0C
+        private static readonly Color Surface1 = Color.FromArgb(255, 19, 21, 19);       // #131513
+        private static readonly Color Surface2 = Color.FromArgb(255, 27, 30, 27);       // #1B1E1B
+        private static readonly Color Surface3 = Color.FromArgb(255, 34, 38, 34);       // #222622
+        private static readonly Color HairlineBorder = Color.FromArgb(255, 31, 34, 30); // rgba(240,245,235,0.08) on Surface 1
+        private static readonly Color BrandLime = Color.FromArgb(255, 180, 240, 48);    // #B4F030
+        private static readonly Color BrandLimeHover = Color.FromArgb(255, 160, 217, 36); // #A0D924
+        private static readonly Color TextPrimary = Color.FromArgb(255, 242, 244, 240); // #F2F4F0
+        private static readonly Color TextSecondary = Color.FromArgb(255, 155, 160, 151); // #9BA097
+        private static readonly Color TextMuted = Color.FromArgb(255, 95, 100, 92);     // #5F645C
 
         private readonly WebView2 webView;
         private readonly Panel splashPanel;
@@ -523,7 +531,7 @@ namespace WonderWatchDesktop
 
             Label wonderLabel = new Label();
             wonderLabel.Text = "WONDER";
-            wonderLabel.ForeColor = Color.White;
+            wonderLabel.ForeColor = TextPrimary;
             wonderLabel.Font = new Font("Segoe UI", 16f, FontStyle.Bold);
             wonderLabel.AutoSize = true;
 
@@ -545,7 +553,7 @@ namespace WonderWatchDesktop
 
             splashStatusLabel = new Label();
             splashStatusLabel.Text = "Initializing WonderWatch...";
-            splashStatusLabel.ForeColor = Color.FromArgb(255, 161, 161, 170);
+            splashStatusLabel.ForeColor = TextSecondary;
             splashStatusLabel.Font = new Font("Segoe UI", 9.5f, FontStyle.Regular);
             splashStatusLabel.TextAlign = ContentAlignment.MiddleCenter;
             splashStatusLabel.SetBounds(0, 164, 340, 24);
@@ -581,9 +589,9 @@ namespace WonderWatchDesktop
                 Graphics g = pe.Graphics;
                 g.SmoothingMode = SmoothingMode.AntiAlias;
                 RectangleF cardRect = new RectangleF(1f, 1f, errorCard.Width - 3f, errorCard.Height - 3f);
-                using (GraphicsPath path = CreateRoundedRectF(cardRect, 24f))
-                using (SolidBrush bg = new SolidBrush(Color.FromArgb(255, 11, 12, 16)))
-                using (Pen border = new Pen(Color.FromArgb(255, 42, 44, 54), 1.2f))
+                using (GraphicsPath path = CreateRoundedRectF(cardRect, 6f))
+                using (SolidBrush bg = new SolidBrush(Surface1))
+                using (Pen border = new Pen(HairlineBorder, 1f))
                 {
                     g.FillPath(bg, path);
                     g.DrawPath(border, path);
@@ -597,31 +605,31 @@ namespace WonderWatchDesktop
             Label errBrandLabel = new Label();
             errBrandLabel.Text = "WONDERWATCH";
             errBrandLabel.ForeColor = BrandLime;
-            errBrandLabel.BackColor = Color.FromArgb(255, 11, 12, 16);
-            errBrandLabel.Font = new Font("Segoe UI", 8.5f, FontStyle.Bold);
+            errBrandLabel.BackColor = Surface1;
+            errBrandLabel.Font = new Font("Consolas", 8.5f, FontStyle.Bold);
             errBrandLabel.TextAlign = ContentAlignment.MiddleCenter;
             errBrandLabel.SetBounds(24, 108, errorCard.Width - 48, 18);
 
             errorTitleLabel = new Label();
             errorTitleLabel.Text = "Connection Failed";
-            errorTitleLabel.ForeColor = Color.White;
-            errorTitleLabel.BackColor = Color.FromArgb(255, 11, 12, 16);
+            errorTitleLabel.ForeColor = TextPrimary;
+            errorTitleLabel.BackColor = Surface1;
             errorTitleLabel.Font = new Font("Segoe UI", 16f, FontStyle.Bold);
             errorTitleLabel.TextAlign = ContentAlignment.MiddleCenter;
             errorTitleLabel.SetBounds(24, 130, errorCard.Width - 48, 32);
 
             errorMessageLabel = new Label();
             errorMessageLabel.Text = "We couldn't connect to WonderWatch. Please check your internet connection and try again.";
-            errorMessageLabel.ForeColor = Color.FromArgb(255, 161, 161, 170);
-            errorMessageLabel.BackColor = Color.FromArgb(255, 11, 12, 16);
+            errorMessageLabel.ForeColor = TextSecondary;
+            errorMessageLabel.BackColor = Surface1;
             errorMessageLabel.Font = new Font("Segoe UI", 9.5f, FontStyle.Regular);
             errorMessageLabel.TextAlign = ContentAlignment.TopCenter;
             errorMessageLabel.SetBounds(36, 166, errorCard.Width - 72, 44);
 
             errorCodeLabel = new Label();
             errorCodeLabel.Text = "OFFLINE";
-            errorCodeLabel.ForeColor = Color.FromArgb(255, 113, 113, 122);
-            errorCodeLabel.BackColor = Color.FromArgb(255, 11, 12, 16);
+            errorCodeLabel.ForeColor = TextMuted;
+            errorCodeLabel.BackColor = Surface1;
             errorCodeLabel.Font = new Font("Consolas", 8.5f, FontStyle.Regular);
             errorCodeLabel.TextAlign = ContentAlignment.MiddleCenter;
             errorCodeLabel.SetBounds(36, 214, errorCard.Width - 72, 20);
@@ -629,8 +637,8 @@ namespace WonderWatchDesktop
             errorRetryButton = new RoundedActionButton(
                 "Try Again",
                 BrandLime,
-                Color.FromArgb(255, 106, 255, 127),
-                Color.FromArgb(255, 8, 10, 12),
+                BrandLimeHover,
+                BgDark,
                 Color.Transparent
             );
             errorRetryButton.SetBounds(48, 252, 166, 42);
@@ -638,10 +646,10 @@ namespace WonderWatchDesktop
 
             RoundedActionButton errorHomeButton = new RoundedActionButton(
                 "Go Home",
-                Color.FromArgb(255, 23, 24, 33),
-                Color.FromArgb(255, 34, 36, 48),
-                Color.FromArgb(255, 228, 228, 231),
-                Color.FromArgb(255, 63, 63, 70)
+                Surface2,
+                Surface3,
+                TextPrimary,
+                HairlineBorder
             );
             errorHomeButton.SetBounds(226, 252, 166, 42);
             errorHomeButton.Click += delegate
@@ -2222,7 +2230,7 @@ namespace WonderWatchDesktop
             public OfflineIconBadge()
             {
                 SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.SupportsTransparentBackColor, true);
-                BackColor = Color.FromArgb(255, 11, 12, 16);
+                BackColor = Surface1;
             }
 
             protected override void OnPaint(PaintEventArgs e)
@@ -2233,9 +2241,9 @@ namespace WonderWatchDesktop
                 g.Clear(BackColor);
 
                 RectangleF box = new RectangleF(2f, 2f, Width - 5f, Height - 5f);
-                using (GraphicsPath path = CreateRoundedRectF(box, 18f))
-                using (SolidBrush fill = new SolidBrush(Color.FromArgb(38, 239, 68, 68)))
-                using (Pen border = new Pen(Color.FromArgb(115, 239, 68, 68), 1.4f))
+                using (GraphicsPath path = CreateRoundedRectF(box, 6f))
+                using (SolidBrush fill = new SolidBrush(Color.FromArgb(26, 217, 75, 75)))
+                using (Pen border = new Pen(Color.FromArgb(90, 217, 75, 75), 1f))
                 {
                     g.FillPath(fill, path);
                     g.DrawPath(border, path);
@@ -2243,19 +2251,19 @@ namespace WonderWatchDesktop
 
                 float cx = Width / 2f;
                 float cy = Height * 0.62f;
-                using (Pen arcPen = new Pen(Color.FromArgb(255, 248, 113, 113), 2.8f))
+                using (Pen arcPen = new Pen(Color.FromArgb(255, 217, 75, 75), 2.5f))
                 {
                     arcPen.StartCap = LineCap.Round;
                     arcPen.EndCap = LineCap.Round;
                     g.DrawArc(arcPen, cx - 18f, cy - 18f, 36f, 36f, 225f, 90f);
                     g.DrawArc(arcPen, cx - 11f, cy - 11f, 22f, 22f, 225f, 90f);
                 }
-                using (SolidBrush dot = new SolidBrush(Color.FromArgb(255, 248, 113, 113)))
+                using (SolidBrush dot = new SolidBrush(Color.FromArgb(255, 217, 75, 75)))
                 {
                     g.FillEllipse(dot, cx - 3f, cy - 3f, 6f, 6f);
                 }
-                using (Pen slashBg = new Pen(Color.FromArgb(255, 26, 15, 18), 5.5f))
-                using (Pen slash = new Pen(Color.FromArgb(255, 248, 113, 113), 2.6f))
+                using (Pen slashBg = new Pen(Surface1, 5f))
+                using (Pen slash = new Pen(Color.FromArgb(255, 217, 75, 75), 2.5f))
                 {
                     slashBg.StartCap = LineCap.Round;
                     slashBg.EndCap = LineCap.Round;
@@ -2283,7 +2291,7 @@ namespace WonderWatchDesktop
                 hoverBg = hover;
                 textColor = fg;
                 borderColor = border;
-                BackColor = Color.FromArgb(255, 11, 12, 16);
+                BackColor = Surface1;
                 Font = new Font("Segoe UI", 9.5f, FontStyle.Bold);
                 Cursor = Cursors.Hand;
             }
@@ -2324,13 +2332,13 @@ namespace WonderWatchDesktop
 
                 RectangleF rect = new RectangleF(1f, 1f, Width - 3f, Height - 3f);
                 Color bg = !Enabled ? Color.FromArgb(140, normalBg) : (isHovered ? hoverBg : normalBg);
-                using (GraphicsPath path = CreateRoundedRectF(rect, 12f))
+                using (GraphicsPath path = CreateRoundedRectF(rect, 4f))
                 using (SolidBrush brush = new SolidBrush(bg))
                 {
                     g.FillPath(brush, path);
                     if (borderColor != Color.Transparent)
                     {
-                        using (Pen pen = new Pen(borderColor, 1.1f))
+                        using (Pen pen = new Pen(borderColor, 1f))
                         {
                             g.DrawPath(pen, path);
                         }
@@ -2393,54 +2401,37 @@ namespace WonderWatchDesktop
                 g.Clear(BgDark);
 
                 double secs = clock.Elapsed.TotalSeconds;
-                float angle = (float)((secs * 327.0) % 360.0);
-                float pulseScale = 1.0f + 0.04f * (float)Math.Sin(secs * Math.PI / 0.9);
+                float angle = (float)((secs * 340.0) % 360.0);
 
                 int w = Width;
                 int h = Height;
                 float cx = w / 2f;
                 float cy = h / 2f;
 
-                // Soft ambient lime glow
-                float glowRadius = (w * 0.38f) * pulseScale;
-                using (SolidBrush glowBrush = new SolidBrush(Color.FromArgb(28, 59, 255, 83)))
-                {
-                    g.FillEllipse(glowBrush, cx - glowRadius, cy - glowRadius, glowRadius * 2f, glowRadius * 2f);
-                }
-
-                // Track ring & rotating neon orbital arc
+                // Track ring & crisp mechanical Signal Lime orbital arc (no glow, no gradient)
                 float pad = 7f;
                 RectangleF ringRect = new RectangleF(pad, pad, w - pad * 2f, h - pad * 2f);
-                using (Pen trackPen = new Pen(Color.FromArgb(255, 29, 33, 43), 3f))
+                using (Pen trackPen = new Pen(Surface2, 2.5f))
                 {
                     g.DrawEllipse(trackPen, ringRect);
                 }
 
-                using (LinearGradientBrush arcBrush = new LinearGradientBrush(
-                    new PointF(0f, h),
-                    new PointF(w, 0f),
-                    Color.FromArgb(255, 34, 204, 55),
-                    Color.FromArgb(255, 158, 255, 171)))
-                using (Pen arcPen = new Pen(arcBrush, 3f))
+                using (Pen arcPen = new Pen(BrandLime, 2.5f))
                 {
-                    arcPen.StartCap = LineCap.Round;
-                    arcPen.EndCap = LineCap.Round;
-                    g.DrawArc(arcPen, ringRect, angle - 90f, 250f);
+                    arcPen.StartCap = LineCap.Flat;
+                    arcPen.EndCap = LineCap.Flat;
+                    g.DrawArc(arcPen, ringRect, angle - 90f, 110f);
                 }
 
-                // Pulsing WonderWatch lime badge (sub-pixel float geometry to prevent 1px snapping jitter)
-                float badgeSize = (w * 0.58f) * pulseScale;
+                // Precision Matte Signal Lime badge
+                float badgeSize = w * 0.56f;
                 float left = cx - badgeSize / 2f;
                 float top = cy - badgeSize / 2f;
                 RectangleF rect = new RectangleF(left, top, badgeSize, badgeSize);
-                float cornerRadius = Math.Max(4f, badgeSize * 0.27f);
+                float cornerRadius = 6f;
 
                 using (GraphicsPath path = CreateRoundedRectF(rect, cornerRadius))
-                using (LinearGradientBrush badgeBrush = new LinearGradientBrush(
-                    new PointF(left, top + badgeSize),
-                    new PointF(left + badgeSize, top),
-                    Color.FromArgb(255, 34, 204, 55),
-                    Color.FromArgb(255, 158, 255, 171)))
+                using (SolidBrush badgeBrush = new SolidBrush(BrandLime))
                 {
                     g.FillPath(badgeBrush, path);
                 }
@@ -2451,8 +2442,8 @@ namespace WonderWatchDesktop
                     new PointF(left + badgeSize * 0.72f, top + badgeSize * 0.50f),
                     new PointF(left + badgeSize * 0.39f, top + badgeSize * 0.70f)
                 };
-                using (SolidBrush innerBrush = new SolidBrush(Color.FromArgb(255, 8, 10, 12)))
-                using (Pen innerPen = new Pen(Color.FromArgb(255, 8, 10, 12), 2.5f))
+                using (SolidBrush innerBrush = new SolidBrush(BgDark))
+                using (Pen innerPen = new Pen(BgDark, 2f))
                 {
                     innerPen.LineJoin = LineJoin.Round;
                     g.FillPolygon(innerBrush, triangle);
@@ -2469,14 +2460,10 @@ namespace WonderWatchDesktop
                 g.SmoothingMode = SmoothingMode.AntiAlias;
                 g.Clear(Color.Transparent);
 
-                int radius = (int)(size * 0.26f);
+                int radius = Math.Max(4, (int)(size * 0.12f));
                 Rectangle rect = new Rectangle(2, 2, size - 4, size - 4);
                 using (GraphicsPath path = CreateRoundedRect(rect, radius))
-                using (LinearGradientBrush brush = new LinearGradientBrush(
-                    new Point(0, size),
-                    new Point(size, 0),
-                    Color.FromArgb(255, 34, 204, 55),
-                    Color.FromArgb(255, 158, 255, 171)))
+                using (SolidBrush brush = new SolidBrush(BrandLime))
                 {
                     g.FillPath(brush, path);
                 }
@@ -2487,7 +2474,7 @@ namespace WonderWatchDesktop
                     new PointF(size * 0.72f, size * 0.50f),
                     new PointF(size * 0.38f, size * 0.70f)
                 };
-                using (SolidBrush dark = new SolidBrush(Color.FromArgb(255, 8, 10, 12)))
+                using (SolidBrush dark = new SolidBrush(BgDark))
                 {
                     g.FillPolygon(dark, triangle);
                 }

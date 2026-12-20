@@ -47,8 +47,11 @@ import android.window.OnBackInvokedDispatcher;
 public final class MainActivity extends Activity {
 
     private static final String HOME_URL = "https://wonder-warrior.github.io/Wonder_Watch/";
-    private static final int BG_DARK = Color.parseColor("#050608");
-    private static final int BRAND_LIME = Color.parseColor("#3BFF53");
+    private static final int BG_DARK = Color.parseColor("#0C0D0C");
+    private static final int SURFACE_1 = Color.parseColor("#131513");
+    private static final int BRAND_LIME = Color.parseColor("#B4F030");
+    private static final int TEXT_PRIMARY = Color.parseColor("#F2F4F0");
+    private static final int TEXT_SECONDARY = Color.parseColor("#9BA097");
     private static final int REQ_RECORD_AUDIO = 4091;
     private static final int REQ_FILE_CHOOSER = 4092;
 
@@ -126,7 +129,7 @@ public final class MainActivity extends Activity {
         ));
 
         fullscreenContainer = new FrameLayout(this);
-        fullscreenContainer.setBackgroundColor(Color.BLACK);
+        fullscreenContainer.setBackgroundColor(BG_DARK);
         fullscreenContainer.setVisibility(View.GONE);
         rootContainer.addView(fullscreenContainer, new FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
@@ -239,7 +242,7 @@ public final class MainActivity extends Activity {
 
         TextView heading = new TextView(this);
         heading.setText("Connection Unavailable");
-        heading.setTextColor(Color.WHITE);
+        heading.setTextColor(TEXT_PRIMARY);
         heading.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f);
         heading.setTypeface(Typeface.DEFAULT_BOLD);
         heading.setGravity(Gravity.CENTER);
@@ -247,7 +250,7 @@ public final class MainActivity extends Activity {
 
         TextView subtitle = new TextView(this);
         subtitle.setText("Please check your internet connection and try again.");
-        subtitle.setTextColor(Color.parseColor("#A1A1AA"));
+        subtitle.setTextColor(TEXT_SECONDARY);
         subtitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
         subtitle.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams subParams = new LinearLayout.LayoutParams(
@@ -260,12 +263,12 @@ public final class MainActivity extends Activity {
 
         Button retryBtn = new Button(this);
         retryBtn.setText("Retry");
-        retryBtn.setTextColor(Color.BLACK);
+        retryBtn.setTextColor(BG_DARK);
         retryBtn.setTypeface(Typeface.DEFAULT_BOLD);
         retryBtn.setAllCaps(false);
         GradientDrawable btnBg = new GradientDrawable();
         btnBg.setColor(BRAND_LIME);
-        btnBg.setCornerRadius(dp(14));
+        btnBg.setCornerRadius(dp(4));
         retryBtn.setBackground(btnBg);
         retryBtn.setPadding(dp(28), dp(12), dp(28), dp(12));
         retryBtn.setOnClickListener(new View.OnClickListener() {
@@ -1041,7 +1044,7 @@ public final class MainActivity extends Activity {
             super.onReceivedError(view, request, error);
             if (request != null && request.isForMainFrame()) {
                 // Clear the default Chromium "Webpage not available" error view (which displays the Android logo) with UTF-8 blank HTML
-                view.loadDataWithBaseURL("https://wonder-warrior.github.io/Wonder_Watch/", "<html><head><meta charset='UTF-8'></head><body style='background:#050608;'></body></html>", "text/html", "UTF-8", null);
+                view.loadDataWithBaseURL("https://wonder-warrior.github.io/Wonder_Watch/", "<html><head><meta charset='UTF-8'></head><body style='background:#0C0D0C;'></body></html>", "text/html", "UTF-8", null);
                 splashOverlay.dismissAnimated();
                 errorOverlay.setVisibility(View.VISIBLE);
             }
@@ -1160,12 +1163,12 @@ public final class MainActivity extends Activity {
             LinearLayout header = new LinearLayout(MainActivity.this);
             header.setOrientation(LinearLayout.HORIZONTAL);
             header.setGravity(Gravity.CENTER_VERTICAL);
-            header.setBackgroundColor(Color.parseColor("#0B0C10"));
+            header.setBackgroundColor(SURFACE_1);
             header.setPadding(dp(18), dp(14), dp(14), dp(14));
 
             TextView titleView = new TextView(MainActivity.this);
             titleView.setText("WonderWatch Sign In");
-            titleView.setTextColor(Color.WHITE);
+            titleView.setTextColor(TEXT_PRIMARY);
             titleView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f);
             titleView.setTypeface(Typeface.DEFAULT_BOLD);
             LinearLayout.LayoutParams titleParams = new LinearLayout.LayoutParams(
@@ -1177,13 +1180,13 @@ public final class MainActivity extends Activity {
 
             Button closeBtn = new Button(MainActivity.this);
             closeBtn.setText("Done");
-            closeBtn.setTextColor(Color.BLACK);
+            closeBtn.setTextColor(BG_DARK);
             closeBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
             closeBtn.setTypeface(Typeface.DEFAULT_BOLD);
             closeBtn.setAllCaps(false);
             GradientDrawable closeBg = new GradientDrawable();
             closeBg.setColor(BRAND_LIME);
-            closeBg.setCornerRadius(dp(999));
+            closeBg.setCornerRadius(dp(4));
             closeBtn.setBackground(closeBg);
             closeBtn.setMinHeight(0);
             closeBtn.setMinimumHeight(0);

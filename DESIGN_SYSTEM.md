@@ -1,6 +1,6 @@
 # WonderWatch Design System — Precision Matte (Lime & Obsidian)
 
-> **Status:** Phase 1 Complete (Token Architecture & Component Mapping). No application HTML pages have been edited yet pending approval.
+> **Status:** Phase 2 Complete — Full application UI, shared JS modules, dynamic CSS-variable theme engine, and native Android/Desktop client shells refactored to **Precision Matte (Lime & Obsidian)**.
 
 ---
 
@@ -89,10 +89,8 @@ In Phase 2, every HTML page will drop its duplicated inline `tailwind.config` an
 
 ---
 
-## 4. Open Decisions Before Phase 2
+## 4. Phase 2 Decisions Implemented
 
-1. **`theme.js` & Special Themes Section (`settings.html`):** Currently `theme.js` defines 7 neon/colored themes plus an interactive Christmas FX engine (snowfall canvas, radial gradients, Santa SVG, `🎅` emoji). Confirm preference:
-   - **Option A (Recommended — Strict Precision Matte):** Refactor `theme.js` so **Precision Matte (Lime & Obsidian)** is the sole system theme (removing neon overrides, gradients, and Christmas FX/emojis), replacing the Special Themes picker in `settings.html` or locking it to matte-compliant controls.
-   - **Option B (Matte Accent Variants):** Keep a minimal matte accent selector in `settings.html` where `theme.js` swaps only `--pm-accent` / `--pm-accent-hover` CSS variables on the fixed `#0C0D0C`/`#131513`/`#1B1E1B` obsidian surfaces (still removing gradients, glows, and Christmas FX).
-2. **Native Client Chrome (`androidclient/` & `desktopclient/`):** Should Phase 2 also update native window/splash hex values (`androidclient/app/src/main/res/values/colors.xml` and `desktopclient/src/Program.cs`) from `#050608` / `#3BFF53` / `#171821` to `#0C0D0C` / `#B4F030` / `#1B1E1B`?
-3. **Favicon SVG Data-URI:** Replace the inline gradient rounded-rect SVG favicon across all 5 HTML heads with a flat `#B4F030` matte mark (`#0C0D0C` play icon, tight `6px`-equivalent corner geometry).
+1. **Multi-Theme CSS Variable Architecture (`theme.js` + `settings.html`):** **Precision Matte (Lime & Obsidian)** (`wonder`) is the default theme (`#0C0D0C` / `#131513` / `#1B1E1B` / `#222622`, Signal Lime `#B4F030` / `#A0D924`). Alternate themes (`christmas`, `sakura`, `cyberpunk`, `crimson`, `amber`, `amethyst`) dynamically swap `:root` `--pm-*` CSS variables and space-separated `--pm-*-rgb` channels so Tailwind utilities and `.pm-*` primitives re-theme live with zero `!important` overrides. Interactive Christmas FX remains scoped exclusively to the `christmas` theme.
+2. **Native Client Palettes (`androidclient/` & `desktopclient/`):** Updated Android (`colors.xml`, `ic_launcher_background.xml`, `ic_launcher_foreground.xml`, `MainActivity.java`, `SplashOverlayView.java`) and Windows Desktop (`Program.cs`, `Installer.cs`) title bars, borders, splash emblems, error states, and installer chrome to `#0C0D0C` / `#131513` / `#1B1E1B` / `#B4F030`, removing gradients, green glows, and oversized pill radii.
+3. **Favicon & Media Defaults:** Replaced inline gradient SVG favicons across all 5 HTML pages with a flat `#B4F030` matte mark (`#0C0D0C` play glyph), and updated `media-sources.js` default `{color}` parameter from `3BFF53` to `B4F030`.
