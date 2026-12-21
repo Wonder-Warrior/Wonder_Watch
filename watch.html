@@ -147,16 +147,8 @@
             </div>
           </div>
 
-          <!-- Right: Watch Together, Mobile Back, Account Menu -->
+          <!-- Right: Mobile Back & Account Menu -->
           <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
-            <!-- Watch Together & Voice Chat Button -->
-            <button id="watchPartyBtn" type="button" onclick="if(window.WWParty){playSoundCue('click');window.WWParty.openModal();}" class="pm-btn pm-btn-secondary h-8 sm:h-9 px-2.5 sm:px-3 text-xs flex-shrink-0" title="Watch Together with Voice Chat">
-              <span id="watchPartyBtnDot" class="hidden pm-status-dot"></span>
-              <i class="fa-solid fa-users text-[11px] text-accent"></i>
-              <span id="watchPartyBtnLabel" class="hidden sm:inline">Watch Together</span>
-              <span id="watchPartyBtnCount" class="hidden px-1.5 py-0.5 rounded-tag bg-accent text-ink-inverse font-mono font-semibold text-[10px]">1</span>
-            </button>
-
             <button type="button" onclick="goBackSafely()" class="lg:hidden pm-btn pm-btn-secondary h-8 sm:h-9 px-2.5 text-xs" title="Back">
               <i class="fa-solid fa-arrow-left text-[11px]"></i>
             </button>
@@ -180,6 +172,12 @@
                   </p>
                 </div>
                 <div class="py-1">
+                  <button id="watchPartyBtn" type="button" onclick="if(window.WWParty){playSoundCue('click'); document.getElementById('userDropdownMenu').classList.add('hidden'); window.WWParty.openModal();}" class="flex w-full text-left px-3.5 py-2 text-xs font-medium text-accent hover:bg-surface-2 transition items-center gap-2.5" title="Watch Together with Voice Chat">
+                    <span id="watchPartyBtnDot" class="hidden pm-status-dot"></span>
+                    <i class="fa-solid fa-users text-accent text-[11px] w-3.5"></i>
+                    <span id="watchPartyBtnLabel">Watch Together</span>
+                    <span id="watchPartyBtnCount" class="hidden ml-auto px-1.5 py-0.5 rounded-tag bg-accent text-ink-inverse font-mono font-semibold text-[10px]">1</span>
+                  </button>
                   <button id="dropdownSignInBtn" type="button" onclick="playSoundCue('click'); document.getElementById('userDropdownMenu').classList.add('hidden'); openAuthModal('login');" class="flex w-full text-left px-3.5 py-2 text-xs font-semibold text-accent hover:bg-surface-2 transition items-center gap-2.5">
                     <i class="fa-solid fa-right-to-bracket text-[11px] w-3.5"></i> Sign In
                   </button>
@@ -4978,13 +4976,50 @@
       `;
 
       try {
-        const res = await fetch('https://graphql.anilist.co', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-          body: JSON.stringify({ query, variables: { id: parseInt(animeId) } })
-        });
+        async function fetchAniListWithRetry(q, vars, maxRetries = 3) {
+          for (let attempt = 0; attempt <= maxRetries; attempt++) {
+            try {
+              const r = await fetch('https://graphql.anilist.co', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                body: JSON.stringify({ query: q, variables: vars })
+              });
+              if (r.status === 429) {
+                const ra = parseInt(r.headers.get('Retry-After') || '2', 10);
+                const waitMs = Math.min(6000, Math.max(1200, (isNaN(ra) ? 2 : ra) * 1000)) + (attempt * 400);
+                if (attempt < maxRetries) {
+                  await new Promise(resolve => setTimeout(resolve, waitMs));
+                  continue;
+                }
+              }
+              if (r.status >= 500 && attempt < maxRetries) {
+                await new Promise(resolve => setTimeout(resolve, 900 * (attempt + 1)));
+                continue;
+              }
+              return r;
+            } catch (err) {
+              if (attempt < maxRetries) {
+                await new Promise(resolve => setTimeout(resolve, 800 * (attempt + 1)));
+                continue;
+              }
+              throw err;
+            }
+          }
+        }
+
+        const res = await fetchAniListWithRetry(query, { id: parseInt(animeId) });
         const json = await res.json();
-        const media = json.data?.Media;
+        let media = json?.data?.Media || null;
+
+        // Fallback: if AniList returned null for `id`, try looking up by `idMal`
+        if (!media && malId && !isNaN(parseInt(malId))) {
+          try {
+            const malQuery = query.replace('$id: Int', '$idMal: Int').replace('Media(id: $id', 'Media(idMal: $idMal');
+            const malRes = await fetchAniListWithRetry(malQuery, { idMal: parseInt(malId) }, 1);
+            const malJson = await malRes.json();
+            media = malJson?.data?.Media || null;
+          } catch (_) {}
+        }
 
         if (media) {
           animeMetadata = media;
