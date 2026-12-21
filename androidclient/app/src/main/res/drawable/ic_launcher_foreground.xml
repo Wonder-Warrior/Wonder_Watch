@@ -4,10 +4,12 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+    <!-- Left Precision V-Wing -->
     <path
-        android:fillColor="#FF0C0D0C"
-        android:pathData="M43,35 L73,54 L43,73 Z"
-        android:strokeColor="#FF0C0D0C"
-        android:strokeLineJoin="round"
-        android:strokeWidth="4" />
+        android:fillColor="#FFB4F030"
+        android:pathData="M28.48,36.99 L37.60,36.99 L43.98,59.77 L50.36,36.99 L59.16,36.99 L48.84,71.01 L39.12,71.01 Z" />
+    <!-- Right Parallel-Slanted Forward Play Prism -->
+    <path
+        android:fillColor="#FFB4F030"
+        android:pathData="M62.81,36.99 L79.82,54.00 L52.48,71.01 Z" />
 </vector>

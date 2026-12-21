@@ -28,28 +28,23 @@ using System.Reflection;
 "@ -Encoding UTF8
 $manifestFile = Join-Path $scriptDir "src\App.manifest"
 $iconFile = Join-Path $repoRoot "favicon.ico"
+$logoFile = Join-Path $repoRoot "logo.png"
 $rpcBadgePath = Join-Path $repoRoot "rpc-badge.png"
-try {
-    Add-Type -AssemblyName System.Drawing
-    $sz = 256
-    $bmp = New-Object System.Drawing.Bitmap $sz, $sz
-    $g = [System.Drawing.Graphics]::FromImage($bmp)
-    $g.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
-    $brush = New-Object System.Drawing.Drawing2D.LinearGradientBrush (New-Object System.Drawing.Point 0, $sz), (New-Object System.Drawing.Point $sz, 0), ([System.Drawing.Color]::FromArgb(255, 34, 204, 55)), ([System.Drawing.Color]::FromArgb(255, 158, 255, 171))
-    $g.FillRectangle($brush, 0, 0, $sz, $sz)
-    $pts = [System.Drawing.PointF[]]@(
-        (New-Object System.Drawing.PointF ([float]($sz * 0.37), [float]($sz * 0.28))),
-        (New-Object System.Drawing.PointF ([float]($sz * 0.72), [float]($sz * 0.50))),
-        (New-Object System.Drawing.PointF ([float]($sz * 0.37), [float]($sz * 0.72)))
-    )
-    $darkBrush = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(255, 8, 10, 12))
-    $darkPen = New-Object System.Drawing.Pen ([System.Drawing.Color]::FromArgb(255, 8, 10, 12)), 10
-    $darkPen.LineJoin = [System.Drawing.Drawing2D.LineJoin]::Round
-    $g.FillPolygon($darkBrush, $pts)
-    $g.DrawPolygon($darkPen, $pts)
-    $bmp.Save($rpcBadgePath, [System.Drawing.Imaging.ImageFormat]::Png)
-    $darkPen.Dispose(); $darkBrush.Dispose(); $brush.Dispose(); $g.Dispose(); $bmp.Dispose()
-} catch { Write-Warning "Could not generate rpc-badge.png: $_" }
+if (Test-Path $logoFile) {
+    try {
+        Add-Type -AssemblyName System.Drawing
+        $sz = 256
+        $srcImg = [System.Drawing.Image]::FromFile($logoFile)
+        $bmp = New-Object System.Drawing.Bitmap $sz, $sz
+        $g = [System.Drawing.Graphics]::FromImage($bmp)
+        $g.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
+        $g.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+        $g.Clear([System.Drawing.Color]::FromArgb(255, 12, 13, 12))
+        $g.DrawImage($srcImg, 0, 0, $sz, $sz)
+        $bmp.Save($rpcBadgePath, [System.Drawing.Imaging.ImageFormat]::Png)
+        $g.Dispose(); $bmp.Dispose(); $srcImg.Dispose()
+    } catch { Write-Warning "Could not refresh rpc-badge.png from logo.png: $_" }
+}
 $libDir = Join-Path $scriptDir "lib"
 $a4kBundleFile = Join-Path $libDir "anime4k-webgpu.js"
 $outExe = Join-Path $scriptDir "WonderWatch.exe"
@@ -177,6 +172,9 @@ $cscArgs = @(
 if (Test-Path $iconFile) {
     $cscArgs += "/win32icon:$iconFile"
 }
+if (Test-Path $logoFile) {
+    $cscArgs += "/resource:$logoFile,WonderWatchLogo.png"
+}
 $cscArgs += $srcFile
 $cscArgs += $anime4kSrcFile
 $cscArgs += $versionSrcFile
@@ -236,6 +234,9 @@ $setupArgs = @(
 )
 if (Test-Path $iconFile) {
     $setupArgs += "/win32icon:$iconFile"
+}
+if (Test-Path $logoFile) {
+    $setupArgs += "/resource:$logoFile,WonderWatchLogo.png"
 }
 $setupArgs += $installerSrcFile
 $setupArgs += $versionSrcFile

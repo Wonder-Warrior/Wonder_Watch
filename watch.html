@@ -3,8 +3,8 @@
 <head>
   <link rel="icon" type="image/x-icon" href="./favicon.ico">
   <link rel="icon" type="image/png" sizes="128x128" href="./favicon.png">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='2' y='2' width='96' height='96' rx='14' fill='%23B4F030'/%3E%3Cpath d='M38 30 L72 50 L38 70 Z' fill='%230C0D0C' stroke='%230C0D0C' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E">
-  <link rel="apple-touch-icon" href="./favicon.png">
+  <link rel="icon" type="image/svg+xml" href="./logo.svg">
+  <link rel="apple-touch-icon" href="./logo.png">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>WonderWatch | Personal Anime Vault &amp; Cinema</title>
@@ -35,16 +35,14 @@
   <!-- PeerJS WebRTC SDK for Watch Together & Voice Chat -->
   <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
 </head>
-<body class="bg-canvas text-ink-primary min-h-screen flex flex-col font-sans">
+<body class="bg-canvas text-ink-primary min-h-screen flex flex-col font-sans overflow-x-clip">
 
   <!-- Toast -->
   <div id="toastNotif" class="ww-toast"></div>
 
   <!-- Fullscreen Episode Transition Mask (pointer-events: none lets simulated GUI clicks hit #playerFrame) -->
   <div id="wwEpisodeMask" aria-hidden="true">
-    <div class="w-10 h-10 rounded-control bg-accent-tint border border-accent-border flex items-center justify-center text-accent">
-      <i class="fa-solid fa-play text-sm ml-0.5"></i>
-    </div>
+    <img src="./logo.png" alt="WonderWatch" class="w-11 h-11 rounded-control object-contain flex-shrink-0">
     <div class="text-center space-y-1 px-6 max-w-md">
       <p class="pm-mono-label text-accent">Up Next</p>
       <h2 id="wwMaskEpisodeLabel" class="pm-display text-lg sm:text-xl text-ink-primary">Episode 1</h2>
@@ -59,9 +57,7 @@
   <header class="ww-sticky-header pm-header px-3 sm:px-8 py-2.5 sm:py-3 w-full">
     <div class="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-4 w-full">
       <a href="index.html" onclick="event.preventDefault(); playSoundCue('logo'); setTimeout(() => { window.location.href = 'index.html'; }, 95);" class="flex items-center gap-2.5 flex-shrink-0 min-w-0">
-        <div class="w-7 h-7 rounded-control bg-accent flex items-center justify-center text-ink-inverse flex-shrink-0">
-          <i class="fa-solid fa-play text-[10px] ml-0.5"></i>
-        </div>
+        <img src="./logo.png" alt="WonderWatch" class="w-7 h-7 rounded-control flex-shrink-0 object-contain">
         <span class="text-base sm:text-lg font-semibold tracking-display text-ink-primary truncate">WONDER<span class="text-accent">WATCH</span></span>
       </a>
 
@@ -127,13 +123,21 @@
         <input type="file" id="localVideoFileInput" accept="video/mp4,video/webm,video/x-matroska,.mp4,.webm,.mkv" class="hidden" onchange="handleLocalFileSelected(event)">
         <input type="file" id="localSubtitleFileInput" accept=".vtt,.srt,text/vtt" class="hidden" onchange="handleLocalSubtitleSelected(event)">
 
-        <!-- Player Viewport -->
-        <div id="playerViewport" class="ww-player-shell relative -mx-3 w-[calc(100%+1.5rem)] sm:mx-0 sm:w-full aspect-video bg-canvas rounded-none sm:rounded-card overflow-hidden border-y sm:border border-hairline transition-colors group">
-          <!-- Loading Skeleton -->
-          <div id="playerSkeleton" class="hidden absolute inset-0 z-20 bg-surface-1 flex flex-col items-center justify-center gap-3 pointer-events-none transition-opacity duration-150">
-            <span class="pm-spinner"></span>
-            <span class="pm-mono-label text-ink-secondary">Loading media...</span>
+        <!-- Player Stage Wrapper (hosts optional Ambient Glass Bleed layer behind viewport) -->
+        <div id="playerStageWrap" class="relative -mx-3 w-[calc(100%+1.5rem)] sm:mx-0 sm:w-full">
+          <!-- Optional YouTube-style Ambient Light Bleed Layer -->
+          <div id="wwAmbientBleedWrap" class="ww-ambient-bleed-wrap" aria-hidden="true">
+            <canvas id="wwAmbientBleedCanvas" width="32" height="18" class="ww-ambient-bleed-layer"></canvas>
+            <img id="wwAmbientBleedFallback" alt="" class="hidden absolute inset-0 ww-ambient-bleed-layer" decoding="async" />
           </div>
+
+          <!-- Player Viewport -->
+          <div id="playerViewport" class="ww-player-shell relative z-10 w-full aspect-video bg-canvas rounded-none sm:rounded-card overflow-hidden border-y sm:border border-hairline transition-colors group">
+            <!-- Loading Skeleton -->
+            <div id="playerSkeleton" class="hidden absolute inset-0 z-20 bg-surface-1 flex flex-col items-center justify-center gap-3 pointer-events-none transition-opacity duration-150">
+              <div class="pm-spinner" aria-hidden="true"></div>
+              <span id="playerSkeletonText" class="pm-mono-label text-ink-secondary">Loading media...</span>
+            </div>
 
           <!-- Anime4K Upscaler Applying Overlay -->
           <div id="anime4kApplyingOverlay" class="hidden absolute inset-0 z-30 bg-canvas/90 flex flex-col items-center justify-center p-4 pointer-events-none transition-opacity duration-150">
@@ -334,9 +338,10 @@
             scrolling="no">
           </iframe>
         </div>
+        </div>
 
         <!-- Info & Controls Bar -->
-        <div class="pm-panel p-4 sm:p-5 space-y-3.5">
+        <div class="pm-panel relative z-10 p-4 sm:p-5 space-y-3.5">
           <!-- Row 1: Title, Episode Status, & Primary Actions -->
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="space-y-1 flex-1 min-w-0">
@@ -935,6 +940,7 @@
           autoFullscreen: true,
           autoSkipOpEd: false,
           showFillerBadges: true,
+          glassPlayerEffect: false,
           titleLanguage: 'english',
           soundCues: true,
           typingSounds: true,
@@ -943,7 +949,7 @@
           ...(raw && typeof raw === 'object' ? raw : {})
         };
       } catch (_) {
-        return { autoNext: true, autoResume: true, autoFullscreen: true, autoSkipOpEd: false, showFillerBadges: true, titleLanguage: 'english', soundCues: true, typingSounds: true, spotlightAutoRotate: true, reducedMotion: false };
+        return { autoNext: true, autoResume: true, autoFullscreen: true, autoSkipOpEd: false, showFillerBadges: true, glassPlayerEffect: false, titleLanguage: 'english', soundCues: true, typingSounds: true, spotlightAutoRotate: true, reducedMotion: false };
       }
     }
 
@@ -3128,8 +3134,8 @@
     function showPlayerSkeleton(text = 'Loading media...') {
       const skel = document.getElementById('playerSkeleton');
       if (!skel) return;
-      const span = skel.querySelector('span');
-      if (span) span.innerText = text;
+      const label = document.getElementById('playerSkeletonText');
+      if (label) label.innerText = text;
       skel.classList.remove('hidden', 'opacity-0');
     }
     function hidePlayerSkeleton() {
@@ -3194,13 +3200,14 @@
       activePlaybackMode = 'empty';
       document.getElementById('byosEmptyState')?.classList.remove('hidden');
       const sub = document.getElementById('animeSubInfo');
-      if (sub) sub.innerText = `${getEpisodeUnitLabel(currentEpisode)} • No Source Configured`;
+      if (sub) sub.innerText = getEpisodeUnitLabel(currentEpisode);
       const badge = document.getElementById('qualityIndicatorBadge');
       if (badge) {
-        badge.innerText = 'BYOS';
+        badge.innerText = 'No Source';
         badge.className = 'pm-tag';
       }
       updateMediaSourceDropdownUI();
+      syncAmbientGlassPlayerEffect();
     }
 
     function showByosErrorState(title, desc, resolvedUrl = '') {
@@ -4015,12 +4022,13 @@
             const fnEl = document.getElementById('vaultPermissionFileName');
             if (fnEl) fnEl.innerText = rec.name || `Episode ${currentEpisode}`;
             document.getElementById('vaultPermissionState')?.classList.remove('hidden');
-            if (subInfoEl) subInfoEl.innerText = `${getEpisodeUnitLabel(currentEpisode)} • Saved in Vault`;
+            if (subInfoEl) subInfoEl.innerText = getEpisodeUnitLabel(currentEpisode);
             if (badgeEl) {
               badgeEl.innerText = 'VAULT';
               badgeEl.className = 'pm-tag pm-tag-accent';
             }
             updateMediaSourceDropdownUI();
+            syncAmbientGlassPlayerEffect();
             return;
           }
         }
@@ -4031,9 +4039,9 @@
         resetPlayerSurfaces();
         showPlayerSkeleton('Loading local video...');
         playerSkeletonTimer = setTimeout(hidePlayerSkeleton, 2500);
-        if (subInfoEl) subInfoEl.innerText = `${getEpisodeUnitLabel(currentEpisode)} • Local Vault`;
+        if (subInfoEl) subInfoEl.innerText = getEpisodeUnitLabel(currentEpisode);
         if (badgeEl) {
-          badgeEl.innerText = 'LOCAL';
+          badgeEl.innerText = 'LOCAL VAULT';
           badgeEl.className = 'pm-tag pm-tag-accent';
         }
         if (byosVideoPlayer) {
@@ -4046,6 +4054,7 @@
           if (p && typeof p.catch === 'function') p.catch(() => {});
         }
         updateMediaSourceDropdownUI();
+        syncAmbientGlassPlayerEffect();
         return;
       }
 
@@ -4059,12 +4068,13 @@
         resetPlayerSurfaces();
         showPlayerSkeleton('Loading official trailer...');
         playerSkeletonTimer = setTimeout(hidePlayerSkeleton, 3500);
-        if (subInfoEl) subInfoEl.innerText = `${getEpisodeUnitLabel(currentEpisode)} • Official Trailer`;
+        if (subInfoEl) subInfoEl.innerText = getEpisodeUnitLabel(currentEpisode);
         if (badgeEl) {
           badgeEl.innerText = 'TRAILER';
           badgeEl.className = 'pm-tag pm-tag-danger';
         }
         updateMediaSourceDropdownUI();
+        syncAmbientGlassPlayerEffect();
         mountYoutubeVideo(ytId, myLoadSeq);
         return;
       }
@@ -4074,7 +4084,7 @@
         const themeKind = activePlaybackMode === 'yt_ed' ? 'ed' : 'op';
         const info = getYoutubeThemeInfo(themeKind);
         resetPlayerSurfaces();
-        if (subInfoEl) subInfoEl.innerText = `${getEpisodeUnitLabel(currentEpisode)} • ${info.label}`;
+        if (subInfoEl) subInfoEl.innerText = getEpisodeUnitLabel(currentEpisode);
         if (badgeEl) {
           badgeEl.innerText = info.badge;
           badgeEl.className = 'pm-tag pm-tag-danger';
@@ -4082,6 +4092,7 @@
         showPlayerSkeleton(`Loading ${info.label}...`);
         playerSkeletonTimer = setTimeout(hidePlayerSkeleton, 6500);
         updateMediaSourceDropdownUI();
+        syncAmbientGlassPlayerEffect();
 
         const ytId = info.youtubeId || await resolveYoutubeThemeIdAuto(info);
         if (myLoadSeq !== loadPlayerSeq) return;
@@ -4120,13 +4131,23 @@
           lastTemplateUsedMissingMeta = true;
           resetPlayerSurfaces();
           showPlayerSkeleton('Resolving anime metadata...');
-          if (subInfoEl) subInfoEl.innerText = `${getEpisodeUnitLabel(currentEpisode)} • ${activeSrc.name}`;
+          if (subInfoEl) subInfoEl.innerText = getEpisodeUnitLabel(currentEpisode);
+          if (badgeEl) {
+            badgeEl.innerText = activeSrc.name || 'Custom';
+            badgeEl.className = 'pm-tag pm-tag-accent';
+          }
           updateMediaSourceDropdownUI();
+          syncAmbientGlassPlayerEffect();
           return;
         }
         resetPlayerSurfaces();
-        if (subInfoEl) subInfoEl.innerText = `${getEpisodeUnitLabel(currentEpisode)} • ${activeSrc.name}`;
+        if (subInfoEl) subInfoEl.innerText = getEpisodeUnitLabel(currentEpisode);
+        if (badgeEl) {
+          badgeEl.innerText = activeSrc.name || 'Custom';
+          badgeEl.className = 'pm-tag pm-tag-accent';
+        }
         updateMediaSourceDropdownUI();
+        syncAmbientGlassPlayerEffect();
         showByosErrorState(
           'Template Could Not Be Resolved',
           resolved.error || 'One or more template placeholders are unavailable for this anime.',
@@ -4141,13 +4162,14 @@
       showPlayerSkeleton(`Loading ${activeSrc.name}...`);
       playerSkeletonTimer = setTimeout(hidePlayerSkeleton, 4000);
 
-      if (subInfoEl) subInfoEl.innerText = `${getEpisodeUnitLabel(currentEpisode)} • ${activeSrc.name}`;
+      if (subInfoEl) subInfoEl.innerText = getEpisodeUnitLabel(currentEpisode);
       if (badgeEl) {
-        const badgeLabel = playbackKind === 'hls' ? 'HLS' : (playbackKind === 'video' ? 'HTML5' : (activeSrc.name || 'Custom'));
+        const badgeLabel = activeSrc.name || (playbackKind === 'hls' ? 'HLS' : (playbackKind === 'video' ? 'HTML5' : 'Custom'));
         badgeEl.innerText = badgeLabel;
         badgeEl.className = 'pm-tag pm-tag-accent';
       }
       updateMediaSourceDropdownUI();
+      syncAmbientGlassPlayerEffect();
 
       if (playbackKind === 'hls' || playbackKind === 'video') {
         if (!byosVideoPlayer) return;
@@ -4779,6 +4801,7 @@
             miniCoverEl.src = coverUrl;
             miniCoverEl.classList.remove('hidden');
           }
+          if (typeof updateAmbientFallbackArt === 'function') updateAmbientFallbackArt();
           const yearFormatEl = document.getElementById('animeYearFormat');
           if (yearFormatEl) {
             const y = media.startDate?.year || '';
@@ -6573,13 +6596,113 @@
       }
     };
 
-    // Sync if user updates custom media sources in another tab (e.g. settings.html)
+    // ============================================================
+    //  AMBIENT GLASS PLAYER BLEED ENGINE (YouTube Ambient Light Style)
+    // ============================================================
+    let ambientBleedTimer = null;
+    let ambientCanvasTainted = false;
+    let ambientHasVideoFrame = false;
+
+    function updateAmbientFallbackArt() {
+      const img = document.getElementById('wwAmbientBleedFallback');
+      if (!img) return;
+      const epThumb = episodeMetadataMap[currentEpisode]?.thumbnail || animeMetadata?.streamingEpisodes?.[currentEpisode - 1]?.thumbnail || '';
+      const art = epThumb || animeMetadata?.bannerImage || animeMetadata?.coverImage?.extraLarge || animeMetadata?.coverImage?.large || '';
+      if (art && img.getAttribute('src') !== art) {
+        img.src = art;
+      }
+    }
+
+    function stopAmbientBleedLoop() {
+      if (ambientBleedTimer) {
+        clearInterval(ambientBleedTimer);
+        ambientBleedTimer = null;
+      }
+    }
+
+    function sampleAmbientVideoFrame() {
+      const wrap = document.getElementById('wwAmbientBleedWrap');
+      const canvas = document.getElementById('wwAmbientBleedCanvas');
+      const fallbackImg = document.getElementById('wwAmbientBleedFallback');
+      if (!wrap || !canvas || !getUserSettings().glassPlayerEffect) {
+        stopAmbientBleedLoop();
+        return;
+      }
+      if (document.hidden || getActiveFullscreenEl()) return;
+
+      const directActive = isDirectByosVideoActive() && byosVideoPlayer && byosVideoPlayer.readyState >= 2 && byosVideoPlayer.videoWidth > 16;
+      if (directActive && !ambientCanvasTainted) {
+        try {
+          const ctx = canvas.getContext('2d', { willReadFrequently: false });
+          if (ctx) {
+            // Smooth temporal blending (0.24 alpha) creates silky YouTube Ambient Light transitions
+            ctx.globalAlpha = ambientHasVideoFrame ? 0.24 : 1.0;
+            ctx.drawImage(byosVideoPlayer, 0, 0, canvas.width, canvas.height);
+            ctx.globalAlpha = 1.0;
+            ambientHasVideoFrame = true;
+            canvas.classList.remove('hidden');
+            if (fallbackImg) fallbackImg.classList.add('hidden');
+            return;
+          }
+        } catch (_) {
+          ambientCanvasTainted = true;
+        }
+      }
+
+      // Cross-origin iframe or CORS-tainted stream: bleed using episode thumbnail / anime artwork
+      updateAmbientFallbackArt();
+      if (fallbackImg && fallbackImg.getAttribute('src')) {
+        canvas.classList.add('hidden');
+        fallbackImg.classList.remove('hidden');
+      }
+    }
+
+    function syncAmbientGlassPlayerEffect() {
+      const enabled = getUserSettings().glassPlayerEffect === true;
+      const vp = document.getElementById('playerViewport');
+      const wrap = document.getElementById('wwAmbientBleedWrap');
+      const canvas = document.getElementById('wwAmbientBleedCanvas');
+      const fallbackImg = document.getElementById('wwAmbientBleedFallback');
+      if (!vp || !wrap) return;
+
+      vp.classList.toggle('ww-glass-player', enabled);
+      wrap.classList.toggle('is-active', enabled && !getActiveFullscreenEl());
+
+      if (!enabled) {
+        stopAmbientBleedLoop();
+        ambientHasVideoFrame = false;
+        return;
+      }
+
+      ambientCanvasTainted = false;
+      ambientHasVideoFrame = false;
+      updateAmbientFallbackArt();
+      if (fallbackImg && fallbackImg.getAttribute('src') && !isDirectByosVideoActive()) {
+        if (canvas) canvas.classList.add('hidden');
+        fallbackImg.classList.remove('hidden');
+      }
+      sampleAmbientVideoFrame();
+      if (!ambientBleedTimer) {
+        ambientBleedTimer = setInterval(sampleAmbientVideoFrame, 110);
+      }
+    }
+
+    document.addEventListener('fullscreenchange', syncAmbientGlassPlayerEffect);
+    document.addEventListener('webkitfullscreenchange', syncAmbientGlassPlayerEffect);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) stopAmbientBleedLoop();
+      else syncAmbientGlassPlayerEffect();
+    });
+
+    // Sync if user updates custom media sources or glass player setting in another tab (e.g. settings.html)
     window.addEventListener('storage', (e) => {
       if (e.key === 'ww_byos_sources_v1' || e.key === 'ww_byos_active_source_v1') {
         updateMediaSourceDropdownUI();
         if (activePlaybackMode === 'template' || activePlaybackMode === 'empty') {
           loadPlayer();
         }
+      } else if (e.key === 'ww_settings_v1') {
+        syncAmbientGlassPlayerEffect();
       }
     });
 
@@ -6588,6 +6711,7 @@
     // ============================================================
     let seriesDataPromise = null;
     initAnime4k();
+    syncAmbientGlassPlayerEffect();
     updateMediaSourceDropdownUI();
     refreshAnimeVaultIndex();
     if (!hasExplicitAnimeId && initialPartyCode) {

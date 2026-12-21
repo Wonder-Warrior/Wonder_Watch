@@ -2360,6 +2360,7 @@ namespace WonderWatchDesktop
         {
             private readonly System.Windows.Forms.Timer timer;
             private readonly Stopwatch clock = Stopwatch.StartNew();
+            private readonly Bitmap logoBitmap;
 
             public AnimatedEmblemSpinner()
             {
@@ -2371,6 +2372,7 @@ namespace WonderWatchDesktop
                     true
                 );
                 BackColor = BgDark;
+                logoBitmap = CreatePlayBadgeBitmap(96);
                 timer = new System.Windows.Forms.Timer();
                 timer.Interval = 16;
                 timer.Tick += delegate { Invalidate(); };
@@ -2388,6 +2390,7 @@ namespace WonderWatchDesktop
                 {
                     timer.Stop();
                     timer.Dispose();
+                    if (logoBitmap != null) logoBitmap.Dispose();
                 }
                 base.Dispose(disposing);
             }
@@ -2398,6 +2401,7 @@ namespace WonderWatchDesktop
                 Graphics g = e.Graphics;
                 g.SmoothingMode = SmoothingMode.AntiAlias;
                 g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+                g.InterpolationMode = InterpolationMode.HighQualityBicubic;
                 g.Clear(BgDark);
 
                 double secs = clock.Elapsed.TotalSeconds;
@@ -2423,31 +2427,13 @@ namespace WonderWatchDesktop
                     g.DrawArc(arcPen, ringRect, angle - 90f, 110f);
                 }
 
-                // Precision Matte Signal Lime badge
-                float badgeSize = w * 0.56f;
+                // Official WonderWatch Logo
+                float badgeSize = w * 0.60f;
                 float left = cx - badgeSize / 2f;
                 float top = cy - badgeSize / 2f;
-                RectangleF rect = new RectangleF(left, top, badgeSize, badgeSize);
-                float cornerRadius = 6f;
-
-                using (GraphicsPath path = CreateRoundedRectF(rect, cornerRadius))
-                using (SolidBrush badgeBrush = new SolidBrush(BrandLime))
+                if (logoBitmap != null)
                 {
-                    g.FillPath(badgeBrush, path);
-                }
-
-                PointF[] triangle = new PointF[]
-                {
-                    new PointF(left + badgeSize * 0.39f, top + badgeSize * 0.30f),
-                    new PointF(left + badgeSize * 0.72f, top + badgeSize * 0.50f),
-                    new PointF(left + badgeSize * 0.39f, top + badgeSize * 0.70f)
-                };
-                using (SolidBrush innerBrush = new SolidBrush(BgDark))
-                using (Pen innerPen = new Pen(BgDark, 2f))
-                {
-                    innerPen.LineJoin = LineJoin.Round;
-                    g.FillPolygon(innerBrush, triangle);
-                    g.DrawPolygon(innerPen, triangle);
+                    g.DrawImage(logoBitmap, new RectangleF(left, top, badgeSize, badgeSize));
                 }
             }
         }
@@ -2458,25 +2444,45 @@ namespace WonderWatchDesktop
             using (Graphics g = Graphics.FromImage(bmp))
             {
                 g.SmoothingMode = SmoothingMode.AntiAlias;
+                g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+                g.InterpolationMode = InterpolationMode.HighQualityBicubic;
                 g.Clear(Color.Transparent);
 
-                int radius = Math.Max(4, (int)(size * 0.12f));
-                Rectangle rect = new Rectangle(2, 2, size - 4, size - 4);
-                using (GraphicsPath path = CreateRoundedRect(rect, radius))
-                using (SolidBrush brush = new SolidBrush(BrandLime))
+                try
                 {
-                    g.FillPath(brush, path);
+                    using (Stream res = System.Reflection.Assembly.GetExecutingAssembly().GetManifestResourceStream("WonderWatchLogo.png"))
+                    {
+                        if (res != null)
+                        {
+                            using (Image img = Image.FromStream(res))
+                            {
+                                g.DrawImage(img, new Rectangle(0, 0, size, size));
+                                return bmp;
+                            }
+                        }
+                    }
                 }
+                catch { }
 
-                PointF[] triangle = new PointF[]
+                // Fallback: exact parallel-slanted W-Play monogram
+                float s = size / 512f;
+                using (GraphicsPath bg = CreateRoundedRectF(new RectangleF(0, 0, size, size), 48f * s))
+                using (SolidBrush sb = new SolidBrush(Surface1))
+                using (Pen bp = new Pen(HairlineBorder, Math.Max(1f, 5f * s)))
                 {
-                    new PointF(size * 0.38f, size * 0.30f),
-                    new PointF(size * 0.72f, size * 0.50f),
-                    new PointF(size * 0.38f, size * 0.70f)
-                };
-                using (SolidBrush dark = new SolidBrush(BgDark))
+                    g.FillPath(sb, bg);
+                    g.DrawPath(bp, bg);
+                }
+                using (SolidBrush lime = new SolidBrush(BrandLime))
                 {
-                    g.FillPolygon(dark, triangle);
+                    g.FillPolygon(lime, new PointF[] {
+                        new PointF(88f * s, 144f * s), new PointF(148f * s, 144f * s), new PointF(190f * s, 294f * s),
+                        new PointF(232f * s, 144f * s), new PointF(290f * s, 144f * s), new PointF(222f * s, 368f * s),
+                        new PointF(158f * s, 368f * s)
+                    });
+                    g.FillPolygon(lime, new PointF[] {
+                        new PointF(314f * s, 144f * s), new PointF(426f * s, 256f * s), new PointF(246f * s, 368f * s)
+                    });
                 }
             }
             return bmp;

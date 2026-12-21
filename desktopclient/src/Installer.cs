@@ -711,23 +711,44 @@ namespace WonderWatchInstaller
             using (Graphics g = Graphics.FromImage(bmp))
             {
                 g.SmoothingMode = SmoothingMode.AntiAlias;
+                g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+                g.InterpolationMode = InterpolationMode.HighQualityBicubic;
                 g.Clear(Color.Transparent);
-                RectangleF rect = new RectangleF(2, 2, size - 4, size - 4);
-                float r = Math.Max(4f, size * 0.12f);
-                using (GraphicsPath path = DrawUtils.CreateRoundedRect(rect, r))
-                using (SolidBrush brush = new SolidBrush(BrandLime))
+
+                try
                 {
-                    g.FillPath(brush, path);
+                    using (Stream res = System.Reflection.Assembly.GetExecutingAssembly().GetManifestResourceStream("WonderWatchLogo.png"))
+                    {
+                        if (res != null)
+                        {
+                            using (Image img = Image.FromStream(res))
+                            {
+                                g.DrawImage(img, new Rectangle(0, 0, size, size));
+                                return bmp;
+                            }
+                        }
+                    }
                 }
-                PointF[] tri = new PointF[]
+                catch { }
+
+                float s = size / 512f;
+                using (GraphicsPath bg = DrawUtils.CreateRoundedRect(new RectangleF(0, 0, size, size), 48f * s))
+                using (SolidBrush sb = new SolidBrush(CardDark))
+                using (Pen bp = new Pen(HairlineBorder, Math.Max(1f, 5f * s)))
                 {
-                    new PointF(size * 0.38f, size * 0.30f),
-                    new PointF(size * 0.72f, size * 0.50f),
-                    new PointF(size * 0.38f, size * 0.70f)
-                };
-                using (SolidBrush dark = new SolidBrush(BgDark))
+                    g.FillPath(sb, bg);
+                    g.DrawPath(bp, bg);
+                }
+                using (SolidBrush lime = new SolidBrush(BrandLime))
                 {
-                    g.FillPolygon(dark, tri);
+                    g.FillPolygon(lime, new PointF[] {
+                        new PointF(88f * s, 144f * s), new PointF(148f * s, 144f * s), new PointF(190f * s, 294f * s),
+                        new PointF(232f * s, 144f * s), new PointF(290f * s, 144f * s), new PointF(222f * s, 368f * s),
+                        new PointF(158f * s, 368f * s)
+                    });
+                    g.FillPolygon(lime, new PointF[] {
+                        new PointF(314f * s, 144f * s), new PointF(426f * s, 256f * s), new PointF(246f * s, 368f * s)
+                    });
                 }
             }
             return bmp;

@@ -4,10 +4,11 @@ import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.ValueAnimator;
 import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
-import android.graphics.Path;
 import android.graphics.RectF;
 import android.graphics.Typeface;
 import android.util.TypedValue;
@@ -131,11 +132,10 @@ public final class SplashOverlayView extends FrameLayout {
     private static final class EmblemSpinnerView extends View {
         private final Paint ringTrackPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint ringArcPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final Paint badgePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final Paint playPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint logoPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+        private final Bitmap logoBitmap;
         private final RectF ringRect = new RectF();
         private final RectF badgeRect = new RectF();
-        private final Path playPath = new Path();
 
         private ValueAnimator spinAnimator;
         private float angle = 0f;
@@ -153,13 +153,11 @@ public final class SplashOverlayView extends FrameLayout {
             ringArcPaint.setStrokeCap(Paint.Cap.SQUARE);
             ringArcPaint.setColor(BRAND_LIME);
 
-            badgePaint.setStyle(Paint.Style.FILL);
-            badgePaint.setColor(BRAND_LIME);
-
-            playPaint.setStyle(Paint.Style.FILL_AND_STROKE);
-            playPaint.setStrokeWidth(dpF(2f));
-            playPaint.setStrokeJoin(Paint.Join.ROUND);
-            playPaint.setColor(ICON_INNER);
+            Bitmap decoded = null;
+            try {
+                decoded = BitmapFactory.decodeResource(context.getResources(), R.drawable.ww_logo);
+            } catch (Exception ignored) {}
+            logoBitmap = decoded;
 
             startAnimations();
         }
@@ -189,16 +187,10 @@ public final class SplashOverlayView extends FrameLayout {
             float pad = dpF(6f);
             ringRect.set(pad, pad, w - pad, h - pad);
 
-            float badgeSize = w * 0.56f;
+            float badgeSize = w * 0.60f;
             float left = (w - badgeSize) / 2f;
             float top = (h - badgeSize) / 2f;
             badgeRect.set(left, top, left + badgeSize, top + badgeSize);
-
-            playPath.reset();
-            playPath.moveTo(left + badgeSize * 0.39f, top + badgeSize * 0.30f);
-            playPath.lineTo(left + badgeSize * 0.72f, top + badgeSize * 0.50f);
-            playPath.lineTo(left + badgeSize * 0.39f, top + badgeSize * 0.70f);
-            playPath.close();
         }
 
         @Override
@@ -214,10 +206,10 @@ public final class SplashOverlayView extends FrameLayout {
             canvas.drawArc(ringRect, -90f, 110f, false, ringArcPaint);
             canvas.restore();
 
-            // Precision Matte Signal Lime emblem
-            float radius = dpF(6f);
-            canvas.drawRoundRect(badgeRect, radius, radius, badgePaint);
-            canvas.drawPath(playPath, playPaint);
+            // Official WonderWatch logo bitmap
+            if (logoBitmap != null && !logoBitmap.isRecycled()) {
+                canvas.drawBitmap(logoBitmap, null, badgeRect, logoPaint);
+            }
         }
 
         private float dpF(float v) {

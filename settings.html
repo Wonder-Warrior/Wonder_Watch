@@ -3,8 +3,8 @@
 <head>
   <link rel="icon" type="image/x-icon" href="./favicon.ico">
   <link rel="icon" type="image/png" sizes="128x128" href="./favicon.png">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='2' y='2' width='96' height='96' rx='14' fill='%23B4F030'/%3E%3Cpath d='M38 30 L72 50 L38 70 Z' fill='%230C0D0C' stroke='%230C0D0C' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E">
-  <link rel="apple-touch-icon" href="./favicon.png">
+  <link rel="icon" type="image/svg+xml" href="./logo.svg">
+  <link rel="apple-touch-icon" href="./logo.png">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Settings | WonderWatch Anime Vault</title>
@@ -33,9 +33,7 @@
   <header class="pm-header px-4 sm:px-8 py-3 w-full">
     <div class="max-w-4xl mx-auto flex items-center justify-between gap-3 w-full">
       <a href="index.html" onclick="event.preventDefault(); playSoundCue('logo'); setTimeout(() => { window.location.href = 'index.html'; }, 95);" class="flex items-center gap-2.5 flex-shrink-0 min-w-0">
-        <div class="w-7 h-7 rounded-control bg-accent flex items-center justify-center text-ink-inverse flex-shrink-0">
-          <i class="fa-solid fa-play text-[10px] ml-0.5"></i>
-        </div>
+        <img src="./logo.png" alt="WonderWatch" class="w-7 h-7 rounded-control flex-shrink-0 object-contain">
         <span class="text-base sm:text-lg font-semibold tracking-display text-ink-primary truncate">WONDER<span class="text-accent">WATCH</span></span>
       </a>
 
@@ -212,6 +210,15 @@
         </div>
         <button type="button" role="switch" data-toggle="showFillerBadges" onclick="toggleSetting('showFillerBadges')" class="pm-switch" aria-checked="true" aria-label="Filler and Recap Badges"></button>
       </div>
+
+      <!-- Ambient Glass Player Bleed -->
+      <div class="py-3.5 flex items-center justify-between gap-4">
+        <div class="min-w-0">
+          <div class="text-sm font-medium text-ink-primary">Ambient Glass Player</div>
+          <div class="text-xs text-ink-secondary">Soft live color bleeding around the player synced to the playing video with a frosted glass frame</div>
+        </div>
+        <button type="button" role="switch" data-toggle="glassPlayerEffect" onclick="toggleSetting('glassPlayerEffect')" class="pm-switch" aria-checked="false" aria-label="Ambient Glass Player"></button>
+      </div>
     </section>
 
     <!-- 2.5 Themes -->
@@ -357,6 +364,7 @@
       autoFullscreen: true,
       autoSkipOpEd: false,
       showFillerBadges: true,
+      glassPlayerEffect: false,
       titleLanguage: 'english',
       soundCues: true,
       typingSounds: true,

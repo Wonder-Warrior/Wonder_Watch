@@ -864,6 +864,44 @@ body.ww-mask-open {
 }
 
 /* ==========================================================================
+   Ambient Glass Player Bleed (Optional Setting — YouTube Ambient Light Style)
+   ========================================================================== */
+.ww-ambient-bleed-wrap {
+  position: absolute;
+  inset: -28px;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 320ms var(--pm-ease);
+}
+.ww-ambient-bleed-wrap.is-active {
+  opacity: 1;
+}
+.ww-ambient-bleed-layer {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(64px) saturate(1.65) brightness(1.12);
+  transform: scale(1.06);
+  opacity: 0.72;
+  will-change: opacity;
+}
+.ww-player-shell.ww-glass-player {
+  border-color: rgba(242, 244, 240, 0.20) !important;
+  box-shadow: inset 0 1px 0 rgba(242, 244, 240, 0.14), 0 18px 48px rgba(0, 0, 0, 0.50);
+}
+.ww-player-shell.ww-glass-player .ww-cinema-bar {
+  background-color: rgba(12, 13, 12, 0.72);
+  backdrop-filter: blur(14px) saturate(1.3);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  border-top-color: rgba(242, 244, 240, 0.16);
+}
+.ww-player-shell:fullscreen .ww-ambient-bleed-wrap,
+.ww-player-shell:-webkit-full-screen .ww-ambient-bleed-wrap {
+  display: none !important;
+}
+
+/* ==========================================================================
    Reduced Motion Compliance
    ========================================================================== */
 @media (prefers-reduced-motion: reduce) {
