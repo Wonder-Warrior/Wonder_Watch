@@ -61,7 +61,11 @@
       </div>
 
       <nav id="desktopCategoryNav" class="pm-sb-scroll space-y-0.5">
-        <div class="pm-sb-group-title">Discover</div>
+        <div class="pm-sb-group-title">Watch</div>
+        <a href="library.html?tab=history" onclick="playSoundCue('nav')" class="pm-sb-item" title="My Library">
+          <i class="fa-solid fa-layer-group"></i>
+          <span class="pm-sb-label">My Library</span>
+        </a>
         <button type="button" data-cat="trending" onclick="smoothScrollToCategory('trending', this); closeMobileSidebar();" class="cat-pill pm-sb-item is-active" title="Trending">
           <i class="fa-solid fa-arrow-trend-up"></i>
           <span class="pm-sb-label">Trending</span>
@@ -81,24 +85,6 @@
         <button type="button" data-cat="genresSection" onclick="smoothScrollToCategory('genresSection', this); closeMobileSidebar();" class="cat-pill pm-sb-item" title="Genres">
           <i class="fa-solid fa-shapes"></i>
           <span class="pm-sb-label">Genres</span>
-        </button>
-
-        <div class="pm-sb-group-title">Library</div>
-        <a href="library.html?tab=history" onclick="playSoundCue('nav')" class="pm-sb-item" title="My Library">
-          <i class="fa-solid fa-layer-group"></i>
-          <span class="pm-sb-label">My Library</span>
-        </a>
-        <button type="button" data-cat="continueWatchingSection" onclick="smoothScrollToCategory('continueWatchingSection', this); closeMobileSidebar();" id="navContinueLink" class="cat-pill pm-sb-item hidden" title="Continue Watching">
-          <i class="fa-solid fa-clock-rotate-left"></i>
-          <span class="pm-sb-label">Continue Watching</span>
-        </button>
-        <button type="button" data-cat="watchLaterSection" onclick="smoothScrollToCategory('watchLaterSection', this); closeMobileSidebar();" id="navWatchLaterLink" class="cat-pill pm-sb-item hidden" title="Watch Later">
-          <i class="fa-solid fa-bookmark"></i>
-          <span class="pm-sb-label">Watch Later</span>
-        </button>
-        <button type="button" data-cat="favoritesSection" onclick="smoothScrollToCategory('favoritesSection', this); closeMobileSidebar();" id="navFavoritesLink" class="cat-pill pm-sb-item hidden" title="Favourites">
-          <i class="fa-solid fa-heart"></i>
-          <span class="pm-sb-label">Favourites</span>
         </button>
 
         <div class="pm-sb-group-title">System</div>
@@ -215,12 +201,12 @@
         <section id="heroSection" class="relative w-full ww-fade-in">
           <div id="heroCard" class="pm-panel relative overflow-hidden">
 
-            <!-- Full-Width Panoramic Artwork Banner (preserves wide AniList banner proportions) -->
-            <div class="relative w-full aspect-[16/6] sm:aspect-[21/6] lg:aspect-[24/6] max-h-[290px] bg-canvas border-b border-hairline overflow-hidden">
+            <!-- Native-Ratio Panoramic Banner (only shown when anime has a true wide bannerImage) -->
+            <div id="heroBannerWrap" class="hidden relative w-full aspect-[19/4] bg-canvas border-b border-hairline overflow-hidden">
               <div id="heroBannerBg" class="absolute inset-0 bg-cover bg-center transition-opacity duration-150"></div>
             </div>
 
-            <!-- Editorial Details & Controls Bar -->
+            <!-- Editorial Details & Uncropped Poster Bar -->
             <div class="p-5 sm:p-7 lg:p-8 space-y-5">
               <!-- Top Control Bar -->
               <div class="flex items-center justify-between gap-3 pb-4 border-b border-hairline">
@@ -239,23 +225,26 @@
                 </div>
               </div>
 
-              <!-- Hero Details Content -->
-              <div id="heroContent" class="hidden flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-                <div class="space-y-3 flex-1 min-w-0 max-w-3xl">
-                  <h1 id="heroTitle" class="pm-display text-2xl sm:text-3xl lg:text-[2.15rem] text-ink-primary line-clamp-1">
-                    Loading Spotlight...
-                  </h1>
-                  <div id="heroMeta" class="flex flex-wrap items-center gap-2 text-xs text-ink-secondary">
-                    <span class="pm-tag text-ink-primary" id="heroFormat">TV</span>
-                    <span class="font-mono text-[11px] uppercase tracking-micro text-ink-secondary tabular-nums" id="heroEpisodes">24 Episodes</span>
-                    <span class="text-ink-muted">/</span>
-                    <span class="font-mono text-[11px] text-accent font-medium tabular-nums flex items-center gap-1" id="heroScore"><i class="fa-solid fa-star text-[10px]"></i> 8.9</span>
-                    <span class="text-ink-muted">/</span>
-                    <span class="text-xs text-ink-secondary line-clamp-1" id="heroGenres">Action, Fantasy</span>
+              <!-- Hero Details Content (Uncropped 2:3 Poster + Info + Actions) -->
+              <div id="heroContent" class="hidden flex flex-col sm:flex-row sm:items-end justify-between gap-5 lg:gap-7">
+                <div class="flex items-start gap-4 sm:gap-5 flex-1 min-w-0">
+                  <img id="heroPosterImg" src="" alt="" class="w-24 sm:w-28 lg:w-32 aspect-[2/3] object-cover rounded-control border border-hairline bg-canvas flex-shrink-0">
+                  <div class="space-y-2.5 flex-1 min-w-0 max-w-2xl">
+                    <h1 id="heroTitle" class="pm-display text-xl sm:text-2xl lg:text-[2rem] text-ink-primary line-clamp-2">
+                      Loading Spotlight...
+                    </h1>
+                    <div id="heroMeta" class="flex flex-wrap items-center gap-2 text-xs text-ink-secondary">
+                      <span class="pm-tag text-ink-primary" id="heroFormat">TV</span>
+                      <span class="font-mono text-[11px] uppercase tracking-micro text-ink-secondary tabular-nums" id="heroEpisodes">24 Episodes</span>
+                      <span class="text-ink-muted">/</span>
+                      <span class="font-mono text-[11px] text-accent font-medium tabular-nums flex items-center gap-1" id="heroScore"><i class="fa-solid fa-star text-[10px]"></i> 8.9</span>
+                      <span class="text-ink-muted">/</span>
+                      <span class="text-xs text-ink-secondary line-clamp-1" id="heroGenres">Action, Fantasy</span>
+                    </div>
+                    <p id="heroDescription" class="text-xs sm:text-sm text-ink-secondary line-clamp-3 leading-body">
+                      Loading description...
+                    </p>
                   </div>
-                  <p id="heroDescription" class="text-sm text-ink-secondary line-clamp-2 leading-body">
-                    Loading description...
-                  </p>
                 </div>
 
                 <div class="flex items-center gap-2.5 flex-shrink-0">
@@ -313,49 +302,41 @@
         <!-- PERSONALIZED USER SECTIONS -->
         <div class="space-y-12 sm:space-y-14">
 
-          <!-- Continue Watching with Timestamps -->
-          <section id="continueWatchingSection" class="hidden space-y-5">
-            <div class="flex items-end justify-between gap-3 pb-3.5 border-b border-hairline">
-              <div class="space-y-1">
-                <span class="pm-mono-label text-accent">Library / Active</span>
-                <h2 class="pm-section-title text-xl text-ink-primary">Continue Watching</h2>
+          <!-- Unified Personal Library Row (3 Switchable Tabs: Continue Watching / Watch Later / Favourites) -->
+          <section id="unifiedLibrarySection" class="hidden space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-3.5 border-b border-hairline">
+              <div class="pm-tabs" role="tablist" aria-label="My Library lists">
+                <button type="button" id="homeLibTabHistory" role="tab" aria-selected="true" onclick="switchHomeLibraryTab('history')" class="pm-tab is-active">
+                  <i class="fa-solid fa-clock-rotate-left text-[10px]"></i>
+                  <span>Continue Watching</span>
+                  <span id="continueCountBadge" class="font-mono text-[10px] opacity-80"></span>
+                </button>
+                <button type="button" id="homeLibTabWatchLater" role="tab" aria-selected="false" onclick="switchHomeLibraryTab('watchlater')" class="pm-tab">
+                  <i class="fa-solid fa-bookmark text-[10px]"></i>
+                  <span>Watch Later</span>
+                  <span id="watchLaterCountBadge" class="font-mono text-[10px] opacity-80"></span>
+                </button>
+                <button type="button" id="homeLibTabFavorites" role="tab" aria-selected="false" onclick="switchHomeLibraryTab('favorites')" class="pm-tab">
+                  <i class="fa-solid fa-heart text-[10px]"></i>
+                  <span>Favourites</span>
+                  <span id="favoritesCountBadge" class="font-mono text-[10px] opacity-80"></span>
+                </button>
               </div>
-              <a href="library.html?tab=history" onclick="playSoundCue('nav')" class="pm-btn pm-btn-ghost py-1.5 px-2.5 text-xs flex-shrink-0" title="View all Continue Watching">
-                <span>View All <span id="continueCountBadge" class="font-mono text-ink-muted"></span></span>
+              <a id="unifiedLibraryViewAll" href="library.html?tab=history" onclick="playSoundCue('nav')" class="pm-btn pm-btn-ghost py-1.5 px-2.5 text-xs flex-shrink-0" title="Open full Library">
+                <span>View All</span>
                 <i class="fa-solid fa-arrow-right text-[10px]"></i>
               </a>
             </div>
-            <div id="grid-continue" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6 gap-4 sm:gap-5"></div>
-          </section>
 
-          <!-- User Watch Later Section -->
-          <section id="watchLaterSection" class="hidden space-y-5">
-            <div class="flex items-end justify-between gap-3 pb-3.5 border-b border-hairline">
-              <div class="space-y-1">
-                <span class="pm-mono-label text-semantic-warning">Library / Queue</span>
-                <h2 class="pm-section-title text-xl text-ink-primary">Watch Later</h2>
-              </div>
-              <a href="library.html?tab=watchlater" onclick="playSoundCue('nav')" class="pm-btn pm-btn-ghost py-1.5 px-2.5 text-xs flex-shrink-0" title="View all Watch Later anime">
-                <span>View All <span id="watchLaterCountBadge" class="font-mono text-ink-muted"></span></span>
-                <i class="fa-solid fa-arrow-right text-[10px]"></i>
-              </a>
+            <div id="continueWatchingSection">
+              <div id="grid-continue" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6 gap-4 sm:gap-5"></div>
             </div>
-            <div id="grid-watchlater" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6 gap-4 sm:gap-5"></div>
-          </section>
-
-          <!-- User Favourites Section -->
-          <section id="favoritesSection" class="hidden space-y-5">
-            <div class="flex items-end justify-between gap-3 pb-3.5 border-b border-hairline">
-              <div class="space-y-1">
-                <span class="pm-mono-label text-semantic-danger">Library / Saved</span>
-                <h2 class="pm-section-title text-xl text-ink-primary">My Favourites</h2>
-              </div>
-              <a href="library.html?tab=favorites" onclick="playSoundCue('nav')" class="pm-btn pm-btn-ghost py-1.5 px-2.5 text-xs flex-shrink-0" title="View all Favourites">
-                <span>View All <span id="favoritesCountBadge" class="font-mono text-ink-muted"></span></span>
-                <i class="fa-solid fa-arrow-right text-[10px]"></i>
-              </a>
+            <div id="watchLaterSection" class="hidden">
+              <div id="grid-watchlater" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6 gap-4 sm:gap-5"></div>
             </div>
-            <div id="grid-favorites" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6 gap-4 sm:gap-5"></div>
+            <div id="favoritesSection" class="hidden">
+              <div id="grid-favorites" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6 gap-4 sm:gap-5"></div>
+            </div>
           </section>
 
           <!-- Recommended Anime Based on Watch History -->
@@ -2053,14 +2034,29 @@
       const anilistId = anime.id;
       const malId = anime.idMal || anime.id;
       
+      const bannerWrap = document.getElementById('heroBannerWrap');
       const bannerBg = document.getElementById('heroBannerBg');
-      if (bannerBg) {
-        bannerBg.style.backgroundImage = `url('${imgUrl}')`;
-        // Preload next slide's banner for seamless transition
+      const posterImg = document.getElementById('heroPosterImg');
+      const trueBanner = anime.bannerImage || '';
+      const posterUrl = getBestPosterUrl(anime);
+
+      if (posterImg) {
+        posterImg.src = posterUrl || imgUrl || '';
+        posterImg.alt = title;
+      }
+      if (bannerWrap && bannerBg) {
+        if (trueBanner) {
+          bannerWrap.classList.remove('hidden');
+          bannerBg.style.backgroundImage = `url('${trueBanner}')`;
+        } else {
+          bannerWrap.classList.add('hidden');
+          bannerBg.style.backgroundImage = '';
+        }
+        // Preload next slide's artwork for seamless transition
         const nextIdx = (currentSpotlightIdx + 1) % spotlightList.length;
         if (spotlightList[nextIdx]) {
           const nextImg = new Image();
-          nextImg.src = getBestBannerUrl(spotlightList[nextIdx]);
+          nextImg.src = spotlightList[nextIdx].bannerImage || getBestPosterUrl(spotlightList[nextIdx]);
         }
       }
       document.getElementById('heroTitle').innerText = title;
@@ -2268,32 +2264,55 @@
       }
     }
 
+    let activeHomeLibTab = 'history';
+
+    function switchHomeLibraryTab(tabName, silent = false) {
+      activeHomeLibTab = tabName || 'history';
+      const tabs = [
+        { key: 'history', btn: 'homeLibTabHistory', panel: 'continueWatchingSection', href: 'library.html?tab=history' },
+        { key: 'watchlater', btn: 'homeLibTabWatchLater', panel: 'watchLaterSection', href: 'library.html?tab=watchlater' },
+        { key: 'favorites', btn: 'homeLibTabFavorites', panel: 'favoritesSection', href: 'library.html?tab=favorites' }
+      ];
+      tabs.forEach(t => {
+        const active = t.key === activeHomeLibTab;
+        const btn = document.getElementById(t.btn);
+        const panel = document.getElementById(t.panel);
+        if (btn) {
+          btn.classList.toggle('is-active', active);
+          btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        }
+        if (panel) panel.classList.toggle('hidden', !active);
+        if (active) {
+          const viewAll = document.getElementById('unifiedLibraryViewAll');
+          if (viewAll) viewAll.href = t.href;
+        }
+      });
+      if (!silent && typeof playSoundCue === 'function') playSoundCue('click');
+    }
+
     async function renderUserPersonalizedSections() {
       const history = getHistory();
       const watchLater = getWatchLater();
       const favorites = getFavorites();
 
-      const continueSec = document.getElementById('continueWatchingSection');
+      const unifiedSec = document.getElementById('unifiedLibrarySection');
       const continueGrid = document.getElementById('grid-continue');
-      const wlSec = document.getElementById('watchLaterSection');
-      const favSec = document.getElementById('favoritesSection');
+      const wlGrid = document.getElementById('grid-watchlater');
+      const favGrid = document.getElementById('grid-favorites');
       const recSec = document.getElementById('recommendationsSection');
-      const continueNavLink = document.getElementById('navContinueLink');
-      const mobileContinueNavLink = document.getElementById('mobileNavContinueLink');
       const continueCountBadge = document.getElementById('continueCountBadge');
-      const wlNavLink = document.getElementById('navWatchLaterLink');
-      const favNavLink = document.getElementById('navFavoritesLink');
-      const mobileWlNavLink = document.getElementById('mobileNavWatchLaterLink');
-      const mobileFavNavLink = document.getElementById('mobileNavFavoritesLink');
       const wlCountBadge = document.getElementById('watchLaterCountBadge');
       const favCountBadge = document.getElementById('favoritesCountBadge');
 
-      // 1. Render Continue Watching (latest 6 on homepage, View All opens library.html?tab=history)
+      const hasAnyPersonal = history.length > 0 || watchLater.length > 0 || favorites.length > 0;
+      if (unifiedSec) unifiedSec.classList.toggle('hidden', !hasAnyPersonal);
+
+      if (continueCountBadge) continueCountBadge.innerText = history.length > 0 ? `(${history.length})` : '';
+      if (wlCountBadge) wlCountBadge.innerText = watchLater.length > 0 ? `(${watchLater.length})` : '';
+      if (favCountBadge) favCountBadge.innerText = favorites.length > 0 ? `(${favorites.length})` : '';
+
+      // 1. Render Continue Watching
       if (history.length > 0) {
-        continueSec.classList.remove('hidden');
-        if (continueNavLink) continueNavLink.classList.remove('hidden');
-        if (mobileContinueNavLink) mobileContinueNavLink.classList.remove('hidden');
-        if (continueCountBadge) continueCountBadge.innerText = `(${history.length})`;
         continueGrid.innerHTML = '';
         history.slice(0, 6).forEach(item => {
           const card = document.createElement('div');
@@ -2334,36 +2353,26 @@
           };
           continueGrid.appendChild(card);
         });
-      } else {
-        continueSec.classList.add('hidden');
-        if (continueNavLink) continueNavLink.classList.add('hidden');
-        if (mobileContinueNavLink) mobileContinueNavLink.classList.add('hidden');
+      } else if (continueGrid) {
+        continueGrid.innerHTML = `<div class="col-span-full py-8 px-4 text-center rounded-card bg-surface-1 border border-hairline text-xs text-ink-muted">No watch history yet. Start watching any anime and it will appear here.</div>`;
       }
 
-      // 2. Render Watch Later (latest 6 on homepage, View All opens library.html?tab=watchlater)
+      // 2. Render Watch Later
       if (watchLater.length > 0) {
-        wlSec.classList.remove('hidden');
-        if (wlNavLink) wlNavLink.classList.remove('hidden');
-        if (mobileWlNavLink) mobileWlNavLink.classList.remove('hidden');
-        if (wlCountBadge) wlCountBadge.innerText = `(${watchLater.length})`;
         renderGrid('grid-watchlater', watchLater.slice(0, 6), { removeAction: 'watchlater' });
-      } else {
-        wlSec.classList.add('hidden');
-        if (wlNavLink) wlNavLink.classList.add('hidden');
-        if (mobileWlNavLink) mobileWlNavLink.classList.add('hidden');
+      } else if (wlGrid) {
+        wlGrid.innerHTML = `<div class="col-span-full py-8 px-4 text-center rounded-card bg-surface-1 border border-hairline text-xs text-ink-muted">No titles in Watch Later yet. Bookmark any anime to queue it here.</div>`;
       }
 
-      // 3. Render Favourites (latest 6 on homepage, View All opens library.html?tab=favorites)
+      // 3. Render Favourites
       if (favorites.length > 0) {
-        favSec.classList.remove('hidden');
-        if (favNavLink) favNavLink.classList.remove('hidden');
-        if (mobileFavNavLink) mobileFavNavLink.classList.remove('hidden');
-        if (favCountBadge) favCountBadge.innerText = `(${favorites.length})`;
         renderGrid('grid-favorites', favorites.slice(0, 6), { removeAction: 'favorite' });
-      } else {
-        favSec.classList.add('hidden');
-        if (favNavLink) favNavLink.classList.add('hidden');
-        if (mobileFavNavLink) mobileFavNavLink.classList.add('hidden');
+      } else if (favGrid) {
+        favGrid.innerHTML = `<div class="col-span-full py-8 px-4 text-center rounded-card bg-surface-1 border border-hairline text-xs text-ink-muted">No favourites yet. Tap the heart on any anime to save it here.</div>`;
+      }
+
+      if (hasAnyPersonal) {
+        switchHomeLibraryTab(activeHomeLibTab, true);
       }
 
       // Auto-heal any saved cards missing thumbnails or metadata

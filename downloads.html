@@ -19,6 +19,8 @@
   <script src="./theme.js"></script>
   <script src="./shell.js"></script>
   <script src="./sound.js"></script>
+  <script src="./local-vault.js"></script>
+  <script src="./folder-scanner.js"></script>
   <script src="./guide.js"></script>
   <!-- FontAwesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -47,7 +49,11 @@
       </div>
 
       <nav class="pm-sb-scroll space-y-0.5">
-        <div class="pm-sb-group-title">Discover</div>
+        <div class="pm-sb-group-title">Watch</div>
+        <a href="library.html?tab=history" onclick="playSoundCue('nav')" class="pm-sb-item" title="My Library">
+          <i class="fa-solid fa-layer-group"></i>
+          <span class="pm-sb-label">My Library</span>
+        </a>
         <a href="index.html#trending" onclick="playSoundCue('nav')" class="pm-sb-item" title="Trending">
           <i class="fa-solid fa-arrow-trend-up"></i>
           <span class="pm-sb-label">Trending</span>
@@ -69,13 +75,11 @@
           <span class="pm-sb-label">Genres</span>
         </a>
 
-        <div class="pm-sb-group-title">Library</div>
-        <a href="library.html?tab=history" onclick="playSoundCue('nav')" class="pm-sb-item" title="My Library">
-          <i class="fa-solid fa-layer-group"></i>
-          <span class="pm-sb-label">My Library</span>
-        </a>
-
         <div class="pm-sb-group-title">System</div>
+        <button type="button" onclick="playSoundCue('click'); closeMobileSidebar(); if(window.WWFolderScanner) window.WWFolderScanner.open();" class="pm-sb-item" title="Import Local Folder">
+          <i class="fa-solid fa-folder-tree"></i>
+          <span class="pm-sb-label">Import Folder</span>
+        </button>
         <a href="settings.html" onclick="playSoundCue('nav')" class="pm-sb-item" title="Settings">
           <i class="fa-solid fa-gear"></i>
           <span class="pm-sb-label">Settings</span>
