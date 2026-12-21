@@ -864,6 +864,224 @@ body.ww-mask-open {
 }
 
 /* ==========================================================================
+   Left Sidebar App Shell (Plex / Linear Architecture — Precision Matte)
+   ========================================================================== */
+:root {
+  --pm-sidebar-w: 236px;
+  --pm-sidebar-collapsed-w: 66px;
+  --pm-topbar-h: 56px;
+}
+
+.pm-app-shell {
+  display: flex;
+  min-height: 100vh;
+  width: 100%;
+  background-color: var(--pm-canvas);
+}
+
+.pm-sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 268px;
+  max-width: 84vw;
+  background-color: var(--pm-surface-1);
+  border-right: 1px solid var(--pm-border-hover);
+  z-index: 65;
+  display: flex;
+  flex-direction: column;
+  transform: translateX(-100%);
+  transition: transform 180ms var(--pm-ease), width var(--pm-transition);
+  box-shadow: var(--pm-shadow-overlay);
+  overflow: hidden;
+}
+
+.pm-sidebar.is-open {
+  transform: translateX(0);
+}
+
+.pm-sidebar-scrim {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(12, 13, 12, 0.78);
+  z-index: 60;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--pm-transition);
+}
+
+.pm-sidebar-scrim.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.pm-main-shell {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  transition: margin-left var(--pm-transition);
+}
+
+@media (min-width: 1024px) {
+  .pm-sidebar {
+    width: var(--pm-sidebar-w);
+    max-width: none;
+    border-right-color: var(--pm-border-default);
+    box-shadow: none;
+    transform: none;
+    z-index: 45;
+  }
+
+  .pm-sidebar-scrim {
+    display: none !important;
+  }
+
+  .pm-main-shell {
+    margin-left: var(--pm-sidebar-w);
+  }
+
+  html[data-sidebar="collapsed"] .pm-sidebar {
+    width: var(--pm-sidebar-collapsed-w);
+  }
+
+  html[data-sidebar="collapsed"] .pm-main-shell {
+    margin-left: var(--pm-sidebar-collapsed-w);
+  }
+
+  html[data-sidebar="collapsed"] .pm-sb-label,
+  html[data-sidebar="collapsed"] .pm-sb-brand-text,
+  html[data-sidebar="collapsed"] .pm-sb-group-title,
+  html[data-sidebar="collapsed"] .pm-sb-meta {
+    display: none !important;
+  }
+
+  html[data-sidebar="collapsed"] .pm-sb-header {
+    justify-content: center;
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  html[data-sidebar="collapsed"] .pm-sb-brand {
+    display: none;
+  }
+
+  html[data-sidebar="collapsed"] .pm-sb-item {
+    justify-content: center;
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  html[data-sidebar="collapsed"] .pm-sb-collapse-icon {
+    transform: rotate(180deg);
+  }
+}
+
+.pm-sb-header {
+  height: var(--pm-topbar-h);
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px solid var(--pm-border-default);
+  flex-shrink: 0;
+}
+
+.pm-sb-scroll {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 10px;
+}
+
+.pm-sb-group-title {
+  font-family: var(--pm-font-mono);
+  font-size: 0.625rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--pm-text-muted);
+  padding: 14px 10px 6px;
+  user-select: none;
+}
+
+.pm-sb-group-title:first-child {
+  padding-top: 4px;
+}
+
+.pm-sb-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: var(--pm-radius-control);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--pm-text-secondary);
+  background: transparent;
+  border: 1px solid transparent;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-align: left;
+  transition: background-color var(--pm-transition), color var(--pm-transition), border-color var(--pm-transition);
+}
+
+.pm-sb-item:hover {
+  background-color: var(--pm-surface-2);
+  color: var(--pm-text-primary);
+}
+
+.pm-sb-item.is-active {
+  background-color: var(--pm-accent-tint);
+  color: var(--pm-accent);
+  border-color: var(--pm-accent-border);
+}
+
+.pm-sb-item.is-active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 7px;
+  bottom: 7px;
+  width: 2px;
+  background-color: var(--pm-accent);
+  border-radius: 1px;
+}
+
+.pm-sb-item > i {
+  width: 16px;
+  text-align: center;
+  font-size: 0.78rem;
+  flex-shrink: 0;
+}
+
+.pm-sb-footer {
+  border-top: 1px solid var(--pm-border-default);
+  padding: 10px;
+  flex-shrink: 0;
+}
+
+.pm-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 35;
+  height: var(--pm-topbar-h);
+  background-color: var(--pm-canvas);
+  border-bottom: 1px solid var(--pm-border-default);
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+/* ==========================================================================
    Ambient Glass Player Bleed (Optional Setting — YouTube Ambient Light Style)
    ========================================================================== */
 .ww-ambient-bleed-wrap {

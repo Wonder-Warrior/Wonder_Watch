@@ -17,6 +17,7 @@
   <script src="./tailwind.config.js"></script>
   <link rel="stylesheet" href="./design-tokens.css">
   <script src="./theme.js"></script>
+  <script src="./shell.js"></script>
   <script src="./sound.js"></script>
   <!-- Client-Side BYOS Media Sources (localStorage only) & Persistent Local Media Vault (IndexedDB) -->
   <script src="./media-sources.js"></script>
@@ -53,71 +54,172 @@
     </div>
   </div>
 
-  <!-- Header / Navigation -->
-  <header class="ww-sticky-header pm-header px-3 sm:px-8 py-2.5 sm:py-3 w-full">
-    <div class="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-4 w-full">
-      <a href="index.html" onclick="event.preventDefault(); playSoundCue('logo'); setTimeout(() => { window.location.href = 'index.html'; }, 95);" class="flex items-center gap-2.5 flex-shrink-0 min-w-0">
-        <img src="./logo.png" alt="WonderWatch" class="w-7 h-7 rounded-control flex-shrink-0 object-contain">
-        <span class="text-base sm:text-lg font-semibold tracking-display text-ink-primary truncate">WONDER<span class="text-accent">WATCH</span></span>
-      </a>
+  <!-- Mobile Sidebar Backdrop Scrim -->
+  <div id="appSidebarScrim" class="pm-sidebar-scrim" onclick="closeMobileSidebar()"></div>
 
-      <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
-        <button type="button" onclick="openHowItWorksModal('watch')" class="pm-btn pm-btn-secondary h-8 sm:h-9 px-2.5 sm:px-3 text-xs" title="How WonderWatch Works">
-          <i class="fa-solid fa-circle-question text-[11px] text-accent"></i>
-          <span class="hidden sm:inline">Guide</span>
+  <!-- App Shell: Collapsible Left Sidebar + Theater-First Watch Canvas -->
+  <div class="pm-app-shell">
+
+    <!-- Left Navigation Rail -->
+    <aside id="appSidebar" class="pm-sidebar" aria-label="Primary navigation">
+      <div class="pm-sb-header">
+        <a href="index.html" onclick="event.preventDefault(); playSoundCue('logo'); setTimeout(() => { window.location.href = 'index.html'; }, 95);" class="pm-sb-brand flex items-center gap-2.5 min-w-0">
+          <img src="./logo.png" alt="WonderWatch" class="w-7 h-7 rounded-control flex-shrink-0 object-contain">
+          <span class="pm-sb-brand-text text-[15px] font-semibold tracking-display text-ink-primary truncate">WONDER<span class="text-accent">WATCH</span></span>
+        </a>
+        <button type="button" onclick="toggleAppSidebar()" class="hidden lg:inline-flex pm-btn pm-btn-ghost w-7 h-7 p-0 text-ink-muted hover:text-ink-primary flex-shrink-0" title="Collapse or expand sidebar" aria-label="Toggle sidebar">
+          <i class="fa-solid fa-angles-left text-[11px] pm-sb-collapse-icon transition-transform duration-150"></i>
+        </button>
+        <button type="button" onclick="closeMobileSidebar()" class="lg:hidden pm-btn pm-btn-ghost w-7 h-7 p-0 text-ink-muted hover:text-ink-primary flex-shrink-0" aria-label="Close navigation">
+          <i class="fa-solid fa-xmark text-xs"></i>
+        </button>
+      </div>
+
+      <nav class="pm-sb-scroll space-y-0.5">
+        <div class="pm-sb-group-title">Discover</div>
+        <a href="index.html#trending" onclick="playSoundCue('nav')" class="pm-sb-item" title="Trending">
+          <i class="fa-solid fa-arrow-trend-up"></i>
+          <span class="pm-sb-label">Trending</span>
+        </a>
+        <a href="index.html#airing" onclick="playSoundCue('nav')" class="pm-sb-item" title="Top Airing">
+          <i class="fa-solid fa-tower-broadcast"></i>
+          <span class="pm-sb-label">Top Airing</span>
+        </a>
+        <a href="index.html#popular" onclick="playSoundCue('nav')" class="pm-sb-item" title="Most Popular">
+          <i class="fa-solid fa-star"></i>
+          <span class="pm-sb-label">Most Popular</span>
+        </a>
+        <a href="index.html#movies" onclick="playSoundCue('nav')" class="pm-sb-item" title="Movies">
+          <i class="fa-solid fa-film"></i>
+          <span class="pm-sb-label">Movies</span>
+        </a>
+        <a href="index.html#genresSection" onclick="playSoundCue('nav')" class="pm-sb-item" title="Genres">
+          <i class="fa-solid fa-shapes"></i>
+          <span class="pm-sb-label">Genres</span>
+        </a>
+
+        <div class="pm-sb-group-title">Vault</div>
+        <a href="library.html?tab=history" onclick="playSoundCue('nav')" class="pm-sb-item" title="My Library">
+          <i class="fa-solid fa-layer-group"></i>
+          <span class="pm-sb-label">My Library</span>
+        </a>
+        <button type="button" onclick="playSoundCue('click'); closeMobileSidebar(); if(window.WWFolderScanner) window.WWFolderScanner.open();" class="pm-sb-item" title="Import Local Folder">
+          <i class="fa-solid fa-folder-tree"></i>
+          <span class="pm-sb-label">Import Folder</span>
+        </button>
+        <button type="button" onclick="playSoundCue('click'); closeMobileSidebar(); if(window.WWParty) window.WWParty.openModal();" class="pm-sb-item" title="Watch Together">
+          <i class="fa-solid fa-users"></i>
+          <span class="pm-sb-label">Watch Together</span>
         </button>
 
-        <button type="button" onclick="goBackSafely()" class="pm-btn pm-btn-secondary h-8 sm:h-9 px-2.5 sm:px-3 text-xs" title="Back">
-          <i class="fa-solid fa-arrow-left text-[11px]"></i>
-          <span class="hidden sm:inline">Back</span>
+        <div class="pm-sb-group-title">System</div>
+        <a href="settings.html" onclick="playSoundCue('nav')" class="pm-sb-item" title="Settings">
+          <i class="fa-solid fa-gear"></i>
+          <span class="pm-sb-label">Settings</span>
+        </a>
+        <a id="navAppsLink" href="downloads.html" onclick="playSoundCue('nav')" class="pm-sb-item" title="Desktop & Android Apps">
+          <i class="fa-solid fa-download"></i>
+          <span class="pm-sb-label">App Clients</span>
+        </a>
+        <button type="button" onclick="playSoundCue('click'); closeMobileSidebar(); openHowItWorksModal('watch');" class="pm-sb-item" title="How WonderWatch Works">
+          <i class="fa-solid fa-circle-question"></i>
+          <span class="pm-sb-label">Guide</span>
         </button>
+      </nav>
 
-        <!-- Account Menu -->
-        <div id="authUserSection" class="relative">
-          <button onclick="toggleUserDropdown(event)" class="pm-btn pm-btn-secondary h-8 sm:h-9 px-1.5 sm:px-2.5 gap-2" title="Account Menu">
-            <div class="w-5 h-5 sm:w-6 sm:h-6 rounded-tag bg-surface-1 border border-hairline text-ink-secondary flex items-center justify-center font-mono font-semibold text-[10px] overflow-hidden flex-shrink-0" id="userAvatarContainer">
-              <i class="fa-solid fa-user text-[9px]"></i>
-            </div>
-            <span id="headerUsername" class="text-xs font-medium text-ink-primary hidden sm:inline max-w-[90px] truncate">Guest</span>
-            <i class="fa-solid fa-chevron-down text-[9px] text-ink-muted hidden sm:inline"></i>
-          </button>
+      <div class="pm-sb-footer">
+        <div class="pm-sb-meta px-2 py-1 flex items-center justify-between text-[10px] font-mono uppercase tracking-micro text-ink-muted">
+          <span>Cinema Stage</span>
+          <span class="pm-status-dot"></span>
+        </div>
+      </div>
+    </aside>
 
-          <div id="userDropdownMenu" class="hidden pm-popover absolute right-0 mt-2 w-52 py-1.5 z-50 divide-y divide-hairline">
-            <div class="px-3.5 py-2.5">
-              <p class="text-xs font-semibold text-ink-primary truncate" id="dropdownUserName">Guest</p>
-              <p class="text-[11px] text-ink-muted truncate mt-0.5" id="dropdownUserEmail">Local session on this device</p>
-              <p id="dropdownSyncStatus" class="font-mono text-[10px] text-ink-secondary flex items-center gap-1.5 mt-1.5">
-                <i class="fa-solid fa-hard-drive text-[9px]"></i> Local Only
-              </p>
+    <!-- Main Workspace Shell -->
+    <div class="pm-main-shell">
+
+      <!-- Slim Sticky Utility Topbar -->
+      <header class="ww-sticky-header pm-topbar px-3 sm:px-6 lg:px-10">
+        <div class="w-full max-w-[1320px] mx-auto flex items-center justify-between gap-3">
+          <!-- Left: Mobile Menu + Brand OR Desktop Breadcrumb -->
+          <div class="flex items-center gap-2.5 min-w-0">
+            <button type="button" onclick="toggleMobileSidebar(event)" class="lg:hidden pm-btn pm-btn-secondary w-8 h-8 p-0 text-ink-secondary hover:text-ink-primary flex-shrink-0" title="Menu" aria-label="Toggle navigation menu">
+              <span class="ww-burger" id="mobileMenuIcon" aria-hidden="true"><span></span><span></span><span></span></span>
+            </button>
+            <a href="index.html" onclick="event.preventDefault(); playSoundCue('logo'); setTimeout(() => { window.location.href = 'index.html'; }, 95);" class="lg:hidden flex items-center gap-2 min-w-0">
+              <img src="./logo.png" alt="WonderWatch" class="w-6 h-6 rounded-control flex-shrink-0 object-contain">
+              <span class="text-sm font-semibold tracking-display text-ink-primary truncate hidden min-[380px]:inline">WONDER<span class="text-accent">WATCH</span></span>
+            </a>
+
+            <div class="hidden lg:flex items-center gap-2.5 min-w-0">
+              <button type="button" onclick="goBackSafely()" class="pm-btn pm-btn-secondary h-8 px-2.5 text-xs flex-shrink-0" title="Back">
+                <i class="fa-solid fa-arrow-left text-[10px]"></i>
+                <span>Back</span>
+              </button>
+              <span class="text-ink-muted font-mono text-xs">/</span>
+              <span class="pm-mono-label text-ink-secondary flex items-center gap-1.5">
+                <span class="pm-status-dot"></span> Theater Stage
+              </span>
             </div>
-            <div class="py-1">
-              <button id="dropdownWatchPartyBtn" type="button" onclick="playSoundCue('click'); document.getElementById('userDropdownMenu').classList.add('hidden'); if(window.WWParty) window.WWParty.openModal();" class="flex w-full text-left px-3.5 py-2 text-xs font-medium text-accent hover:bg-surface-2 transition items-center gap-2.5">
-                <i class="fa-solid fa-users text-accent text-[11px] w-3.5"></i> Watch Together
+          </div>
+
+          <!-- Right: Guide, Mobile Back, Account Menu -->
+          <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
+            <button type="button" onclick="openHowItWorksModal('watch')" class="pm-btn pm-btn-secondary h-8 sm:h-9 px-2.5 sm:px-3 text-xs" title="How WonderWatch Works">
+              <i class="fa-solid fa-circle-question text-[11px] text-accent"></i>
+              <span class="hidden sm:inline">Guide</span>
+            </button>
+
+            <button type="button" onclick="goBackSafely()" class="lg:hidden pm-btn pm-btn-secondary h-8 sm:h-9 px-2.5 text-xs" title="Back">
+              <i class="fa-solid fa-arrow-left text-[11px]"></i>
+            </button>
+
+            <!-- Account Menu -->
+            <div id="authUserSection" class="relative">
+              <button onclick="toggleUserDropdown(event)" class="pm-btn pm-btn-secondary h-8 sm:h-9 px-1.5 sm:px-2.5 gap-2" title="Account Menu">
+                <div class="w-5 h-5 sm:w-6 sm:h-6 rounded-tag bg-surface-1 border border-hairline text-ink-secondary flex items-center justify-center font-mono font-semibold text-[10px] overflow-hidden flex-shrink-0" id="userAvatarContainer">
+                  <i class="fa-solid fa-user text-[9px]"></i>
+                </div>
+                <span id="headerUsername" class="text-xs font-medium text-ink-primary hidden sm:inline max-w-[90px] truncate">Guest</span>
+                <i class="fa-solid fa-chevron-down text-[9px] text-ink-muted hidden sm:inline"></i>
               </button>
-              <a href="settings.html" onclick="playSoundCue('nav')" class="w-full text-left px-3.5 py-2 text-xs font-medium text-ink-secondary hover:text-ink-primary hover:bg-surface-2 transition flex items-center gap-2.5">
-                <i class="fa-solid fa-gear text-ink-muted text-[11px] w-3.5"></i> Settings
-              </a>
-              <button id="dropdownSignInBtn" type="button" onclick="playSoundCue('click'); document.getElementById('userDropdownMenu').classList.add('hidden'); openAuthModal('login');" class="flex w-full text-left px-3.5 py-2 text-xs font-semibold text-accent hover:bg-surface-2 transition items-center gap-2.5">
-                <i class="fa-solid fa-right-to-bracket text-[11px] w-3.5"></i> Sign In
-              </button>
-              <button id="dropdownLogoutBtn" type="button" onclick="logoutUser()" class="hidden w-full text-left px-3.5 py-2 text-xs font-medium text-semantic-danger hover:bg-surface-2 transition items-center gap-2.5">
-                <i class="fa-solid fa-arrow-right-from-bracket text-[11px] w-3.5"></i> Log Out
-              </button>
+
+              <div id="userDropdownMenu" class="hidden pm-popover absolute right-0 mt-2 w-52 py-1.5 z-50 divide-y divide-hairline">
+                <div class="px-3.5 py-2.5">
+                  <p class="text-xs font-semibold text-ink-primary truncate" id="dropdownUserName">Guest</p>
+                  <p class="text-[11px] text-ink-muted truncate mt-0.5" id="dropdownUserEmail">Local session on this device</p>
+                  <p id="dropdownSyncStatus" class="font-mono text-[10px] text-ink-secondary flex items-center gap-1.5 mt-1.5">
+                    <i class="fa-solid fa-hard-drive text-[9px]"></i> Local Only
+                  </p>
+                </div>
+                <div class="py-1">
+                  <button id="dropdownWatchPartyBtn" type="button" onclick="playSoundCue('click'); document.getElementById('userDropdownMenu').classList.add('hidden'); if(window.WWParty) window.WWParty.openModal();" class="flex w-full text-left px-3.5 py-2 text-xs font-medium text-accent hover:bg-surface-2 transition items-center gap-2.5">
+                    <i class="fa-solid fa-users text-accent text-[11px] w-3.5"></i> Watch Together
+                  </button>
+                  <a href="settings.html" onclick="playSoundCue('nav')" class="w-full text-left px-3.5 py-2 text-xs font-medium text-ink-secondary hover:text-ink-primary hover:bg-surface-2 transition flex items-center gap-2.5">
+                    <i class="fa-solid fa-gear text-ink-muted text-[11px] w-3.5"></i> Settings
+                  </a>
+                  <button id="dropdownSignInBtn" type="button" onclick="playSoundCue('click'); document.getElementById('userDropdownMenu').classList.add('hidden'); openAuthModal('login');" class="flex w-full text-left px-3.5 py-2 text-xs font-semibold text-accent hover:bg-surface-2 transition items-center gap-2.5">
+                    <i class="fa-solid fa-right-to-bracket text-[11px] w-3.5"></i> Sign In
+                  </button>
+                  <button id="dropdownLogoutBtn" type="button" onclick="logoutUser()" class="hidden w-full text-left px-3.5 py-2 text-xs font-medium text-semantic-danger hover:bg-surface-2 transition items-center gap-2.5">
+                    <i class="fa-solid fa-arrow-right-from-bracket text-[11px] w-3.5"></i> Log Out
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
-      </div>
-    </div>
-  </header>
+      </header>
 
-  <!-- Main Watch Layout -->
-  <main class="relative z-10 flex-1 max-w-7xl w-full mx-auto px-3 pt-0 pb-8 sm:p-6 space-y-4 sm:space-y-6 ww-fade-in">
+      <!-- Main Theater-First Watch Layout -->
+      <main class="relative z-10 flex-1 max-w-[1320px] w-full mx-auto px-3 pt-0 pb-12 sm:px-6 sm:pt-6 lg:px-10 lg:pt-7 space-y-6 ww-fade-in">
 
-    <!-- Video Player + Stream Controls Row -->
-    <div id="watchLayoutGrid" class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
+        <!-- Theater Stage Column -->
+        <div id="watchLayoutGrid" class="space-y-6">
 
-      <!-- Left 2 Cols: BYOS Cinema Player -->
-      <div id="watchLeftCol" class="lg:col-span-2 flex flex-col gap-4">
+          <!-- Primary Stage + Unified Action Dock -->
+          <div id="watchLeftCol" class="flex flex-col gap-5">
 
         <!-- Hidden Local Video & Subtitle File Inputs -->
         <input type="file" id="localVideoFileInput" accept="video/mp4,video/webm,video/x-matroska,.mp4,.webm,.mkv" class="hidden" onchange="handleLocalFileSelected(event)">
@@ -340,12 +442,12 @@
         </div>
         </div>
 
-        <!-- Info & Controls Bar -->
-        <div class="pm-panel relative z-10 p-4 sm:p-5 space-y-3.5">
+        <!-- Unified Cinema Info & Controls Dock -->
+        <div class="pm-panel relative z-10 p-4 sm:p-6 space-y-4">
           <!-- Row 1: Title, Episode Status, & Primary Actions -->
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="space-y-1 flex-1 min-w-0">
-              <h1 id="animeTitle" class="pm-display text-lg sm:text-2xl text-ink-primary line-clamp-1">Loading Title...</h1>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+            <div class="space-y-1.5 flex-1 min-w-0">
+              <h1 id="animeTitle" class="pm-display text-xl sm:text-2xl lg:text-[1.65rem] text-ink-primary line-clamp-1">Loading Title...</h1>
               <div class="flex items-center flex-wrap gap-2 text-xs text-ink-secondary">
                 <span id="animeSubInfo" class="font-mono text-[11px] uppercase tracking-micro text-accent">Episode 1</span>
                 <span class="text-ink-muted">/</span>
@@ -372,10 +474,10 @@
           </div>
 
           <!-- Row 2: Media Source Controls & Extras -->
-          <div class="flex flex-wrap items-center gap-2 pt-3.5 border-t border-hairline">
+          <div class="flex flex-wrap items-center gap-2 pt-4 border-t border-hairline">
             <!-- Custom Media Source Selector -->
             <div class="relative inline-block" id="serverDropdownWrap">
-              <button id="serverDropdownBtn" type="button" onclick="toggleCustomDropdown('serverDropdownMenu', 'serverDropdownChevron', event)" class="pm-btn pm-btn-secondary h-9 px-3 text-xs max-w-[175px] sm:max-w-[210px]">
+              <button id="serverDropdownBtn" type="button" onclick="toggleCustomDropdown('serverDropdownMenu', 'serverDropdownChevron', event)" class="pm-btn pm-btn-secondary h-9 px-3 text-xs max-w-[175px] sm:max-w-[220px]">
                 <i id="serverDropdownIcon" class="fa-solid fa-photo-film text-[10px] text-accent flex-shrink-0"></i>
                 <span id="serverDropdownLabel" class="truncate">No Source</span>
                 <i id="serverDropdownChevron" class="fa-solid fa-chevron-down text-[9px] text-ink-muted transition-transform duration-150 flex-shrink-0"></i>
@@ -419,114 +521,141 @@
             </button>
           </div>
         </div>
+          </div>
 
-        <!-- Series Overview & Metadata -->
-        <div class="pm-panel p-4 sm:p-5 space-y-4">
-          <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-3.5 border-b border-hairline">
-            <div class="flex items-center gap-3">
-              <img id="animeMiniCover" src="" class="hidden w-11 h-14 object-cover rounded-tag border border-hairline flex-shrink-0" alt="Anime Poster">
-              <div class="space-y-0.5">
-                <h3 class="pm-section-title text-sm text-ink-primary">Overview</h3>
-                <span id="animeYearFormat" class="pm-mono-label text-ink-muted"></span>
+          <!-- Live Watch Together + Voice Chat Panel (expands right beneath stage when active) -->
+          <div id="wwPartySidebarMount" class="hidden"></div>
+
+          <!-- Tabbed Studio Panels (Episodes / Overview & Themes / Series & Franchise) -->
+          <section class="pm-panel overflow-hidden">
+            <!-- Studio Tab Bar -->
+            <div class="px-4 sm:px-6 py-3.5 border-b border-hairline flex flex-wrap items-center justify-between gap-3">
+              <div class="pm-tabs" role="tablist" aria-label="Watch studio panels">
+                <button type="button" id="watchTabBtnEpisodes" role="tab" aria-selected="true" onclick="switchWatchTab('episodes')" class="pm-tab is-active">
+                  <i class="fa-solid fa-list-ol text-[10px]"></i>
+                  <span>Episodes</span>
+                </button>
+                <button type="button" id="watchTabBtnOverview" role="tab" aria-selected="false" onclick="switchWatchTab('overview')" class="pm-tab">
+                  <i class="fa-solid fa-align-left text-[10px]"></i>
+                  <span>Overview &amp; Themes</span>
+                </button>
+                <button type="button" id="watchTabBtnSeries" role="tab" aria-selected="false" onclick="switchWatchTab('series')" class="pm-tab">
+                  <i class="fa-solid fa-diagram-project text-[10px]"></i>
+                  <span>Series &amp; Franchise</span>
+                </button>
+              </div>
+
+              <div class="flex items-center gap-3">
+                <span id="totalEpCount" class="pm-mono-label text-ink-muted">
+                  <span class="inline-block w-14 h-3.5 pm-skeleton align-middle"></span>
+                </span>
               </div>
             </div>
-            <div id="genresList" class="flex flex-wrap gap-1.5">
-              <span class="w-14 h-5 pm-skeleton"></span>
-              <span class="w-16 h-5 pm-skeleton"></span>
-              <span class="w-14 h-5 pm-skeleton"></span>
-            </div>
-          </div>
-          <div id="animeDescriptionSkeleton" class="space-y-2">
-            <div class="h-3.5 w-full pm-skeleton"></div>
-            <div class="h-3.5 w-11/12 pm-skeleton"></div>
-            <div class="h-3.5 w-3/4 pm-skeleton"></div>
-          </div>
-          <p id="animeDescription" class="hidden text-sm text-ink-secondary leading-body"></p>
-        </div>
 
-        <!-- Opening & Ending Themes -->
-        <div id="youtubeThemesSection" class="pm-panel p-4 sm:p-5 space-y-3.5">
-          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-hairline">
-            <h3 class="pm-section-title text-sm text-ink-primary flex items-center gap-2">
-              <i class="fa-brands fa-youtube text-semantic-danger text-xs"></i> Opening &amp; Ending Themes
-            </h3>
-            <span class="pm-mono-label text-ink-muted">YouTube</span>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div class="p-3.5 rounded-control bg-canvas border border-hairline flex items-center justify-between gap-3">
-              <div class="min-w-0">
-                <div class="pm-mono-label text-accent">Opening</div>
-                <div id="ytOpeningName" class="text-xs font-medium text-ink-primary truncate mt-1">Episode Opening Theme</div>
+            <!-- Tab 1: Episodes Grid -->
+            <div id="watchTabEpisodes" class="p-4 sm:p-6">
+              <div id="episodeGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2.5 max-h-[540px] overflow-y-auto pr-1">
+                <!-- Episode Cards rendered here -->
               </div>
-              <button type="button" onclick="playYoutubeThemeSource('op')" class="pm-btn pm-btn-secondary py-1.5 px-3 text-xs flex-shrink-0">
-                <i class="fa-brands fa-youtube text-semantic-danger text-[11px]"></i> Play
-              </button>
             </div>
-            <div class="p-3.5 rounded-control bg-canvas border border-hairline flex items-center justify-between gap-3">
-              <div class="min-w-0">
-                <div class="pm-mono-label text-semantic-warning">Ending</div>
-                <div id="ytEndingName" class="text-xs font-medium text-ink-primary truncate mt-1">Episode Ending Theme</div>
+
+            <!-- Tab 2: Overview, Official Links & Opening/Ending Themes -->
+            <div id="watchTabOverview" class="hidden p-4 sm:p-6">
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Left 7 Cols: Synopsis & Official Platforms -->
+                <div class="lg:col-span-7 space-y-6">
+                  <div class="space-y-4">
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-4 border-b border-hairline">
+                      <div class="flex items-center gap-3.5">
+                        <img id="animeMiniCover" src="" class="hidden w-12 h-16 object-cover rounded-tag border border-hairline flex-shrink-0" alt="Anime Poster">
+                        <div class="space-y-1">
+                          <h3 class="pm-section-title text-sm text-ink-primary">Synopsis &amp; Details</h3>
+                          <span id="animeYearFormat" class="pm-mono-label text-ink-muted block"></span>
+                        </div>
+                      </div>
+                      <div id="genresList" class="flex flex-wrap gap-1.5">
+                        <span class="w-14 h-5 pm-skeleton"></span>
+                        <span class="w-16 h-5 pm-skeleton"></span>
+                        <span class="w-14 h-5 pm-skeleton"></span>
+                      </div>
+                    </div>
+                    <div id="animeDescriptionSkeleton" class="space-y-2">
+                      <div class="h-3.5 w-full pm-skeleton"></div>
+                      <div class="h-3.5 w-11/12 pm-skeleton"></div>
+                      <div class="h-3.5 w-3/4 pm-skeleton"></div>
+                    </div>
+                    <p id="animeDescription" class="hidden text-sm sm:text-[15px] text-ink-secondary leading-body"></p>
+                  </div>
+
+                  <div id="officialLinksSection" class="pt-5 border-t border-hairline space-y-3.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <h3 class="pm-section-title text-sm text-ink-primary">Official Platforms &amp; Links</h3>
+                      <button id="officialTrailerQuickBtn" type="button" onclick="playOfficialTrailer()" class="hidden pm-btn pm-btn-secondary py-1.5 px-3 text-xs">
+                        <i class="fa-brands fa-youtube text-semantic-danger text-[11px]"></i> Watch Official Trailer
+                      </button>
+                    </div>
+                    <div id="officialLinksList" class="flex flex-wrap gap-2">
+                      <span class="text-xs text-ink-muted">Loading official links...</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Right 5 Cols: Opening & Ending Themes -->
+                <div id="youtubeThemesSection" class="lg:col-span-5 lg:border-l lg:border-hairline lg:pl-6 space-y-4">
+                  <div class="flex items-center justify-between gap-2 pb-3 border-b border-hairline">
+                    <h3 class="pm-section-title text-sm text-ink-primary flex items-center gap-2">
+                      <i class="fa-brands fa-youtube text-semantic-danger text-xs"></i> Opening &amp; Ending Themes
+                    </h3>
+                    <span class="pm-mono-label text-ink-muted">YouTube</span>
+                  </div>
+                  <div class="space-y-3">
+                    <div class="p-4 rounded-control bg-canvas border border-hairline flex items-center justify-between gap-3">
+                      <div class="min-w-0">
+                        <div class="pm-mono-label text-accent">Opening</div>
+                        <div id="ytOpeningName" class="text-xs font-medium text-ink-primary truncate mt-1">Episode Opening Theme</div>
+                      </div>
+                      <button type="button" onclick="playYoutubeThemeSource('op')" class="pm-btn pm-btn-secondary py-1.5 px-3 text-xs flex-shrink-0">
+                        <i class="fa-brands fa-youtube text-semantic-danger text-[11px]"></i> Play
+                      </button>
+                    </div>
+                    <div class="p-4 rounded-control bg-canvas border border-hairline flex items-center justify-between gap-3">
+                      <div class="min-w-0">
+                        <div class="pm-mono-label text-semantic-warning">Ending</div>
+                        <div id="ytEndingName" class="text-xs font-medium text-ink-primary truncate mt-1">Episode Ending Theme</div>
+                      </div>
+                      <button type="button" onclick="playYoutubeThemeSource('ed')" class="pm-btn pm-btn-secondary py-1.5 px-3 text-xs flex-shrink-0">
+                        <i class="fa-brands fa-youtube text-semantic-danger text-[11px]"></i> Play
+                      </button>
+                    </div>
+                  </div>
+                </div>
               </div>
-              <button type="button" onclick="playYoutubeThemeSource('ed')" class="pm-btn pm-btn-secondary py-1.5 px-3 text-xs flex-shrink-0">
-                <i class="fa-brands fa-youtube text-semantic-danger text-[11px]"></i> Play
-              </button>
             </div>
-          </div>
+
+            <!-- Tab 3: Series & Franchise -->
+            <div id="watchTabSeries" class="hidden p-4 sm:p-6">
+              <div id="seriesGroupSection" class="space-y-4">
+                <div class="flex flex-wrap justify-between items-center gap-3 pb-3.5 border-b border-hairline">
+                  <div>
+                    <h2 class="pm-section-title text-sm text-ink-primary">Related Seasons &amp; Entries</h2>
+                    <p class="text-xs text-ink-muted mt-0.5">Jump across sequels, prequels, OVAs, and movies in this franchise.</p>
+                  </div>
+                  <button id="viewFranchiseTreeBtn" type="button" onclick="openFranchiseTreeModal()" class="pm-btn pm-btn-accent-subtle py-1.5 px-3 text-xs">
+                    <i class="fa-solid fa-diagram-project text-[11px]"></i> Open Franchise Tree
+                  </button>
+                </div>
+                <div id="seriesGroupList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-[460px] overflow-y-auto pr-1">
+                  <!-- Skeletons rendered on init -->
+                </div>
+              </div>
+            </div>
+          </section>
+
         </div>
 
-        <!-- Official External Links & Trailer -->
-        <div id="officialLinksSection" class="pm-panel p-4 sm:p-5 space-y-3.5">
-          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-hairline">
-            <h3 class="pm-section-title text-sm text-ink-primary">Official Platforms &amp; Links</h3>
-            <button id="officialTrailerQuickBtn" type="button" onclick="playOfficialTrailer()" class="hidden pm-btn pm-btn-secondary py-1.5 px-3 text-xs">
-              <i class="fa-brands fa-youtube text-semantic-danger text-[11px]"></i> Watch Official Trailer
-            </button>
-          </div>
-          <div id="officialLinksList" class="flex flex-wrap gap-2">
-            <span class="text-xs text-ink-muted">Loading official links...</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Right 1 Col: Watch Party, Episodes & Series Grouping -->
-      <div class="flex flex-col gap-4">
-
-        <!-- Live Watch Together + Voice Chat Panel -->
-        <div id="wwPartySidebarMount" class="hidden"></div>
-
-        <!-- Episode Selector Box -->
-        <div class="pm-panel p-4 sm:p-5 flex flex-col max-h-[380px] lg:h-[520px] lg:max-h-none">
-          <div class="flex justify-between items-center mb-3 pb-3 border-b border-hairline">
-            <h2 class="pm-section-title text-sm text-ink-primary">Episodes</h2>
-            <span id="totalEpCount" class="pm-mono-label text-ink-muted">
-              <span class="inline-block w-14 h-3.5 pm-skeleton align-middle"></span>
-            </span>
-          </div>
-
-          <!-- Episode Cards List -->
-          <div id="episodeGrid" class="flex-1 overflow-y-auto pr-1 space-y-1.5">
-            <!-- Episode Cards rendered here -->
-          </div>
-        </div>
-
-        <!-- Series Franchise Seasons & Related Parts -->
-        <div id="seriesGroupSection" class="pm-panel p-4 sm:p-5 space-y-3">
-          <div class="flex justify-between items-center pb-3 border-b border-hairline">
-            <h2 class="pm-section-title text-sm text-ink-primary">Series &amp; Seasons</h2>
-            <button id="viewFranchiseTreeBtn" type="button" onclick="openFranchiseTreeModal()" class="pm-btn pm-btn-accent-subtle py-1 px-2.5 text-[11px]">
-              <i class="fa-solid fa-diagram-project text-[10px]"></i> Tree View
-            </button>
-          </div>
-          <div id="seriesGroupList" class="space-y-1.5 max-h-[300px] overflow-y-auto pr-1">
-            <!-- Skeletons rendered on init -->
-          </div>
-        </div>
-
-      </div>
-
+      </main>
     </div>
-
-  </main>
+  </div>
 
   <!-- Hidden SVG Filter for Anime4K Fallback -->
   <svg id="wwA4kFallbackSvg" style="position:fixed;width:0;height:0;pointer-events:none;opacity:0;" aria-hidden="true">
@@ -929,6 +1058,27 @@
       } else {
         window.location.href = 'index.html';
       }
+    }
+
+    function switchWatchTab(tabName) {
+      const tabs = [
+        { key: 'episodes', btn: 'watchTabBtnEpisodes', panel: 'watchTabEpisodes' },
+        { key: 'overview', btn: 'watchTabBtnOverview', panel: 'watchTabOverview' },
+        { key: 'series', btn: 'watchTabBtnSeries', panel: 'watchTabSeries' }
+      ];
+      tabs.forEach(t => {
+        const active = t.key === tabName;
+        const btn = document.getElementById(t.btn);
+        const panel = document.getElementById(t.panel);
+        if (btn) {
+          btn.classList.toggle('is-active', active);
+          btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        }
+        if (panel) {
+          panel.classList.toggle('hidden', !active);
+        }
+      });
+      if (typeof playSoundCue === 'function') playSoundCue('click');
     }
 
     function getUserSettings() {
@@ -1714,7 +1864,7 @@
     function renderEpisodes() {
       episodeGrid.innerHTML = '';
       if (animeMetadata?.status === 'NOT_YET_RELEASED') {
-        episodeGrid.innerHTML = `<div class="py-8 px-4 text-center rounded-card bg-surface-2 border border-hairline text-ink-secondary text-xs space-y-1.5"><i class="fa-regular fa-clock text-accent text-lg block mb-1"></i><p class="font-medium text-ink-primary">Not Yet Released</p><p class="text-[11px] text-ink-muted">Episodes will appear here once they air.</p></div>`;
+        episodeGrid.innerHTML = `<div class="col-span-full py-8 px-4 text-center rounded-card bg-surface-2 border border-hairline text-ink-secondary text-xs space-y-1.5"><i class="fa-regular fa-clock text-accent text-lg block mb-1"></i><p class="font-medium text-ink-primary">Not Yet Released</p><p class="text-[11px] text-ink-muted">Episodes will appear here once they air.</p></div>`;
         return;
       }
       const defaultImg = animeMetadata?.bannerImage || animeMetadata?.coverImage?.extraLarge || animeMetadata?.coverImage?.large || animeMetadata?.coverImage?.medium || '';
@@ -4954,7 +5104,7 @@
       `;
 
       if (validRelations.length === 0) {
-        container.innerHTML = `<div class="py-4 text-center text-ink-muted text-xs">Standalone anime (No other seasons or spinoffs).</div>`;
+        container.innerHTML = `<div class="col-span-full py-6 text-center text-ink-muted text-xs">Standalone anime (No other seasons or spinoffs).</div>`;
         buildInitialFranchiseGraph(currentMedia, edges || []);
         return;
       }

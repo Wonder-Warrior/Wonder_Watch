@@ -17,9 +17,11 @@
   <script src="./tailwind.config.js"></script>
   <link rel="stylesheet" href="./design-tokens.css">
   <script src="./theme.js"></script>
+  <script src="./shell.js"></script>
   <script src="./sound.js"></script>
   <script src="./local-vault.js"></script>
   <script src="./folder-scanner.js"></script>
+  <script src="./guide.js"></script>
   <!-- FontAwesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <!-- Firebase SDK (compat) -->
@@ -55,29 +57,120 @@
     </div>
   </div>
 
-  <!-- Header -->
-  <header class="pm-header px-4 sm:px-8 py-3 w-full">
-    <div class="max-w-7xl mx-auto flex items-center justify-between gap-3 w-full">
-      <a href="index.html" onclick="event.preventDefault(); playSoundCue('logo'); setTimeout(() => { window.location.href = 'index.html'; }, 95);" class="flex items-center gap-2.5 flex-shrink-0 min-w-0">
-        <img src="./logo.png" alt="WonderWatch" class="w-7 h-7 rounded-control flex-shrink-0 object-contain">
-        <span class="text-base sm:text-lg font-semibold tracking-display text-ink-primary truncate">WONDER<span class="text-accent">WATCH</span></span>
-      </a>
+  <!-- Mobile Sidebar Backdrop Scrim -->
+  <div id="appSidebarScrim" class="pm-sidebar-scrim" onclick="closeMobileSidebar()"></div>
 
-      <div class="flex items-center gap-2 flex-shrink-0">
-        <button type="button" onclick="playSoundCue('click'); if(window.WWFolderScanner) window.WWFolderScanner.open({ onImported: () => { if(typeof loadAllLocal==='function') loadAllLocal(); if(typeof refreshVaultStats==='function') refreshVaultStats(); if(typeof renderActiveTab==='function') renderActiveTab(); } });" class="pm-btn pm-btn-accent-subtle py-2 px-3 text-xs" title="Import Anime Folder">
-          <i class="fa-solid fa-folder-tree text-[11px]"></i>
-          <span>Import Folder</span>
+  <!-- App Shell: Collapsible Left Sidebar + Editorial Library Canvas -->
+  <div class="pm-app-shell">
+
+    <!-- Left Navigation Rail -->
+    <aside id="appSidebar" class="pm-sidebar" aria-label="Primary navigation">
+      <div class="pm-sb-header">
+        <a href="index.html" onclick="event.preventDefault(); playSoundCue('logo'); setTimeout(() => { window.location.href = 'index.html'; }, 95);" class="pm-sb-brand flex items-center gap-2.5 min-w-0">
+          <img src="./logo.png" alt="WonderWatch" class="w-7 h-7 rounded-control flex-shrink-0 object-contain">
+          <span class="pm-sb-brand-text text-[15px] font-semibold tracking-display text-ink-primary truncate">WONDER<span class="text-accent">WATCH</span></span>
+        </a>
+        <button type="button" onclick="toggleAppSidebar()" class="hidden lg:inline-flex pm-btn pm-btn-ghost w-7 h-7 p-0 text-ink-muted hover:text-ink-primary flex-shrink-0" title="Collapse or expand sidebar" aria-label="Toggle sidebar">
+          <i class="fa-solid fa-angles-left text-[11px] pm-sb-collapse-icon transition-transform duration-150"></i>
         </button>
-        <button type="button" onclick="goBackSafely()" class="pm-btn pm-btn-secondary py-2 px-3 text-xs" title="Back">
-          <i class="fa-solid fa-arrow-left text-[11px]"></i>
-          <span class="hidden sm:inline">Back</span>
+        <button type="button" onclick="closeMobileSidebar()" class="lg:hidden pm-btn pm-btn-ghost w-7 h-7 p-0 text-ink-muted hover:text-ink-primary flex-shrink-0" aria-label="Close navigation">
+          <i class="fa-solid fa-xmark text-xs"></i>
         </button>
       </div>
-    </div>
-  </header>
 
-  <!-- Main Content -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-6 ww-fade-in">
+      <nav class="pm-sb-scroll space-y-0.5">
+        <div class="pm-sb-group-title">Discover</div>
+        <a href="index.html#trending" onclick="playSoundCue('nav')" class="pm-sb-item" title="Trending">
+          <i class="fa-solid fa-arrow-trend-up"></i>
+          <span class="pm-sb-label">Trending</span>
+        </a>
+        <a href="index.html#airing" onclick="playSoundCue('nav')" class="pm-sb-item" title="Top Airing">
+          <i class="fa-solid fa-tower-broadcast"></i>
+          <span class="pm-sb-label">Top Airing</span>
+        </a>
+        <a href="index.html#popular" onclick="playSoundCue('nav')" class="pm-sb-item" title="Most Popular">
+          <i class="fa-solid fa-star"></i>
+          <span class="pm-sb-label">Most Popular</span>
+        </a>
+        <a href="index.html#movies" onclick="playSoundCue('nav')" class="pm-sb-item" title="Movies">
+          <i class="fa-solid fa-film"></i>
+          <span class="pm-sb-label">Movies</span>
+        </a>
+        <a href="index.html#genresSection" onclick="playSoundCue('nav')" class="pm-sb-item" title="Genres">
+          <i class="fa-solid fa-shapes"></i>
+          <span class="pm-sb-label">Genres</span>
+        </a>
+
+        <div class="pm-sb-group-title">Vault</div>
+        <a href="library.html?tab=history" onclick="playSoundCue('nav')" class="pm-sb-item is-active" aria-current="page" title="My Library">
+          <i class="fa-solid fa-layer-group"></i>
+          <span class="pm-sb-label">My Library</span>
+        </a>
+        <button type="button" onclick="playSoundCue('click'); closeMobileSidebar(); if(window.WWFolderScanner) window.WWFolderScanner.open({ onImported: () => { if(typeof loadAllLocal==='function') loadAllLocal(); if(typeof refreshVaultStats==='function') refreshVaultStats(); if(typeof renderActiveTab==='function') renderActiveTab(); } });" class="pm-sb-item" title="Import Local Folder">
+          <i class="fa-solid fa-folder-tree"></i>
+          <span class="pm-sb-label">Import Folder</span>
+        </button>
+
+        <div class="pm-sb-group-title">System</div>
+        <a href="settings.html" onclick="playSoundCue('nav')" class="pm-sb-item" title="Settings">
+          <i class="fa-solid fa-gear"></i>
+          <span class="pm-sb-label">Settings</span>
+        </a>
+        <a id="navAppsLink" href="downloads.html" onclick="playSoundCue('nav')" class="pm-sb-item" title="Desktop & Android Apps">
+          <i class="fa-solid fa-download"></i>
+          <span class="pm-sb-label">App Clients</span>
+        </a>
+        <button type="button" onclick="playSoundCue('click'); closeMobileSidebar(); if(window.WWGuide) window.WWGuide.open('vault');" class="pm-sb-item" title="How WonderWatch Works">
+          <i class="fa-solid fa-circle-question"></i>
+          <span class="pm-sb-label">Guide</span>
+        </button>
+      </nav>
+
+      <div class="pm-sb-footer">
+        <div class="pm-sb-meta px-2 py-1 flex items-center justify-between text-[10px] font-mono uppercase tracking-micro text-ink-muted">
+          <span>Personal Vault</span>
+          <span class="pm-status-dot"></span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Shell -->
+    <div class="pm-main-shell">
+
+      <!-- Slim Sticky Utility Topbar -->
+      <header class="pm-topbar px-4 sm:px-6 lg:px-10">
+        <div class="w-full max-w-[1440px] mx-auto flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <button type="button" onclick="toggleMobileSidebar(event)" class="lg:hidden pm-btn pm-btn-secondary w-8 h-8 p-0 text-ink-secondary hover:text-ink-primary flex-shrink-0" title="Menu" aria-label="Toggle navigation menu">
+              <span class="ww-burger" id="mobileMenuIcon" aria-hidden="true"><span></span><span></span><span></span></span>
+            </button>
+            <a href="index.html" onclick="event.preventDefault(); playSoundCue('logo'); setTimeout(() => { window.location.href = 'index.html'; }, 95);" class="lg:hidden flex items-center gap-2 min-w-0">
+              <img src="./logo.png" alt="WonderWatch" class="w-6 h-6 rounded-control flex-shrink-0 object-contain">
+              <span class="text-sm font-semibold tracking-display text-ink-primary truncate hidden min-[380px]:inline">WONDER<span class="text-accent">WATCH</span></span>
+            </a>
+
+            <div class="hidden lg:flex items-center gap-2.5">
+              <span class="pm-mono-label text-ink-muted">Vault</span>
+              <span class="text-ink-muted font-mono text-xs">/</span>
+              <span class="pm-mono-label text-ink-primary">My Library</span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 flex-shrink-0">
+            <button type="button" onclick="playSoundCue('click'); if(window.WWFolderScanner) window.WWFolderScanner.open({ onImported: () => { if(typeof loadAllLocal==='function') loadAllLocal(); if(typeof refreshVaultStats==='function') refreshVaultStats(); if(typeof renderActiveTab==='function') renderActiveTab(); } });" class="pm-btn pm-btn-accent-subtle h-8 sm:h-9 px-3 text-xs" title="Import Anime Folder">
+              <i class="fa-solid fa-folder-tree text-[11px]"></i>
+              <span>Import Folder</span>
+            </button>
+            <button type="button" onclick="goBackSafely()" class="pm-btn pm-btn-secondary h-8 sm:h-9 px-3 text-xs" title="Back">
+              <i class="fa-solid fa-arrow-left text-[11px]"></i>
+              <span class="hidden sm:inline">Back</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-10 py-6 sm:py-9 lg:py-10 space-y-8 ww-fade-in">
     <!-- Top Title, Tabs & Filter Bar -->
     <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-5 pb-5 border-b border-hairline">
       <div class="space-y-4 w-full lg:w-auto">
@@ -141,7 +234,7 @@
     </div>
 
     <!-- Library Grid -->
-    <div id="libraryGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4"></div>
+    <div id="libraryGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 sm:gap-5"></div>
 
     <!-- Empty State -->
     <div id="libraryEmptyState" class="hidden pm-empty-state space-y-3">
@@ -159,12 +252,14 @@
   </main>
 
   <!-- Footer -->
-  <footer class="border-t border-hairline bg-canvas py-6 px-6 text-xs text-ink-muted mt-10">
-    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+  <footer class="border-t border-hairline bg-canvas py-6 px-4 sm:px-6 lg:px-10 text-xs text-ink-muted mt-auto">
+    <div class="max-w-[1440px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
       <div class="font-semibold tracking-display text-ink-secondary">WONDER<span class="text-accent">WATCH</span></div>
       <p class="text-center sm:text-right">Store, organize, watch &amp; track your personal anime vault — local files, self-hosted servers &amp; official links.</p>
     </div>
   </footer>
+    </div>
+  </div>
 
   <script>
     function goBackSafely() {

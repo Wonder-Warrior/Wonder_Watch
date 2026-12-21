@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="./design-tokens.css">
   <script src="./theme.js"></script>
   <script src="./sound.js"></script>
+  <script src="./shell.js"></script>
   <script src="./local-vault.js"></script>
   <script src="./folder-scanner.js"></script>
   <script src="./guide.js"></script>
@@ -36,42 +37,154 @@
     }
   </style>
 </head>
-<body class="bg-canvas text-ink-primary min-h-screen flex flex-col font-sans">
+<body class="bg-canvas text-ink-primary min-h-screen font-sans">
 
   <!-- Toast -->
   <div id="toastNotif" class="ww-toast"></div>
 
-  <!-- Header / Navigation Bar -->
-  <header class="ww-sticky-header pm-header px-3 sm:px-8 py-2.5 sm:py-3 w-full">
-    <div class="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-4 w-full">
-      <div class="flex items-center gap-4 lg:gap-6 min-w-0 flex-shrink">
-        <a href="index.html" onclick="event.preventDefault(); playSoundCue('logo'); setTimeout(() => { window.location.href = 'index.html'; }, 95);" class="flex items-center gap-2.5 flex-shrink-0">
-          <img src="./logo.png" alt="WonderWatch" class="w-7 h-7 rounded-control flex-shrink-0 object-contain">
-          <span class="text-base sm:text-lg font-semibold tracking-display text-ink-primary truncate">WONDER<span class="text-accent">WATCH</span></span>
-        </a>
+  <!-- Mobile Sidebar Backdrop Scrim -->
+  <div id="appSidebarScrim" class="pm-sidebar-scrim" onclick="closeMobileSidebar()"></div>
 
-        <!-- Desktop Nav -->
-        <nav id="desktopCategoryNav" class="hidden md:flex items-center gap-1 border-l border-hairline pl-4 lg:pl-6 overflow-x-auto no-scrollbar">
-          <button type="button" data-cat="continueWatchingSection" onclick="smoothScrollToCategory('continueWatchingSection', this)" id="navContinueLink" class="cat-pill pm-nav-link hidden">Continue</button>
-          <button type="button" data-cat="watchLaterSection" onclick="smoothScrollToCategory('watchLaterSection', this)" id="navWatchLaterLink" class="cat-pill pm-nav-link hidden">Watch Later</button>
-          <button type="button" data-cat="favoritesSection" onclick="smoothScrollToCategory('favoritesSection', this)" id="navFavoritesLink" class="cat-pill pm-nav-link hidden">Favourites</button>
-          <button type="button" data-cat="trending" onclick="smoothScrollToCategory('trending', this)" class="cat-pill pm-nav-link">Trending</button>
-          <button type="button" data-cat="airing" onclick="smoothScrollToCategory('airing', this)" class="cat-pill pm-nav-link">Airing</button>
-          <button type="button" data-cat="popular" onclick="smoothScrollToCategory('popular', this)" class="cat-pill pm-nav-link">Popular</button>
-          <button type="button" data-cat="movies" onclick="smoothScrollToCategory('movies', this)" class="cat-pill pm-nav-link">Movies</button>
-          <button type="button" data-cat="genresSection" onclick="smoothScrollToCategory('genresSection', this)" class="cat-pill pm-nav-link">Genres</button>
-          <a id="navAppsLink" href="downloads.html" onclick="playSoundCue('nav')" class="cat-pill pm-nav-link text-accent border-accent-border bg-accent-tint ml-1" title="Download Desktop & Android Apps">
-            <i class="fa-solid fa-download text-[10px]"></i> Apps
-          </a>
-        </nav>
+  <!-- App Shell: Collapsible Left Sidebar + Spacious Editorial Main Canvas -->
+  <div class="pm-app-shell">
+
+    <!-- Left Navigation Rail -->
+    <aside id="appSidebar" class="pm-sidebar" aria-label="Primary navigation">
+      <div class="pm-sb-header">
+        <a href="index.html" onclick="event.preventDefault(); playSoundCue('logo'); setTimeout(() => { window.location.href = 'index.html'; }, 95);" class="pm-sb-brand flex items-center gap-2.5 min-w-0">
+          <img src="./logo.png" alt="WonderWatch" class="w-7 h-7 rounded-control flex-shrink-0 object-contain">
+          <span class="pm-sb-brand-text text-[15px] font-semibold tracking-display text-ink-primary truncate">WONDER<span class="text-accent">WATCH</span></span>
+        </a>
+        <button type="button" onclick="toggleAppSidebar()" class="hidden lg:inline-flex pm-btn pm-btn-ghost w-7 h-7 p-0 text-ink-muted hover:text-ink-primary flex-shrink-0" title="Collapse or expand sidebar" aria-label="Toggle sidebar">
+          <i class="fa-solid fa-angles-left text-[11px] pm-sb-collapse-icon transition-transform duration-150"></i>
+        </button>
+        <button type="button" onclick="closeMobileSidebar()" class="lg:hidden pm-btn pm-btn-ghost w-7 h-7 p-0 text-ink-muted hover:text-ink-primary flex-shrink-0" aria-label="Close navigation">
+          <i class="fa-solid fa-xmark text-xs"></i>
+        </button>
       </div>
 
-      <!-- Right Header Navigation: Search Shortcut, Account Menu, Mobile Toggle -->
-      <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
-        <!-- Quick Focus Search Button -->
-        <button onclick="playSoundCue('click'); focusMainSearch()" class="pm-btn pm-btn-secondary w-8 h-8 sm:w-9 sm:h-9 p-0 text-xs text-ink-secondary hover:text-ink-primary" title="Search anime">
-          <i class="fa-solid fa-magnifying-glass"></i>
+      <nav id="desktopCategoryNav" class="pm-sb-scroll space-y-0.5">
+        <div class="pm-sb-group-title">Discover</div>
+        <button type="button" data-cat="trending" onclick="smoothScrollToCategory('trending', this); closeMobileSidebar();" class="cat-pill pm-sb-item is-active" title="Trending">
+          <i class="fa-solid fa-arrow-trend-up"></i>
+          <span class="pm-sb-label">Trending</span>
         </button>
+        <button type="button" data-cat="airing" onclick="smoothScrollToCategory('airing', this); closeMobileSidebar();" class="cat-pill pm-sb-item" title="Top Airing">
+          <i class="fa-solid fa-tower-broadcast"></i>
+          <span class="pm-sb-label">Top Airing</span>
+        </button>
+        <button type="button" data-cat="popular" onclick="smoothScrollToCategory('popular', this); closeMobileSidebar();" class="cat-pill pm-sb-item" title="Most Popular">
+          <i class="fa-solid fa-star"></i>
+          <span class="pm-sb-label">Most Popular</span>
+        </button>
+        <button type="button" data-cat="movies" onclick="smoothScrollToCategory('movies', this); closeMobileSidebar();" class="cat-pill pm-sb-item" title="Movies">
+          <i class="fa-solid fa-film"></i>
+          <span class="pm-sb-label">Movies</span>
+        </button>
+        <button type="button" data-cat="genresSection" onclick="smoothScrollToCategory('genresSection', this); closeMobileSidebar();" class="cat-pill pm-sb-item" title="Genres">
+          <i class="fa-solid fa-shapes"></i>
+          <span class="pm-sb-label">Genres</span>
+        </button>
+
+        <div class="pm-sb-group-title">Vault</div>
+        <a href="library.html?tab=history" onclick="playSoundCue('nav')" class="pm-sb-item" title="My Vault Library">
+          <i class="fa-solid fa-layer-group"></i>
+          <span class="pm-sb-label">My Library</span>
+        </a>
+        <button type="button" data-cat="continueWatchingSection" onclick="smoothScrollToCategory('continueWatchingSection', this); closeMobileSidebar();" id="navContinueLink" class="cat-pill pm-sb-item hidden" title="Continue Watching">
+          <i class="fa-solid fa-clock-rotate-left"></i>
+          <span class="pm-sb-label">Continue Watching</span>
+        </button>
+        <button type="button" data-cat="watchLaterSection" onclick="smoothScrollToCategory('watchLaterSection', this); closeMobileSidebar();" id="navWatchLaterLink" class="cat-pill pm-sb-item hidden" title="Watch Later">
+          <i class="fa-solid fa-bookmark"></i>
+          <span class="pm-sb-label">Watch Later</span>
+        </button>
+        <button type="button" data-cat="favoritesSection" onclick="smoothScrollToCategory('favoritesSection', this); closeMobileSidebar();" id="navFavoritesLink" class="cat-pill pm-sb-item hidden" title="Favourites">
+          <i class="fa-solid fa-heart"></i>
+          <span class="pm-sb-label">Favourites</span>
+        </button>
+        <button type="button" onclick="playSoundCue('click'); closeMobileSidebar(); if(window.WWFolderScanner) window.WWFolderScanner.open({ onImported: () => { if(typeof renderWatchLaterSection==='function') renderWatchLaterSection(); } });" class="pm-sb-item" title="Import Local Folder">
+          <i class="fa-solid fa-folder-tree"></i>
+          <span class="pm-sb-label">Import Folder</span>
+        </button>
+        <button type="button" onclick="playSoundCue('click'); closeMobileSidebar(); openHomePartyModal();" class="pm-sb-item" title="Watch Together">
+          <i class="fa-solid fa-users"></i>
+          <span class="pm-sb-label">Watch Together</span>
+        </button>
+
+        <div class="pm-sb-group-title">System</div>
+        <a href="settings.html" onclick="playSoundCue('nav')" class="pm-sb-item" title="Settings">
+          <i class="fa-solid fa-gear"></i>
+          <span class="pm-sb-label">Settings</span>
+        </a>
+        <a id="navAppsLink" href="downloads.html" onclick="playSoundCue('nav')" class="pm-sb-item" title="Desktop & Android Apps">
+          <i class="fa-solid fa-download"></i>
+          <span class="pm-sb-label">App Clients</span>
+        </a>
+        <button type="button" onclick="playSoundCue('click'); closeMobileSidebar(); if(window.WWGuide) window.WWGuide.open('watch');" class="pm-sb-item" title="How WonderWatch Works">
+          <i class="fa-solid fa-circle-question"></i>
+          <span class="pm-sb-label">Guide</span>
+        </button>
+      </nav>
+
+      <div class="pm-sb-footer">
+        <div class="pm-sb-meta px-2 py-1 flex items-center justify-between text-[10px] font-mono uppercase tracking-micro text-ink-muted">
+          <span>Client-Side Vault</span>
+          <span class="pm-status-dot"></span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Shell -->
+    <div class="pm-main-shell">
+
+      <!-- Slim Sticky Utility Topbar (Global Command Search + Account) -->
+      <header class="pm-topbar px-4 sm:px-6 lg:px-10">
+        <div class="w-full max-w-[1440px] mx-auto flex items-center justify-between gap-3">
+          <!-- Left: Mobile Sidebar Toggle + Mobile Brand -->
+          <div class="flex items-center gap-2.5 lg:hidden flex-shrink-0">
+            <button onclick="toggleMobileSidebar(event)" class="pm-btn pm-btn-secondary w-8 h-8 p-0 text-ink-secondary hover:text-ink-primary" title="Menu" aria-label="Toggle navigation menu">
+              <span class="ww-burger" id="mobileMenuIcon" aria-hidden="true"><span></span><span></span><span></span></span>
+            </button>
+            <a href="index.html" onclick="event.preventDefault(); playSoundCue('logo'); setTimeout(() => { window.location.href = 'index.html'; }, 95);" class="flex items-center gap-2">
+              <img src="./logo.png" alt="WonderWatch" class="w-6 h-6 rounded-control object-contain">
+              <span class="text-sm font-semibold tracking-display text-ink-primary hidden min-[380px]:inline">WONDER<span class="text-accent">WATCH</span></span>
+            </a>
+          </div>
+
+          <!-- Center/Left: Persistent Command Search Bar -->
+          <div class="relative flex-1 max-w-xl">
+            <div class="relative flex items-center">
+              <i class="fa-solid fa-magnifying-glass absolute left-3 text-ink-muted text-xs pointer-events-none"></i>
+              <input
+                type="text"
+                id="searchInput"
+                placeholder="Search anime, movies, or romaji..."
+                class="pm-input h-9 pl-9 pr-14 text-xs sm:text-[13px]"
+                autocomplete="off"
+              >
+              <div class="absolute right-2 flex items-center gap-1">
+                <span class="hidden sm:inline-flex items-center justify-center px-1.5 h-5 rounded-tag bg-surface-1 border border-hairline font-mono text-[10px] text-ink-muted pointer-events-none">/</span>
+                <button
+                  id="searchClearBtn"
+                  type="button"
+                  class="hidden w-6 h-6 rounded-tag bg-surface-3 text-ink-secondary hover:text-ink-primary items-center justify-center text-[10px] transition"
+                  title="Clear search"
+                >
+                  <i class="fa-solid fa-xmark"></i>
+                </button>
+              </div>
+            </div>
+            <!-- Live Search Results Popover -->
+            <div id="searchResults" class="pm-popover absolute left-0 right-0 mt-2 max-h-[65vh] sm:max-h-[480px] overflow-y-auto hidden z-50 divide-y divide-hairline"></div>
+          </div>
+
+          <!-- Right: Quick Actions & Account -->
+          <div class="flex items-center gap-2 flex-shrink-0">
+            <button type="button" onclick="playSoundCue('click'); openHomePartyModal();" class="hidden md:inline-flex pm-btn pm-btn-secondary h-9 px-3 text-xs" title="Join or Start Watch Party">
+              <i class="fa-solid fa-users text-accent text-[11px]"></i>
+              <span>Watch Party</span>
+            </button>
 
         <!-- Account Menu -->
         <div id="authUserSection" class="relative">
@@ -127,357 +240,273 @@
           </div>
         </div>
 
-        <!-- Mobile Menu Toggle Button -->
-        <button onclick="toggleMobileNav(event)" class="md:hidden pm-btn pm-btn-secondary w-8 h-8 sm:w-9 sm:h-9 p-0 text-ink-secondary hover:text-ink-primary flex-shrink-0" title="Menu" aria-label="Toggle navigation menu">
-          <span class="ww-burger" id="mobileMenuIcon" aria-hidden="true"><span></span><span></span><span></span></span>
-        </button>
       </div>
     </div>
   </header>
 
-  <!-- Mobile Collapsible Navigation Drawer -->
-  <div id="mobileNavDrawer" class="ww-mobile-drawer md:hidden bg-surface-1 border-b border-hairline sticky top-[52px] z-40 w-full">
-    <div class="ww-mobile-drawer-inner px-4 py-2.5 space-y-1">
-      <button type="button" data-cat="continueWatchingSection" onclick="smoothScrollToCategory('continueWatchingSection'); closeMobileNav();" id="mobileNavContinueLink" class="ww-drawer-item hidden w-full flex items-center gap-2.5 px-3 py-2 rounded-control text-ink-secondary hover:text-ink-primary hover:bg-surface-2 text-xs font-medium transition text-left">
-        <i class="fa-solid fa-clock-rotate-left text-accent text-xs w-4"></i> Continue Watching
-      </button>
-      <button type="button" data-cat="watchLaterSection" onclick="smoothScrollToCategory('watchLaterSection'); closeMobileNav();" id="mobileNavWatchLaterLink" class="ww-drawer-item hidden w-full flex items-center gap-2.5 px-3 py-2 rounded-control text-ink-secondary hover:text-ink-primary hover:bg-surface-2 text-xs font-medium transition text-left">
-        <i class="fa-solid fa-bookmark text-semantic-warning text-xs w-4"></i> Watch Later
-      </button>
-      <button type="button" data-cat="favoritesSection" onclick="smoothScrollToCategory('favoritesSection'); closeMobileNav();" id="mobileNavFavoritesLink" class="ww-drawer-item hidden w-full flex items-center gap-2.5 px-3 py-2 rounded-control text-ink-secondary hover:text-ink-primary hover:bg-surface-2 text-xs font-medium transition text-left">
-        <i class="fa-solid fa-heart text-semantic-danger text-xs w-4"></i> My Favourites
-      </button>
-      <button type="button" data-cat="trending" onclick="smoothScrollToCategory('trending'); closeMobileNav();" class="ww-drawer-item w-full flex items-center gap-2.5 px-3 py-2 rounded-control text-ink-secondary hover:text-ink-primary hover:bg-surface-2 text-xs font-medium transition text-left">
-        <i class="fa-solid fa-arrow-trend-up text-accent text-xs w-4"></i> Trending
-      </button>
-      <button type="button" data-cat="airing" onclick="smoothScrollToCategory('airing'); closeMobileNav();" class="ww-drawer-item w-full flex items-center gap-2.5 px-3 py-2 rounded-control text-ink-secondary hover:text-ink-primary hover:bg-surface-2 text-xs font-medium transition text-left">
-        <i class="fa-solid fa-tower-broadcast text-accent text-xs w-4"></i> Airing
-      </button>
-      <button type="button" data-cat="popular" onclick="smoothScrollToCategory('popular'); closeMobileNav();" class="ww-drawer-item w-full flex items-center gap-2.5 px-3 py-2 rounded-control text-ink-secondary hover:text-ink-primary hover:bg-surface-2 text-xs font-medium transition text-left">
-        <i class="fa-solid fa-star text-semantic-warning text-xs w-4"></i> Popular
-      </button>
-      <button type="button" data-cat="movies" onclick="smoothScrollToCategory('movies'); closeMobileNav();" class="ww-drawer-item w-full flex items-center gap-2.5 px-3 py-2 rounded-control text-ink-secondary hover:text-ink-primary hover:bg-surface-2 text-xs font-medium transition text-left">
-        <i class="fa-solid fa-film text-ink-secondary text-xs w-4"></i> Movies
-      </button>
-      <button type="button" data-cat="genresSection" onclick="smoothScrollToCategory('genresSection'); closeMobileNav();" class="ww-drawer-item w-full flex items-center gap-2.5 px-3 py-2 rounded-control text-ink-secondary hover:text-ink-primary hover:bg-surface-2 text-xs font-medium transition text-left">
-        <i class="fa-solid fa-shapes text-ink-muted text-xs w-4"></i> Browse Genres
-      </button>
-      <button type="button" onclick="if(window.WWGuide) window.WWGuide.open('watch'); closeMobileNav();" class="ww-drawer-item w-full flex items-center gap-2.5 px-3 py-2 rounded-control text-ink-secondary hover:text-accent hover:bg-surface-2 text-xs font-medium transition text-left">
-        <i class="fa-solid fa-circle-question text-accent text-xs w-4"></i> How It Works
-      </button>
-      <a id="mobileNavAppsLink" href="downloads.html" onclick="playSoundCue('nav')" class="ww-drawer-item w-full flex items-center gap-2.5 px-3 py-2 rounded-control text-accent hover:bg-surface-2 text-xs font-medium transition text-left">
-        <i class="fa-solid fa-download text-accent text-xs w-4"></i> Download Apps
-      </a>
-    </div>
-  </div>
-  <script>
-    (function() {
-      var isClient = Boolean(
-        window.__WONDERWATCH_DESKTOP__ ||
-        window.__WONDERWATCH_APP__ ||
-        /WonderWatchDesktop|WonderWatchApp/i.test(navigator.userAgent || '') ||
-        window.matchMedia('(display-mode: standalone)').matches ||
-        window.navigator.standalone === true
-      );
-      if (isClient) {
-        var navApps = document.getElementById('navAppsLink');
-        var mobApps = document.getElementById('mobileNavAppsLink');
-        if (navApps) navApps.style.display = 'none';
-        if (mobApps) mobApps.style.display = 'none';
-      }
-    })();
-  </script>
+      <!-- Spacious Editorial Content Canvas -->
+      <div class="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-6 sm:py-8 lg:py-10 space-y-12 sm:space-y-14">
 
-  <!-- Editorial Split Spotlight Section (Curated Top 1 of 6 Major Categories) -->
-  <section id="heroSection" class="relative max-w-7xl mx-auto w-full px-3 sm:px-6 pt-4 sm:pt-6 ww-fade-in">
-    <div id="heroCard" class="pm-panel relative overflow-hidden">
-      <div class="grid grid-cols-1 lg:grid-cols-12">
+        <!-- Editorial Split Spotlight Section -->
+        <section id="heroSection" class="relative w-full ww-fade-in">
+          <div id="heroCard" class="pm-panel relative overflow-hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-12">
 
-        <!-- Artwork Frame (Top on Mobile, Right 5 Cols on Desktop) -->
-        <div class="lg:col-span-5 lg:order-2 relative min-h-[190px] sm:min-h-[250px] lg:min-h-[380px] bg-canvas border-b lg:border-b-0 lg:border-l border-hairline overflow-hidden">
-          <div id="heroBannerBg" class="absolute inset-0 bg-cover bg-center transition-opacity duration-150"></div>
-        </div>
+              <!-- Artwork Frame (Top on Mobile, Right 6 Cols on Desktop) -->
+              <div class="lg:col-span-6 lg:order-2 relative min-h-[210px] sm:min-h-[280px] lg:min-h-[420px] bg-canvas border-b lg:border-b-0 lg:border-l border-hairline overflow-hidden">
+                <div id="heroBannerBg" class="absolute inset-0 bg-cover bg-center transition-opacity duration-150"></div>
+              </div>
 
-        <!-- Editorial Details Pane (Bottom on Mobile, Left 7 Cols on Desktop) -->
-        <div class="lg:col-span-7 lg:order-1 p-5 sm:p-8 lg:p-10 flex flex-col justify-between gap-6">
-          <!-- Top Control Bar -->
-          <div class="flex items-center justify-between gap-3 pb-4 border-b border-hairline">
-            <span class="pm-tag pm-tag-accent">
-              <span class="pm-status-dot"></span>
-              <span id="heroRankTag">#01 SPOTLIGHT</span>
-            </span>
-            <div class="flex items-center gap-1.5">
-              <span id="spotlightCount" class="pm-tag mr-1">1 / 6</span>
-              <button onclick="playSoundCue('click'); prevSpotlight(); resetAutoSlide();" class="pm-btn pm-btn-secondary w-8 h-8 p-0 text-xs" title="Previous Spotlight" aria-label="Previous Spotlight">
-                <i class="fa-solid fa-chevron-left text-[10px]"></i>
-              </button>
-              <button onclick="playSoundCue('click'); nextSpotlight(); resetAutoSlide();" class="pm-btn pm-btn-secondary w-8 h-8 p-0 text-xs" title="Next Spotlight" aria-label="Next Spotlight">
-                <i class="fa-solid fa-chevron-right text-[10px]"></i>
-              </button>
-            </div>
-          </div>
+              <!-- Editorial Details Pane (Left 6 Cols on Desktop) -->
+              <div class="lg:col-span-6 lg:order-1 p-6 sm:p-9 lg:p-11 flex flex-col justify-between gap-7">
+                <!-- Top Control Bar -->
+                <div class="flex items-center justify-between gap-3 pb-4 border-b border-hairline">
+                  <span class="pm-tag pm-tag-accent">
+                    <span class="pm-status-dot"></span>
+                    <span id="heroRankTag">#01 SPOTLIGHT</span>
+                  </span>
+                  <div class="flex items-center gap-1.5">
+                    <span id="spotlightCount" class="pm-tag mr-1">1 / 6</span>
+                    <button onclick="playSoundCue('click'); prevSpotlight(); resetAutoSlide();" class="pm-btn pm-btn-secondary w-8 h-8 p-0 text-xs" title="Previous Spotlight" aria-label="Previous Spotlight">
+                      <i class="fa-solid fa-chevron-left text-[10px]"></i>
+                    </button>
+                    <button onclick="playSoundCue('click'); nextSpotlight(); resetAutoSlide();" class="pm-btn pm-btn-secondary w-8 h-8 p-0 text-xs" title="Next Spotlight" aria-label="Next Spotlight">
+                      <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                    </button>
+                  </div>
+                </div>
 
-          <!-- Hero Details Content -->
-          <div id="heroContent" class="space-y-4 hidden">
-            <div class="space-y-2.5">
-              <h1 id="heroTitle" class="pm-display text-2xl sm:text-4xl text-ink-primary line-clamp-2">
-                Loading Spotlight...
-              </h1>
-              <div id="heroMeta" class="flex flex-wrap items-center gap-2 text-xs text-ink-secondary">
-                <span class="pm-tag text-ink-primary" id="heroFormat">TV</span>
-                <span class="font-mono text-[11px] uppercase tracking-micro text-ink-secondary tabular-nums" id="heroEpisodes">24 Episodes</span>
-                <span class="text-ink-muted">/</span>
-                <span class="font-mono text-[11px] text-accent font-medium tabular-nums flex items-center gap-1" id="heroScore"><i class="fa-solid fa-star text-[10px]"></i> 8.9</span>
-                <span class="text-ink-muted">/</span>
-                <span class="text-xs text-ink-secondary line-clamp-1" id="heroGenres">Action, Fantasy</span>
+                <!-- Hero Details Content -->
+                <div id="heroContent" class="space-y-5 hidden">
+                  <div class="space-y-3">
+                    <h1 id="heroTitle" class="pm-display text-2xl sm:text-4xl lg:text-[2.35rem] text-ink-primary line-clamp-2">
+                      Loading Spotlight...
+                    </h1>
+                    <div id="heroMeta" class="flex flex-wrap items-center gap-2 text-xs text-ink-secondary">
+                      <span class="pm-tag text-ink-primary" id="heroFormat">TV</span>
+                      <span class="font-mono text-[11px] uppercase tracking-micro text-ink-secondary tabular-nums" id="heroEpisodes">24 Episodes</span>
+                      <span class="text-ink-muted">/</span>
+                      <span class="font-mono text-[11px] text-accent font-medium tabular-nums flex items-center gap-1" id="heroScore"><i class="fa-solid fa-star text-[10px]"></i> 8.9</span>
+                      <span class="text-ink-muted">/</span>
+                      <span class="text-xs text-ink-secondary line-clamp-1" id="heroGenres">Action, Fantasy</span>
+                    </div>
+                  </div>
+
+                  <p id="heroDescription" class="text-sm sm:text-[15px] text-ink-secondary line-clamp-3 leading-body max-w-xl">
+                    Loading description...
+                  </p>
+
+                  <div class="pt-1 flex items-center gap-2.5">
+                    <a id="heroWatchBtn" href="#" onclick="playSoundCue('watch')" class="pm-btn pm-btn-primary py-2.5 px-5 text-sm">
+                      <i class="fa-solid fa-play text-xs"></i> Open Player
+                    </a>
+                    <button id="heroWatchLaterBtn" onclick="toggleSpotlightWatchLater()" class="pm-btn pm-btn-secondary w-10 h-10 p-0 text-ink-secondary hover:text-semantic-warning" title="Save to Watch Later">
+                      <i class="fa-regular fa-bookmark text-sm" id="heroWatchLaterIcon"></i>
+                    </button>
+                    <button id="heroFavBtn" onclick="toggleSpotlightFavorite()" class="pm-btn pm-btn-secondary w-10 h-10 p-0 text-ink-secondary hover:text-semantic-danger" title="Save to Favourites">
+                      <i class="fa-regular fa-heart text-sm" id="heroFavIcon"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Hero Skeleton -->
+                <div id="heroSkeleton" class="space-y-4">
+                  <div class="space-y-2.5">
+                    <div class="w-4/5 h-9 pm-skeleton"></div>
+                    <div class="w-1/2 h-9 pm-skeleton"></div>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <div class="w-12 h-5 pm-skeleton"></div>
+                    <div class="w-24 h-5 pm-skeleton"></div>
+                    <div class="w-16 h-5 pm-skeleton"></div>
+                  </div>
+                  <div class="space-y-2 max-w-xl">
+                    <div class="w-full h-4 pm-skeleton"></div>
+                    <div class="w-5/6 h-4 pm-skeleton"></div>
+                  </div>
+                  <div class="pt-1 flex items-center gap-2.5">
+                    <div class="w-36 h-10 pm-skeleton"></div>
+                    <div class="w-10 h-10 pm-skeleton"></div>
+                    <div class="w-10 h-10 pm-skeleton"></div>
+                  </div>
+                </div>
               </div>
             </div>
 
-            <p id="heroDescription" class="text-sm text-ink-secondary line-clamp-3 leading-body max-w-2xl">
-              Loading description...
-            </p>
+            <!-- Auto slide progress bar line -->
+            <div class="h-[2px] w-full bg-surface-2">
+              <div id="slideProgressBar" class="h-full bg-accent w-0 transition-all duration-100 ease-linear"></div>
+            </div>
+          </div>
 
-            <div class="pt-1 flex items-center gap-2">
-              <a id="heroWatchBtn" href="#" onclick="playSoundCue('watch')" class="pm-btn pm-btn-primary py-2.5 px-5 text-sm">
-                <i class="fa-solid fa-play text-xs"></i> Open Player
+          <!-- Minimal Editorial Quick Query Strip -->
+          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-4">
+            <span class="pm-mono-label text-ink-muted mr-1 flex-shrink-0">Quick Filter:</span>
+            <button onclick="playSoundCue('click'); triggerQuickSearch('Demon Slayer')" class="pm-tag hover:border-hairline-hover hover:text-ink-primary cursor-pointer transition whitespace-nowrap">Demon Slayer</button>
+            <button onclick="playSoundCue('click'); triggerQuickSearch('Attack on Titan')" class="pm-tag hover:border-hairline-hover hover:text-ink-primary cursor-pointer transition whitespace-nowrap">Attack on Titan</button>
+            <button onclick="playSoundCue('click'); triggerQuickSearch('Jujutsu Kaisen')" class="pm-tag hover:border-hairline-hover hover:text-ink-primary cursor-pointer transition whitespace-nowrap">Jujutsu Kaisen</button>
+            <button onclick="playSoundCue('click'); triggerQuickSearch('One Piece')" class="pm-tag hover:border-hairline-hover hover:text-ink-primary cursor-pointer transition whitespace-nowrap">One Piece</button>
+            <button onclick="playSoundCue('click'); triggerQuickSearch('Solo Leveling')" class="pm-tag hover:border-hairline-hover hover:text-ink-primary cursor-pointer transition whitespace-nowrap">Solo Leveling</button>
+          </div>
+        </section>
+
+        <!-- PERSONALIZED USER SECTIONS -->
+        <div class="space-y-12 sm:space-y-14">
+
+          <!-- Continue Watching with Timestamps -->
+          <section id="continueWatchingSection" class="hidden space-y-5">
+            <div class="flex items-end justify-between gap-3 pb-3.5 border-b border-hairline">
+              <div class="space-y-1">
+                <span class="pm-mono-label text-accent">Vault / Active</span>
+                <h2 class="pm-section-title text-xl text-ink-primary">Continue Watching</h2>
+              </div>
+              <a href="library.html?tab=history" onclick="playSoundCue('nav')" class="pm-btn pm-btn-ghost py-1.5 px-2.5 text-xs flex-shrink-0" title="View all Continue Watching">
+                <span>View All <span id="continueCountBadge" class="font-mono text-ink-muted"></span></span>
+                <i class="fa-solid fa-arrow-right text-[10px]"></i>
               </a>
-              <button id="heroWatchLaterBtn" onclick="toggleSpotlightWatchLater()" class="pm-btn pm-btn-secondary w-10 h-10 p-0 text-ink-secondary hover:text-semantic-warning" title="Save to Watch Later">
-                <i class="fa-regular fa-bookmark text-sm" id="heroWatchLaterIcon"></i>
-              </button>
-              <button id="heroFavBtn" onclick="toggleSpotlightFavorite()" class="pm-btn pm-btn-secondary w-10 h-10 p-0 text-ink-secondary hover:text-semantic-danger" title="Save to Favourites">
-                <i class="fa-regular fa-heart text-sm" id="heroFavIcon"></i>
-              </button>
             </div>
-          </div>
+            <div id="grid-continue" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6 gap-4 sm:gap-5"></div>
+          </section>
 
-          <!-- Hero Skeleton -->
-          <div id="heroSkeleton" class="space-y-4">
-            <div class="space-y-2">
-              <div class="w-4/5 h-9 pm-skeleton"></div>
-              <div class="w-1/2 h-9 pm-skeleton"></div>
+          <!-- User Watch Later Section -->
+          <section id="watchLaterSection" class="hidden space-y-5">
+            <div class="flex items-end justify-between gap-3 pb-3.5 border-b border-hairline">
+              <div class="space-y-1">
+                <span class="pm-mono-label text-semantic-warning">Vault / Queue</span>
+                <h2 class="pm-section-title text-xl text-ink-primary">Watch Later</h2>
+              </div>
+              <a href="library.html?tab=watchlater" onclick="playSoundCue('nav')" class="pm-btn pm-btn-ghost py-1.5 px-2.5 text-xs flex-shrink-0" title="View all Watch Later anime">
+                <span>View All <span id="watchLaterCountBadge" class="font-mono text-ink-muted"></span></span>
+                <i class="fa-solid fa-arrow-right text-[10px]"></i>
+              </a>
             </div>
-            <div class="flex items-center gap-2">
-              <div class="w-12 h-5 pm-skeleton"></div>
-              <div class="w-24 h-5 pm-skeleton"></div>
-              <div class="w-16 h-5 pm-skeleton"></div>
+            <div id="grid-watchlater" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6 gap-4 sm:gap-5"></div>
+          </section>
+
+          <!-- User Favourites Section -->
+          <section id="favoritesSection" class="hidden space-y-5">
+            <div class="flex items-end justify-between gap-3 pb-3.5 border-b border-hairline">
+              <div class="space-y-1">
+                <span class="pm-mono-label text-semantic-danger">Vault / Saved</span>
+                <h2 class="pm-section-title text-xl text-ink-primary">My Favourites</h2>
+              </div>
+              <a href="library.html?tab=favorites" onclick="playSoundCue('nav')" class="pm-btn pm-btn-ghost py-1.5 px-2.5 text-xs flex-shrink-0" title="View all Favourites">
+                <span>View All <span id="favoritesCountBadge" class="font-mono text-ink-muted"></span></span>
+                <i class="fa-solid fa-arrow-right text-[10px]"></i>
+              </a>
             </div>
-            <div class="space-y-2 max-w-xl">
-              <div class="w-full h-4 pm-skeleton"></div>
-              <div class="w-5/6 h-4 pm-skeleton"></div>
+            <div id="grid-favorites" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6 gap-4 sm:gap-5"></div>
+          </section>
+
+          <!-- Recommended Anime Based on Watch History -->
+          <section id="recommendationsSection" class="hidden space-y-5">
+            <div class="flex items-end justify-between gap-3 pb-3.5 border-b border-hairline">
+              <div class="space-y-1">
+                <span class="pm-mono-label text-ink-muted">For You / Based on History</span>
+                <h2 class="pm-section-title text-xl text-ink-primary">Recommended Titles</h2>
+              </div>
             </div>
-            <div class="pt-1 flex items-center gap-2">
-              <div class="w-36 h-10 pm-skeleton"></div>
-              <div class="w-10 h-10 pm-skeleton"></div>
-              <div class="w-10 h-10 pm-skeleton"></div>
-            </div>
-          </div>
+            <div id="grid-recommended" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6 gap-4 sm:gap-5"></div>
+          </section>
+
         </div>
+
+        <!-- MAIN CATALOG CATEGORIES -->
+        <main class="space-y-12 sm:space-y-16">
+
+          <!-- Category 1: Trending Now -->
+          <section id="trending" class="space-y-5">
+            <div class="flex items-end justify-between gap-3 pb-3.5 border-b border-hairline">
+              <div class="space-y-1">
+                <span class="pm-mono-label text-accent">01 / Live Activity</span>
+                <h2 class="pm-section-title text-xl text-ink-primary">Trending This Week</h2>
+              </div>
+              <span class="pm-mono-label text-ink-muted hidden sm:inline">Top 06</span>
+            </div>
+            <div id="grid-trending" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6 gap-4 sm:gap-5">
+              <div class="col-span-full py-10 text-center text-ink-muted text-sm">Loading trending titles...</div>
+            </div>
+          </section>
+
+          <!-- Category 2: Top Airing Anime -->
+          <section id="airing" class="space-y-5">
+            <div class="flex items-end justify-between gap-3 pb-3.5 border-b border-hairline">
+              <div class="space-y-1">
+                <span class="pm-mono-label text-ink-muted">02 / Broadcasting</span>
+                <h2 class="pm-section-title text-xl text-ink-primary">Top Airing Shows</h2>
+              </div>
+              <span class="pm-mono-label text-ink-muted hidden sm:inline">Current Season</span>
+            </div>
+            <div id="grid-airing" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6 gap-4 sm:gap-5">
+              <div class="col-span-full py-10 text-center text-ink-muted text-sm">Loading airing shows...</div>
+            </div>
+          </section>
+
+          <!-- Category 3: Most Popular All-Time -->
+          <section id="popular" class="space-y-5">
+            <div class="flex items-end justify-between gap-3 pb-3.5 border-b border-hairline">
+              <div class="space-y-1">
+                <span class="pm-mono-label text-ink-muted">03 / All-Time</span>
+                <h2 class="pm-section-title text-xl text-ink-primary">Most Popular Series</h2>
+              </div>
+              <span class="pm-mono-label text-ink-muted hidden sm:inline">Highest Rated</span>
+            </div>
+            <div id="grid-popular" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6 gap-4 sm:gap-5">
+              <div class="col-span-full py-10 text-center text-ink-muted text-sm">Loading popular titles...</div>
+            </div>
+          </section>
+
+          <!-- Category 4: Top Anime Movies -->
+          <section id="movies" class="space-y-5">
+            <div class="flex items-end justify-between gap-3 pb-3.5 border-b border-hairline">
+              <div class="space-y-1">
+                <span class="pm-mono-label text-ink-muted">04 / Feature Films</span>
+                <h2 class="pm-section-title text-xl text-ink-primary">Anime Movies</h2>
+              </div>
+              <span class="pm-mono-label text-ink-muted hidden sm:inline">Full-Length</span>
+            </div>
+            <div id="grid-movies" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6 gap-4 sm:gap-5">
+              <div class="col-span-full py-10 text-center text-ink-muted text-sm">Loading movies...</div>
+            </div>
+          </section>
+
+          <!-- Category 5: Explore By Genre -->
+          <section id="genresSection" class="pm-panel p-5 sm:p-7 space-y-5">
+            <div class="flex items-end justify-between gap-3 pb-3.5 border-b border-hairline">
+              <div class="space-y-1">
+                <span class="pm-mono-label text-ink-muted">05 / Taxonomy</span>
+                <h3 class="pm-section-title text-lg text-ink-primary">Browse By Genre</h3>
+              </div>
+              <span class="text-xs text-ink-secondary hidden sm:inline">Filter catalog collections</span>
+            </div>
+
+            <div id="genresContainer" class="flex flex-wrap gap-2">
+              <!-- Dynamically populated genres -->
+            </div>
+
+            <!-- Genre results (filled when a genre is clicked) -->
+            <div id="genreResultsWrap" class="hidden space-y-4 pt-5 border-t border-hairline">
+              <h4 class="pm-mono-label text-accent flex items-center gap-2">
+                <i class="fa-solid fa-filter text-[10px]"></i>
+                <span id="genreResultsTitle">Genre</span>
+              </h4>
+              <div id="grid-genre" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6 gap-4 sm:gap-5"></div>
+            </div>
+          </section>
+
+        </main>
       </div>
 
-      <!-- Auto slide progress bar line -->
-      <div class="h-[2px] w-full bg-surface-2">
-        <div id="slideProgressBar" class="h-full bg-accent w-0 transition-all duration-100 ease-linear"></div>
-      </div>
+      <!-- Footer -->
+      <footer class="border-t border-hairline bg-canvas py-6 px-4 sm:px-6 lg:px-10 text-xs text-ink-muted mt-8">
+        <div class="max-w-[1440px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+          <div class="font-semibold tracking-display text-ink-secondary">WONDER<span class="text-accent">WATCH</span></div>
+          <p class="text-center sm:text-right">Store, organize, watch &amp; track your personal anime vault — local files, self-hosted servers &amp; official links.</p>
+        </div>
+      </footer>
+
     </div>
-  </section>
-
-  <!-- Catalog Command Search Strip -->
-  <section class="max-w-7xl mx-auto w-full px-3 sm:px-6 pt-6 sm:pt-8 pb-2">
-    <div class="relative pm-panel p-4 sm:p-5 space-y-3">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5">
-          <span class="pm-mono-label text-accent">Catalog Index</span>
-          <span class="text-ink-muted">/</span>
-          <span class="text-xs text-ink-secondary">Search AniList titles, romaji, franchise movies, and seasons</span>
-        </div>
-      </div>
-
-      <!-- Search Input -->
-      <div class="relative flex items-center">
-        <div class="absolute left-3.5 text-ink-muted pointer-events-none">
-          <i class="fa-solid fa-magnifying-glass text-sm"></i>
-        </div>
-
-        <input
-          type="text"
-          id="searchInput"
-          placeholder="Search anime by title, romaji, or genre..."
-          class="pm-input pl-10 pr-11 py-3 text-sm"
-          autocomplete="off"
-        >
-
-        <div class="absolute right-2.5 flex items-center">
-          <button
-            id="searchClearBtn"
-            type="button"
-            class="hidden w-7 h-7 rounded-tag bg-surface-3 text-ink-secondary hover:text-ink-primary items-center justify-center text-xs transition"
-            title="Clear search"
-          >
-            <i class="fa-solid fa-xmark"></i>
-          </button>
-        </div>
-      </div>
-
-      <!-- Quick Search Suggestions -->
-      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
-        <span class="pm-mono-label text-ink-muted mr-1 flex-shrink-0">Quick:</span>
-        <button onclick="playSoundCue('click'); triggerQuickSearch('Demon Slayer')" class="pm-tag hover:border-hairline-hover hover:text-ink-primary cursor-pointer transition whitespace-nowrap">Demon Slayer</button>
-        <button onclick="playSoundCue('click'); triggerQuickSearch('Attack on Titan')" class="pm-tag hover:border-hairline-hover hover:text-ink-primary cursor-pointer transition whitespace-nowrap">Attack on Titan</button>
-        <button onclick="playSoundCue('click'); triggerQuickSearch('Jujutsu Kaisen')" class="pm-tag hover:border-hairline-hover hover:text-ink-primary cursor-pointer transition whitespace-nowrap">Jujutsu Kaisen</button>
-        <button onclick="playSoundCue('click'); triggerQuickSearch('One Piece')" class="pm-tag hover:border-hairline-hover hover:text-ink-primary cursor-pointer transition whitespace-nowrap">One Piece</button>
-        <button onclick="playSoundCue('click'); triggerQuickSearch('Solo Leveling')" class="pm-tag hover:border-hairline-hover hover:text-ink-primary cursor-pointer transition whitespace-nowrap">Solo Leveling</button>
-      </div>
-
-      <!-- Live Search Results Dropdown -->
-      <div id="searchResults" class="pm-popover absolute left-0 right-0 mt-2 max-h-[60vh] sm:max-h-[480px] overflow-y-auto hidden z-50 divide-y divide-hairline"></div>
-    </div>
-  </section>
-
-  <!-- PERSONALIZED USER SECTIONS (CONTINUE WATCHING, WATCH LATER, FAVOURITES & RECOMMENDED) -->
-  <div class="max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 space-y-10">
-
-    <!-- Continue Watching with Timestamps -->
-    <section id="continueWatchingSection" class="hidden space-y-4">
-      <div class="flex items-end justify-between gap-3 pb-3 border-b border-hairline">
-        <div class="space-y-0.5">
-          <span class="pm-mono-label text-accent">Vault / Active</span>
-          <h2 class="pm-section-title text-lg sm:text-xl text-ink-primary">Continue Watching</h2>
-        </div>
-        <a href="library.html?tab=history" onclick="playSoundCue('nav')" class="pm-btn pm-btn-ghost py-1.5 px-2.5 text-xs flex-shrink-0" title="View all Continue Watching">
-          <span>View All <span id="continueCountBadge" class="font-mono text-ink-muted"></span></span>
-          <i class="fa-solid fa-arrow-right text-[10px]"></i>
-        </a>
-      </div>
-      <div id="grid-continue" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4"></div>
-    </section>
-
-    <!-- User Watch Later Section -->
-    <section id="watchLaterSection" class="hidden space-y-4">
-      <div class="flex items-end justify-between gap-3 pb-3 border-b border-hairline">
-        <div class="space-y-0.5">
-          <span class="pm-mono-label text-semantic-warning">Vault / Queue</span>
-          <h2 class="pm-section-title text-lg sm:text-xl text-ink-primary">Watch Later</h2>
-        </div>
-        <a href="library.html?tab=watchlater" onclick="playSoundCue('nav')" class="pm-btn pm-btn-ghost py-1.5 px-2.5 text-xs flex-shrink-0" title="View all Watch Later anime">
-          <span>View All <span id="watchLaterCountBadge" class="font-mono text-ink-muted"></span></span>
-          <i class="fa-solid fa-arrow-right text-[10px]"></i>
-        </a>
-      </div>
-      <div id="grid-watchlater" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4"></div>
-    </section>
-
-    <!-- User Favourites Section -->
-    <section id="favoritesSection" class="hidden space-y-4">
-      <div class="flex items-end justify-between gap-3 pb-3 border-b border-hairline">
-        <div class="space-y-0.5">
-          <span class="pm-mono-label text-semantic-danger">Vault / Saved</span>
-          <h2 class="pm-section-title text-lg sm:text-xl text-ink-primary">My Favourites</h2>
-        </div>
-        <a href="library.html?tab=favorites" onclick="playSoundCue('nav')" class="pm-btn pm-btn-ghost py-1.5 px-2.5 text-xs flex-shrink-0" title="View all Favourites">
-          <span>View All <span id="favoritesCountBadge" class="font-mono text-ink-muted"></span></span>
-          <i class="fa-solid fa-arrow-right text-[10px]"></i>
-        </a>
-      </div>
-      <div id="grid-favorites" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4"></div>
-    </section>
-
-    <!-- Recommended Anime Based on Watch History -->
-    <section id="recommendationsSection" class="hidden space-y-4">
-      <div class="flex items-end justify-between gap-3 pb-3 border-b border-hairline">
-        <div class="space-y-0.5">
-          <span class="pm-mono-label text-ink-muted">For You / Based on History</span>
-          <h2 class="pm-section-title text-lg sm:text-xl text-ink-primary">Recommended Titles</h2>
-        </div>
-      </div>
-      <div id="grid-recommended" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4"></div>
-    </section>
-
   </div>
-
-  <!-- MAIN CATALOG CATEGORIES -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 space-y-10 sm:space-y-12">
-
-    <!-- Category 1: Trending Now -->
-    <section id="trending" class="space-y-4">
-      <div class="flex items-end justify-between gap-3 pb-3 border-b border-hairline">
-        <div class="space-y-0.5">
-          <span class="pm-mono-label text-accent">01 / Live Activity</span>
-          <h2 class="pm-section-title text-lg sm:text-xl text-ink-primary">Trending This Week</h2>
-        </div>
-        <span class="pm-mono-label text-ink-muted hidden sm:inline">Top 06</span>
-      </div>
-      <div id="grid-trending" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4">
-        <div class="col-span-full py-10 text-center text-ink-muted text-sm">Loading trending titles...</div>
-      </div>
-    </section>
-
-    <!-- Category 2: Top Airing Anime -->
-    <section id="airing" class="space-y-4">
-      <div class="flex items-end justify-between gap-3 pb-3 border-b border-hairline">
-        <div class="space-y-0.5">
-          <span class="pm-mono-label text-ink-muted">02 / Broadcasting</span>
-          <h2 class="pm-section-title text-lg sm:text-xl text-ink-primary">Top Airing Shows</h2>
-        </div>
-        <span class="pm-mono-label text-ink-muted hidden sm:inline">Current Season</span>
-      </div>
-      <div id="grid-airing" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4">
-        <div class="col-span-full py-10 text-center text-ink-muted text-sm">Loading airing shows...</div>
-      </div>
-    </section>
-
-    <!-- Category 3: Most Popular All-Time -->
-    <section id="popular" class="space-y-4">
-      <div class="flex items-end justify-between gap-3 pb-3 border-b border-hairline">
-        <div class="space-y-0.5">
-          <span class="pm-mono-label text-ink-muted">03 / All-Time</span>
-          <h2 class="pm-section-title text-lg sm:text-xl text-ink-primary">Most Popular Series</h2>
-        </div>
-        <span class="pm-mono-label text-ink-muted hidden sm:inline">Highest Rated</span>
-      </div>
-      <div id="grid-popular" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4">
-        <div class="col-span-full py-10 text-center text-ink-muted text-sm">Loading popular titles...</div>
-      </div>
-    </section>
-
-    <!-- Category 4: Top Anime Movies -->
-    <section id="movies" class="space-y-4">
-      <div class="flex items-end justify-between gap-3 pb-3 border-b border-hairline">
-        <div class="space-y-0.5">
-          <span class="pm-mono-label text-ink-muted">04 / Feature Films</span>
-          <h2 class="pm-section-title text-lg sm:text-xl text-ink-primary">Anime Movies</h2>
-        </div>
-        <span class="pm-mono-label text-ink-muted hidden sm:inline">Full-Length</span>
-      </div>
-      <div id="grid-movies" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4">
-        <div class="col-span-full py-10 text-center text-ink-muted text-sm">Loading movies...</div>
-      </div>
-    </section>
-
-    <!-- Category 5: Explore By Genre -->
-    <section id="genresSection" class="pm-panel p-4 sm:p-6 space-y-4">
-      <div class="flex items-end justify-between gap-3 pb-3 border-b border-hairline">
-        <div class="space-y-0.5">
-          <span class="pm-mono-label text-ink-muted">05 / Taxonomy</span>
-          <h3 class="pm-section-title text-lg text-ink-primary">Browse By Genre</h3>
-        </div>
-        <span class="text-xs text-ink-secondary hidden sm:inline">Filter catalog collections</span>
-      </div>
-
-      <div id="genresContainer" class="flex flex-wrap gap-2">
-        <!-- Dynamically populated genres -->
-      </div>
-
-      <!-- Genre results (filled when a genre is clicked) -->
-      <div id="genreResultsWrap" class="hidden space-y-4 pt-4 border-t border-hairline">
-        <h4 class="pm-mono-label text-accent flex items-center gap-2">
-          <i class="fa-solid fa-filter text-[10px]"></i>
-          <span id="genreResultsTitle">Genre</span>
-        </h4>
-        <div id="grid-genre" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4"></div>
-      </div>
-    </section>
-
-  </main>
 
   <!-- Auth Modal (Log In / Sign Up / Google Auth) -->
   <div id="authModal" class="fixed inset-0 pm-scrim z-[60] hidden items-center justify-center p-3.5 sm:p-4 overflow-y-auto">
@@ -655,14 +684,6 @@
       </div>
     </div>
   </div>
-
-  <!-- Footer -->
-  <footer class="border-t border-hairline bg-canvas py-6 px-6 text-xs text-ink-muted mt-8">
-    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
-      <div class="font-semibold tracking-display text-ink-secondary">WONDER<span class="text-accent">WATCH</span></div>
-      <p class="text-center sm:text-right">Store, organize, watch &amp; track your personal anime vault — local files, self-hosted servers &amp; official links.</p>
-    </div>
-  </footer>
 
   <script>
     // ============================================================
@@ -1798,21 +1819,11 @@
     })();
 
     function toggleMobileNav(e) {
-      if (e) e.stopPropagation();
-      const drawer = document.getElementById('mobileNavDrawer');
-      const icon = document.getElementById('mobileMenuIcon');
-      if (!drawer) return;
-      const isOpen = drawer.classList.toggle('is-open');
-      if (icon) {
-        icon.classList.toggle('is-open', isOpen);
-      }
+      if (typeof toggleMobileSidebar === 'function') toggleMobileSidebar(e);
     }
 
     function closeMobileNav() {
-      const drawer = document.getElementById('mobileNavDrawer');
-      const icon = document.getElementById('mobileMenuIcon');
-      if (drawer) drawer.classList.remove('is-open');
-      if (icon) icon.classList.remove('is-open');
+      if (typeof closeMobileSidebar === 'function') closeMobileSidebar();
     }
 
     window.__wwHandleBack = function() {
@@ -1826,9 +1837,9 @@
         closeAuthModal();
         return true;
       }
-      const drawer = document.getElementById('mobileNavDrawer');
-      if (drawer && drawer.classList.contains('is-open')) {
-        closeMobileNav();
+      const sb = document.getElementById('appSidebar');
+      if (sb && sb.classList.contains('is-open')) {
+        closeMobileSidebar();
         return true;
       }
       const dropdown = document.getElementById('userDropdownMenu');
@@ -1847,10 +1858,20 @@
     function focusMainSearch() {
       const input = document.getElementById('searchInput');
       if (input) {
-        input.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        setTimeout(() => input.focus(), 300);
+        input.focus();
+        input.select();
       }
     }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const tag = document.activeElement?.tagName;
+        if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') {
+          e.preventDefault();
+          focusMainSearch();
+        }
+      }
+    });
 
     async function logoutUser() {
       try {
@@ -3000,6 +3021,20 @@
     loadAllCategories();
     setTimeout(() => loadSpotlightSix(), 220);
     setTimeout(() => loadGenres(), 450);
+
+    // Honor section hash links when navigating from subpages via sidebar (e.g. index.html#movies)
+    if (window.location.hash) {
+      const hashTarget = window.location.hash.slice(1);
+      if (['trending', 'airing', 'popular', 'movies', 'genresSection'].includes(hashTarget)) {
+        setTimeout(() => {
+          const el = document.getElementById(hashTarget);
+          if (el) {
+            el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            setActiveCategoryHighlight(hashTarget);
+          }
+        }, 320);
+      }
+    }
   </script>
 
   <!-- Join Watch Party Modal -->
