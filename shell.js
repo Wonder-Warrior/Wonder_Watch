@@ -1,24 +1,5 @@
-// WonderWatch — Collapsible Left Sidebar App Shell Controller
+// WonderWatch — Left Sidebar App Shell Controller (Compulsory Desktop Rail + Mobile Drawer)
 (function () {
-  var LS_KEY = 'ww_sidebar_collapsed';
-
-  // Apply persisted desktop rail state synchronously before first paint to prevent layout shift
-  try {
-    if (localStorage.getItem(LS_KEY) === '1') {
-      document.documentElement.setAttribute('data-sidebar', 'collapsed');
-    } else {
-      document.documentElement.setAttribute('data-sidebar', 'expanded');
-    }
-  } catch (_) {}
-
-  function toggleAppSidebar() {
-    if (typeof window.playSoundCue === 'function') window.playSoundCue('click');
-    var collapsed = document.documentElement.getAttribute('data-sidebar') === 'collapsed';
-    var next = collapsed ? 'expanded' : 'collapsed';
-    document.documentElement.setAttribute('data-sidebar', next);
-    try { localStorage.setItem(LS_KEY, next === 'collapsed' ? '1' : '0'); } catch (_) {}
-  }
-
   function openMobileSidebar() {
     var sb = document.getElementById('appSidebar');
     var scrim = document.getElementById('appSidebarScrim');
@@ -67,7 +48,6 @@
     }
   });
 
-  window.toggleAppSidebar = toggleAppSidebar;
   window.openMobileSidebar = openMobileSidebar;
   window.closeMobileSidebar = closeMobileSidebar;
   window.toggleMobileSidebar = toggleMobileSidebar;

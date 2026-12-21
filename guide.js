@@ -61,9 +61,9 @@
             <div class="p-4 flex items-start gap-4">
               <span class="pm-mono-label text-accent pt-0.5 flex-shrink-0">01</span>
               <div class="space-y-1 min-w-0">
-                <h4 class="text-sm font-medium text-ink-primary">Local Episode Vault</h4>
+                <h4 class="text-sm font-medium text-ink-primary">Local Episode Library</h4>
                 <p class="text-xs text-ink-secondary leading-body">
-                  Select <strong class="text-ink-primary font-medium">Local File</strong> (or drop an <code class="font-mono text-accent">.mp4</code>, <code class="font-mono text-accent">.webm</code>, or <code class="font-mono text-accent">.mkv</code> onto the player). The file handle persists in your browser vault per episode so you never have to re-select it.
+                  Select <strong class="text-ink-primary font-medium">Local File</strong> (or drop an <code class="font-mono text-accent">.mp4</code>, <code class="font-mono text-accent">.webm</code>, or <code class="font-mono text-accent">.mkv</code> onto the player). The file handle persists in your local library per episode so you never have to re-select it.
                 </p>
               </div>
             </div>

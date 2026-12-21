@@ -7,7 +7,7 @@
   <link rel="apple-touch-icon" href="./logo.png">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>WonderWatch | Store, Organize, Watch &amp; Track Your Anime Vault</title>
+  <title>WonderWatch | Store, Organize, Watch &amp; Track Your Local Anime Library</title>
   <!-- Google Fonts: Instrument Sans & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -55,9 +55,6 @@
           <img src="./logo.png" alt="WonderWatch" class="w-7 h-7 rounded-control flex-shrink-0 object-contain">
           <span class="pm-sb-brand-text text-[15px] font-semibold tracking-display text-ink-primary truncate">WONDER<span class="text-accent">WATCH</span></span>
         </a>
-        <button type="button" onclick="toggleAppSidebar()" class="hidden lg:inline-flex pm-btn pm-btn-ghost w-7 h-7 p-0 text-ink-muted hover:text-ink-primary flex-shrink-0" title="Collapse or expand sidebar" aria-label="Toggle sidebar">
-          <i class="fa-solid fa-angles-left text-[11px] pm-sb-collapse-icon transition-transform duration-150"></i>
-        </button>
         <button type="button" onclick="closeMobileSidebar()" class="lg:hidden pm-btn pm-btn-ghost w-7 h-7 p-0 text-ink-muted hover:text-ink-primary flex-shrink-0" aria-label="Close navigation">
           <i class="fa-solid fa-xmark text-xs"></i>
         </button>
@@ -86,8 +83,8 @@
           <span class="pm-sb-label">Genres</span>
         </button>
 
-        <div class="pm-sb-group-title">Vault</div>
-        <a href="library.html?tab=history" onclick="playSoundCue('nav')" class="pm-sb-item" title="My Vault Library">
+        <div class="pm-sb-group-title">Library</div>
+        <a href="library.html?tab=history" onclick="playSoundCue('nav')" class="pm-sb-item" title="My Library">
           <i class="fa-solid fa-layer-group"></i>
           <span class="pm-sb-label">My Library</span>
         </a>
@@ -103,16 +100,12 @@
           <i class="fa-solid fa-heart"></i>
           <span class="pm-sb-label">Favourites</span>
         </button>
+
+        <div class="pm-sb-group-title">System</div>
         <button type="button" onclick="playSoundCue('click'); closeMobileSidebar(); if(window.WWFolderScanner) window.WWFolderScanner.open({ onImported: () => { if(typeof renderWatchLaterSection==='function') renderWatchLaterSection(); } });" class="pm-sb-item" title="Import Local Folder">
           <i class="fa-solid fa-folder-tree"></i>
           <span class="pm-sb-label">Import Folder</span>
         </button>
-        <button type="button" onclick="playSoundCue('click'); closeMobileSidebar(); openHomePartyModal();" class="pm-sb-item" title="Watch Together">
-          <i class="fa-solid fa-users"></i>
-          <span class="pm-sb-label">Watch Together</span>
-        </button>
-
-        <div class="pm-sb-group-title">System</div>
         <a href="settings.html" onclick="playSoundCue('nav')" class="pm-sb-item" title="Settings">
           <i class="fa-solid fa-gear"></i>
           <span class="pm-sb-label">Settings</span>
@@ -126,13 +119,6 @@
           <span class="pm-sb-label">Guide</span>
         </button>
       </nav>
-
-      <div class="pm-sb-footer">
-        <div class="pm-sb-meta px-2 py-1 flex items-center justify-between text-[10px] font-mono uppercase tracking-micro text-ink-muted">
-          <span>Client-Side Vault</span>
-          <span class="pm-status-dot"></span>
-        </div>
-      </div>
     </aside>
 
     <!-- Main Workspace Shell -->
@@ -179,11 +165,11 @@
             <div id="searchResults" class="pm-popover absolute left-0 right-0 mt-2 max-h-[65vh] sm:max-h-[480px] overflow-y-auto hidden z-50 divide-y divide-hairline"></div>
           </div>
 
-          <!-- Right: Quick Actions & Account -->
+          <!-- Right: Watch Together & Account -->
           <div class="flex items-center gap-2 flex-shrink-0">
-            <button type="button" onclick="playSoundCue('click'); openHomePartyModal();" class="hidden md:inline-flex pm-btn pm-btn-secondary h-9 px-3 text-xs" title="Join or Start Watch Party">
+            <button type="button" onclick="playSoundCue('click'); openHomePartyModal();" class="pm-btn pm-btn-secondary h-8 sm:h-9 px-2.5 sm:px-3 text-xs" title="Watch Together">
               <i class="fa-solid fa-users text-accent text-[11px]"></i>
-              <span>Watch Party</span>
+              <span class="hidden sm:inline">Watch Together</span>
             </button>
 
         <!-- Account Menu -->
@@ -206,29 +192,7 @@
                 <span id="authSyncLabel" class="flex items-center gap-1"><i class="fa-solid fa-hard-drive text-[9px]"></i> Local Only</span>
               </p>
             </div>
-            <div class="py-1">
-              <button type="button" onclick="goToSection('continueWatchingSection', 'No watch history yet. Start watching something!')" class="w-full text-left px-3.5 py-2 text-xs font-medium text-ink-secondary hover:text-ink-primary hover:bg-surface-2 transition flex items-center gap-2.5">
-                <i class="fa-solid fa-clock-rotate-left text-ink-muted text-[11px] w-3.5"></i> Watch History
-              </button>
-              <button type="button" onclick="goToSection('watchLaterSection', 'No anime in Watch Later yet. Tap the bookmark on an anime to save it.')" class="w-full text-left px-3.5 py-2 text-xs font-medium text-ink-secondary hover:text-ink-primary hover:bg-surface-2 transition flex items-center gap-2.5">
-                <i class="fa-solid fa-bookmark text-semantic-warning text-[11px] w-3.5"></i> Watch Later
-              </button>
-              <button type="button" onclick="goToSection('favoritesSection', 'No favourites yet. Tap the heart on an anime to save it.')" class="w-full text-left px-3.5 py-2 text-xs font-medium text-ink-secondary hover:text-ink-primary hover:bg-surface-2 transition flex items-center gap-2.5">
-                <i class="fa-solid fa-heart text-semantic-danger text-[11px] w-3.5"></i> My Favourites
-              </button>
-              <button id="homeDropdownPartyBtn" type="button" onclick="playSoundCue('click'); document.getElementById('userDropdownMenu').classList.add('hidden'); openHomePartyModal();" class="flex w-full text-left px-3.5 py-2 text-xs font-medium text-accent hover:bg-surface-2 transition items-center gap-2.5">
-                <i class="fa-solid fa-users text-accent text-[11px] w-3.5"></i> Watch Together
-              </button>
-              <button type="button" onclick="playSoundCue('click'); document.getElementById('userDropdownMenu').classList.add('hidden'); if(window.WWFolderScanner) window.WWFolderScanner.open({ onImported: () => { if(typeof renderWatchLaterSection==='function') renderWatchLaterSection(); } });" class="w-full text-left px-3.5 py-2 text-xs font-medium text-ink-secondary hover:text-ink-primary hover:bg-surface-2 transition flex items-center gap-2.5">
-                <i class="fa-solid fa-folder-tree text-accent text-[11px] w-3.5"></i> Import Folder
-              </button>
-              <button type="button" onclick="playSoundCue('click'); document.getElementById('userDropdownMenu').classList.add('hidden'); if(window.WWGuide) window.WWGuide.open('watch');" class="w-full text-left px-3.5 py-2 text-xs font-medium text-ink-secondary hover:text-ink-primary hover:bg-surface-2 transition flex items-center gap-2.5">
-                <i class="fa-solid fa-circle-question text-ink-muted text-[11px] w-3.5"></i> Guide
-              </button>
-              <a href="settings.html" onclick="playSoundCue('nav')" class="w-full text-left px-3.5 py-2 text-xs font-medium text-ink-secondary hover:text-ink-primary hover:bg-surface-2 transition flex items-center gap-2.5">
-                <i class="fa-solid fa-gear text-ink-muted text-[11px] w-3.5"></i> Settings
-              </a>
-            </div>
+            <!-- Account Actions Only -->
             <div class="py-1">
               <button id="dropdownSignInBtn" type="button" onclick="playSoundCue('click'); document.getElementById('userDropdownMenu').classList.add('hidden'); openAuthModal('login');" class="w-full text-left px-3.5 py-2 text-xs font-semibold text-accent hover:bg-surface-2 transition flex items-center gap-2.5">
                 <i class="fa-solid fa-right-to-bracket text-[11px] w-3.5"></i> Sign In
@@ -247,88 +211,84 @@
       <!-- Spacious Editorial Content Canvas -->
       <div class="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-6 sm:py-8 lg:py-10 space-y-12 sm:space-y-14">
 
-        <!-- Editorial Split Spotlight Section -->
+        <!-- Panoramic Editorial Spotlight Section -->
         <section id="heroSection" class="relative w-full ww-fade-in">
           <div id="heroCard" class="pm-panel relative overflow-hidden">
-            <div class="grid grid-cols-1 lg:grid-cols-12">
 
-              <!-- Artwork Frame (Top on Mobile, Right 6 Cols on Desktop) -->
-              <div class="lg:col-span-6 lg:order-2 relative min-h-[210px] sm:min-h-[280px] lg:min-h-[420px] bg-canvas border-b lg:border-b-0 lg:border-l border-hairline overflow-hidden">
-                <div id="heroBannerBg" class="absolute inset-0 bg-cover bg-center transition-opacity duration-150"></div>
+            <!-- Full-Width Panoramic Artwork Banner (preserves wide AniList banner proportions) -->
+            <div class="relative w-full aspect-[16/6] sm:aspect-[21/6] lg:aspect-[24/6] max-h-[290px] bg-canvas border-b border-hairline overflow-hidden">
+              <div id="heroBannerBg" class="absolute inset-0 bg-cover bg-center transition-opacity duration-150"></div>
+            </div>
+
+            <!-- Editorial Details & Controls Bar -->
+            <div class="p-5 sm:p-7 lg:p-8 space-y-5">
+              <!-- Top Control Bar -->
+              <div class="flex items-center justify-between gap-3 pb-4 border-b border-hairline">
+                <span class="pm-tag pm-tag-accent">
+                  <span class="pm-status-dot"></span>
+                  <span id="heroRankTag">#01 SPOTLIGHT</span>
+                </span>
+                <div class="flex items-center gap-1.5">
+                  <span id="spotlightCount" class="pm-tag mr-1">1 / 6</span>
+                  <button onclick="playSoundCue('click'); prevSpotlight(); resetAutoSlide();" class="pm-btn pm-btn-secondary w-8 h-8 p-0 text-xs" title="Previous Spotlight" aria-label="Previous Spotlight">
+                    <i class="fa-solid fa-chevron-left text-[10px]"></i>
+                  </button>
+                  <button onclick="playSoundCue('click'); nextSpotlight(); resetAutoSlide();" class="pm-btn pm-btn-secondary w-8 h-8 p-0 text-xs" title="Next Spotlight" aria-label="Next Spotlight">
+                    <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                  </button>
+                </div>
               </div>
 
-              <!-- Editorial Details Pane (Left 6 Cols on Desktop) -->
-              <div class="lg:col-span-6 lg:order-1 p-6 sm:p-9 lg:p-11 flex flex-col justify-between gap-7">
-                <!-- Top Control Bar -->
-                <div class="flex items-center justify-between gap-3 pb-4 border-b border-hairline">
-                  <span class="pm-tag pm-tag-accent">
-                    <span class="pm-status-dot"></span>
-                    <span id="heroRankTag">#01 SPOTLIGHT</span>
-                  </span>
-                  <div class="flex items-center gap-1.5">
-                    <span id="spotlightCount" class="pm-tag mr-1">1 / 6</span>
-                    <button onclick="playSoundCue('click'); prevSpotlight(); resetAutoSlide();" class="pm-btn pm-btn-secondary w-8 h-8 p-0 text-xs" title="Previous Spotlight" aria-label="Previous Spotlight">
-                      <i class="fa-solid fa-chevron-left text-[10px]"></i>
-                    </button>
-                    <button onclick="playSoundCue('click'); nextSpotlight(); resetAutoSlide();" class="pm-btn pm-btn-secondary w-8 h-8 p-0 text-xs" title="Next Spotlight" aria-label="Next Spotlight">
-                      <i class="fa-solid fa-chevron-right text-[10px]"></i>
-                    </button>
+              <!-- Hero Details Content -->
+              <div id="heroContent" class="hidden flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+                <div class="space-y-3 flex-1 min-w-0 max-w-3xl">
+                  <h1 id="heroTitle" class="pm-display text-2xl sm:text-3xl lg:text-[2.15rem] text-ink-primary line-clamp-1">
+                    Loading Spotlight...
+                  </h1>
+                  <div id="heroMeta" class="flex flex-wrap items-center gap-2 text-xs text-ink-secondary">
+                    <span class="pm-tag text-ink-primary" id="heroFormat">TV</span>
+                    <span class="font-mono text-[11px] uppercase tracking-micro text-ink-secondary tabular-nums" id="heroEpisodes">24 Episodes</span>
+                    <span class="text-ink-muted">/</span>
+                    <span class="font-mono text-[11px] text-accent font-medium tabular-nums flex items-center gap-1" id="heroScore"><i class="fa-solid fa-star text-[10px]"></i> 8.9</span>
+                    <span class="text-ink-muted">/</span>
+                    <span class="text-xs text-ink-secondary line-clamp-1" id="heroGenres">Action, Fantasy</span>
                   </div>
-                </div>
-
-                <!-- Hero Details Content -->
-                <div id="heroContent" class="space-y-5 hidden">
-                  <div class="space-y-3">
-                    <h1 id="heroTitle" class="pm-display text-2xl sm:text-4xl lg:text-[2.35rem] text-ink-primary line-clamp-2">
-                      Loading Spotlight...
-                    </h1>
-                    <div id="heroMeta" class="flex flex-wrap items-center gap-2 text-xs text-ink-secondary">
-                      <span class="pm-tag text-ink-primary" id="heroFormat">TV</span>
-                      <span class="font-mono text-[11px] uppercase tracking-micro text-ink-secondary tabular-nums" id="heroEpisodes">24 Episodes</span>
-                      <span class="text-ink-muted">/</span>
-                      <span class="font-mono text-[11px] text-accent font-medium tabular-nums flex items-center gap-1" id="heroScore"><i class="fa-solid fa-star text-[10px]"></i> 8.9</span>
-                      <span class="text-ink-muted">/</span>
-                      <span class="text-xs text-ink-secondary line-clamp-1" id="heroGenres">Action, Fantasy</span>
-                    </div>
-                  </div>
-
-                  <p id="heroDescription" class="text-sm sm:text-[15px] text-ink-secondary line-clamp-3 leading-body max-w-xl">
+                  <p id="heroDescription" class="text-sm text-ink-secondary line-clamp-2 leading-body">
                     Loading description...
                   </p>
-
-                  <div class="pt-1 flex items-center gap-2.5">
-                    <a id="heroWatchBtn" href="#" onclick="playSoundCue('watch')" class="pm-btn pm-btn-primary py-2.5 px-5 text-sm">
-                      <i class="fa-solid fa-play text-xs"></i> Open Player
-                    </a>
-                    <button id="heroWatchLaterBtn" onclick="toggleSpotlightWatchLater()" class="pm-btn pm-btn-secondary w-10 h-10 p-0 text-ink-secondary hover:text-semantic-warning" title="Save to Watch Later">
-                      <i class="fa-regular fa-bookmark text-sm" id="heroWatchLaterIcon"></i>
-                    </button>
-                    <button id="heroFavBtn" onclick="toggleSpotlightFavorite()" class="pm-btn pm-btn-secondary w-10 h-10 p-0 text-ink-secondary hover:text-semantic-danger" title="Save to Favourites">
-                      <i class="fa-regular fa-heart text-sm" id="heroFavIcon"></i>
-                    </button>
-                  </div>
                 </div>
 
-                <!-- Hero Skeleton -->
-                <div id="heroSkeleton" class="space-y-4">
-                  <div class="space-y-2.5">
-                    <div class="w-4/5 h-9 pm-skeleton"></div>
-                    <div class="w-1/2 h-9 pm-skeleton"></div>
-                  </div>
+                <div class="flex items-center gap-2.5 flex-shrink-0">
+                  <a id="heroWatchBtn" href="#" onclick="playSoundCue('watch')" class="pm-btn pm-btn-primary py-2.5 px-5 text-sm">
+                    <i class="fa-solid fa-play text-xs"></i> Open Player
+                  </a>
+                  <button id="heroWatchLaterBtn" onclick="toggleSpotlightWatchLater()" class="pm-btn pm-btn-secondary w-10 h-10 p-0 text-ink-secondary hover:text-semantic-warning" title="Save to Watch Later">
+                    <i class="fa-regular fa-bookmark text-sm" id="heroWatchLaterIcon"></i>
+                  </button>
+                  <button id="heroFavBtn" onclick="toggleSpotlightFavorite()" class="pm-btn pm-btn-secondary w-10 h-10 p-0 text-ink-secondary hover:text-semantic-danger" title="Save to Favourites">
+                    <i class="fa-regular fa-heart text-sm" id="heroFavIcon"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Hero Skeleton -->
+              <div id="heroSkeleton" class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+                <div class="space-y-3 flex-1 max-w-3xl">
+                  <div class="w-2/3 h-8 pm-skeleton"></div>
                   <div class="flex items-center gap-2">
                     <div class="w-12 h-5 pm-skeleton"></div>
                     <div class="w-24 h-5 pm-skeleton"></div>
                     <div class="w-16 h-5 pm-skeleton"></div>
                   </div>
-                  <div class="space-y-2 max-w-xl">
-                    <div class="w-full h-4 pm-skeleton"></div>
-                    <div class="w-5/6 h-4 pm-skeleton"></div>
+                  <div class="space-y-2">
+                    <div class="w-full h-3.5 pm-skeleton"></div>
+                    <div class="w-5/6 h-3.5 pm-skeleton"></div>
                   </div>
-                  <div class="pt-1 flex items-center gap-2.5">
-                    <div class="w-36 h-10 pm-skeleton"></div>
-                    <div class="w-10 h-10 pm-skeleton"></div>
-                    <div class="w-10 h-10 pm-skeleton"></div>
-                  </div>
+                </div>
+                <div class="flex items-center gap-2.5 flex-shrink-0">
+                  <div class="w-36 h-10 pm-skeleton"></div>
+                  <div class="w-10 h-10 pm-skeleton"></div>
+                  <div class="w-10 h-10 pm-skeleton"></div>
                 </div>
               </div>
             </div>
@@ -357,7 +317,7 @@
           <section id="continueWatchingSection" class="hidden space-y-5">
             <div class="flex items-end justify-between gap-3 pb-3.5 border-b border-hairline">
               <div class="space-y-1">
-                <span class="pm-mono-label text-accent">Vault / Active</span>
+                <span class="pm-mono-label text-accent">Library / Active</span>
                 <h2 class="pm-section-title text-xl text-ink-primary">Continue Watching</h2>
               </div>
               <a href="library.html?tab=history" onclick="playSoundCue('nav')" class="pm-btn pm-btn-ghost py-1.5 px-2.5 text-xs flex-shrink-0" title="View all Continue Watching">
@@ -372,7 +332,7 @@
           <section id="watchLaterSection" class="hidden space-y-5">
             <div class="flex items-end justify-between gap-3 pb-3.5 border-b border-hairline">
               <div class="space-y-1">
-                <span class="pm-mono-label text-semantic-warning">Vault / Queue</span>
+                <span class="pm-mono-label text-semantic-warning">Library / Queue</span>
                 <h2 class="pm-section-title text-xl text-ink-primary">Watch Later</h2>
               </div>
               <a href="library.html?tab=watchlater" onclick="playSoundCue('nav')" class="pm-btn pm-btn-ghost py-1.5 px-2.5 text-xs flex-shrink-0" title="View all Watch Later anime">
@@ -387,7 +347,7 @@
           <section id="favoritesSection" class="hidden space-y-5">
             <div class="flex items-end justify-between gap-3 pb-3.5 border-b border-hairline">
               <div class="space-y-1">
-                <span class="pm-mono-label text-semantic-danger">Vault / Saved</span>
+                <span class="pm-mono-label text-semantic-danger">Library / Saved</span>
                 <h2 class="pm-section-title text-xl text-ink-primary">My Favourites</h2>
               </div>
               <a href="library.html?tab=favorites" onclick="playSoundCue('nav')" class="pm-btn pm-btn-ghost py-1.5 px-2.5 text-xs flex-shrink-0" title="View all Favourites">
@@ -501,7 +461,7 @@
       <footer class="border-t border-hairline bg-canvas py-6 px-4 sm:px-6 lg:px-10 text-xs text-ink-muted mt-8">
         <div class="max-w-[1440px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
           <div class="font-semibold tracking-display text-ink-secondary">WONDER<span class="text-accent">WATCH</span></div>
-          <p class="text-center sm:text-right">Store, organize, watch &amp; track your personal anime vault — local files, self-hosted servers &amp; official links.</p>
+          <p class="text-center sm:text-right">Store, organize, watch &amp; track your personal anime library — local files, self-hosted servers &amp; official links.</p>
         </div>
       </footer>
 

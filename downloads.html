@@ -7,7 +7,7 @@
   <link rel="apple-touch-icon" href="./logo.png">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>WonderWatch | Personal Anime Vault &amp; Cinema Apps</title>
+  <title>WonderWatch | Local Anime Library &amp; Cinema Apps</title>
   <!-- Google Fonts: Instrument Sans & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -41,9 +41,6 @@
           <img src="./logo.png" alt="WonderWatch" class="w-7 h-7 rounded-control flex-shrink-0 object-contain">
           <span class="pm-sb-brand-text text-[15px] font-semibold tracking-display text-ink-primary truncate">WONDER<span class="text-accent">WATCH</span></span>
         </a>
-        <button type="button" onclick="toggleAppSidebar()" class="hidden lg:inline-flex pm-btn pm-btn-ghost w-7 h-7 p-0 text-ink-muted hover:text-ink-primary flex-shrink-0" title="Collapse or expand sidebar" aria-label="Toggle sidebar">
-          <i class="fa-solid fa-angles-left text-[11px] pm-sb-collapse-icon transition-transform duration-150"></i>
-        </button>
         <button type="button" onclick="closeMobileSidebar()" class="lg:hidden pm-btn pm-btn-ghost w-7 h-7 p-0 text-ink-muted hover:text-ink-primary flex-shrink-0" aria-label="Close navigation">
           <i class="fa-solid fa-xmark text-xs"></i>
         </button>
@@ -72,7 +69,7 @@
           <span class="pm-sb-label">Genres</span>
         </a>
 
-        <div class="pm-sb-group-title">Vault</div>
+        <div class="pm-sb-group-title">Library</div>
         <a href="library.html?tab=history" onclick="playSoundCue('nav')" class="pm-sb-item" title="My Library">
           <i class="fa-solid fa-layer-group"></i>
           <span class="pm-sb-label">My Library</span>
@@ -92,13 +89,6 @@
           <span class="pm-sb-label">Guide</span>
         </button>
       </nav>
-
-      <div class="pm-sb-footer">
-        <div class="pm-sb-meta px-2 py-1 flex items-center justify-between text-[10px] font-mono uppercase tracking-micro text-ink-muted">
-          <span>Native Clients</span>
-          <span class="pm-status-dot"></span>
-        </div>
-      </div>
     </aside>
 
     <!-- Main Workspace Shell -->
@@ -145,7 +135,7 @@
           Native Companion Clients
         </h1>
         <p class="text-sm sm:text-[15px] text-ink-secondary leading-body">
-          Dedicated Windows x64 and Android shells for your local anime vault, personal media servers, Anime4K hardware upscaling, and Discord Rich Presence.
+          Dedicated Windows x64 and Android shells for your local anime library, personal media servers, Anime4K hardware upscaling, and Discord Rich Presence.
         </p>
       </div>
       <div class="flex flex-wrap items-center gap-2 flex-shrink-0">
@@ -191,7 +181,7 @@
                 <span class="text-sm font-medium text-ink-primary">Android Companion</span>
                 <span class="pm-tag">APK · Universal</span>
               </div>
-              <p class="text-xs text-ink-secondary">Fullscreen mobile playback, built-in content shield, local episode vault, and watchlist sync.</p>
+              <p class="text-xs text-ink-secondary">Fullscreen mobile playback, built-in content shield, local episode library, and watchlist sync.</p>
             </div>
             <a href="./androidclient/WonderWatch-Android.apk" download="WonderWatch-Android.apk" onclick="handleDownload('android', 'apk')" class="pm-btn pm-btn-secondary py-2.5 px-4 flex-shrink-0">
               <i class="fa-solid fa-download text-xs text-accent"></i>
@@ -276,7 +266,7 @@
   <footer class="border-t border-hairline bg-canvas py-6 px-4 sm:px-6 lg:px-10 text-xs text-ink-muted mt-auto">
     <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
       <div class="font-semibold tracking-display text-ink-secondary">WONDER<span class="text-accent">WATCH</span></div>
-      <p class="text-center sm:text-right">Store, organize, watch &amp; track your personal anime vault — local files, self-hosted servers &amp; official links.</p>
+      <p class="text-center sm:text-right">Store, organize, watch &amp; track your local anime library — local files, self-hosted servers &amp; official links.</p>
     </div>
   </footer>
     </div>

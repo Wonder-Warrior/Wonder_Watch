@@ -942,41 +942,6 @@ body.ww-mask-open {
   .pm-main-shell {
     margin-left: var(--pm-sidebar-w);
   }
-
-  html[data-sidebar="collapsed"] .pm-sidebar {
-    width: var(--pm-sidebar-collapsed-w);
-  }
-
-  html[data-sidebar="collapsed"] .pm-main-shell {
-    margin-left: var(--pm-sidebar-collapsed-w);
-  }
-
-  html[data-sidebar="collapsed"] .pm-sb-label,
-  html[data-sidebar="collapsed"] .pm-sb-brand-text,
-  html[data-sidebar="collapsed"] .pm-sb-group-title,
-  html[data-sidebar="collapsed"] .pm-sb-meta {
-    display: none !important;
-  }
-
-  html[data-sidebar="collapsed"] .pm-sb-header {
-    justify-content: center;
-    padding-left: 0;
-    padding-right: 0;
-  }
-
-  html[data-sidebar="collapsed"] .pm-sb-brand {
-    display: none;
-  }
-
-  html[data-sidebar="collapsed"] .pm-sb-item {
-    justify-content: center;
-    padding-left: 0;
-    padding-right: 0;
-  }
-
-  html[data-sidebar="collapsed"] .pm-sb-collapse-icon {
-    transform: rotate(180deg);
-  }
 }
 
 .pm-sb-header {

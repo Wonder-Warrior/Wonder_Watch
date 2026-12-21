@@ -415,7 +415,7 @@
       <div class="ww-modal-card pm-modal relative w-full max-w-2xl p-5 sm:p-6 space-y-5 max-h-[90dvh] flex flex-col">
         <div class="flex items-start justify-between gap-4 pb-4 border-b border-hairline flex-shrink-0">
           <div class="space-y-1">
-            <span class="pm-mono-label text-accent">Local Vault / Importer</span>
+            <span class="pm-mono-label text-accent">Local Library / Importer</span>
             <h3 class="pm-display text-lg sm:text-xl text-ink-primary">Import Anime Folder</h3>
             <p class="text-xs text-ink-secondary">Detect series, seasons, episodes, and matching sidecar subtitles locally.</p>
           </div>
@@ -464,7 +464,7 @@
           <div class="flex items-center justify-end gap-2 pt-3 border-t border-hairline flex-shrink-0">
             <button type="button" id="wwFolderCancelBtn" class="pm-btn pm-btn-secondary">Cancel</button>
             <button type="button" id="wwFolderImportBtn" class="pm-btn pm-btn-primary">
-              <i class="fa-solid fa-hard-drive text-xs"></i> Import to Local Vault
+              <i class="fa-solid fa-hard-drive text-xs"></i> Import to Local Library
             </button>
           </div>
         </div>
@@ -646,7 +646,7 @@
 
       for (const f of g.files) {
         doneCount++;
-        setProgress((doneCount / totalFiles) * 100, `Importing to Local Vault (${doneCount} / ${totalFiles})`, `${displayTitle} — Episode ${f.episode}`);
+        setProgress((doneCount / totalFiles) * 100, `Importing to Local Library (${doneCount} / ${totalFiles})`, `${displayTitle} — Episode ${f.episode}`);
 
         let subVtt = null;
         let subName = f.subtitleName || '';
@@ -703,7 +703,7 @@
     const doneSub = document.getElementById('wwFolderDoneSub');
     const doneLinks = document.getElementById('wwFolderDoneLinks');
     if (doneTitle) doneTitle.innerText = `Imported ${totalSaved} ${totalSaved === 1 ? 'Episode' : 'Episodes'}`;
-    if (doneSub) doneSub.innerText = `${importedSummary.length} ${importedSummary.length === 1 ? 'series' : 'series'} matched and saved to your Local Vault.`;
+    if (doneSub) doneSub.innerText = `${importedSummary.length} ${importedSummary.length === 1 ? 'series' : 'series'} matched and saved to your Local Library.`;
     if (doneLinks) {
       doneLinks.innerHTML = importedSummary.map(item => {
         const href = `watch.html?id=${encodeURIComponent(item.id)}&malId=${encodeURIComponent(item.malId)}&title=${encodeURIComponent(item.title)}&eps=${encodeURIComponent(item.episodes)}&ep=${encodeURIComponent(item.firstEp)}`;
@@ -713,7 +713,7 @@
               ${item.cover ? `<img src="${esc(item.cover)}" class="w-8 h-11 rounded-tag object-cover flex-shrink-0 border border-hairline" alt="">` : ''}
               <div class="min-w-0">
                 <div class="text-xs font-medium text-ink-primary truncate">${esc(item.title)}</div>
-                <div class="pm-mono-label text-accent mt-0.5">${item.count} ${item.count === 1 ? 'episode' : 'episodes'} vaulted</div>
+                <div class="pm-mono-label text-accent mt-0.5">${item.count} ${item.count === 1 ? 'episode' : 'episodes'} saved</div>
               </div>
             </div>
             <span class="pm-tag pm-tag-accent flex-shrink-0">Watch</span>

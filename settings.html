@@ -7,7 +7,7 @@
   <link rel="apple-touch-icon" href="./logo.png">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Settings | WonderWatch Anime Vault</title>
+  <title>Settings | WonderWatch</title>
   <!-- Google Fonts: Instrument Sans & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -43,9 +43,6 @@
           <img src="./logo.png" alt="WonderWatch" class="w-7 h-7 rounded-control flex-shrink-0 object-contain">
           <span class="pm-sb-brand-text text-[15px] font-semibold tracking-display text-ink-primary truncate">WONDER<span class="text-accent">WATCH</span></span>
         </a>
-        <button type="button" onclick="toggleAppSidebar()" class="hidden lg:inline-flex pm-btn pm-btn-ghost w-7 h-7 p-0 text-ink-muted hover:text-ink-primary flex-shrink-0" title="Collapse or expand sidebar" aria-label="Toggle sidebar">
-          <i class="fa-solid fa-angles-left text-[11px] pm-sb-collapse-icon transition-transform duration-150"></i>
-        </button>
         <button type="button" onclick="closeMobileSidebar()" class="lg:hidden pm-btn pm-btn-ghost w-7 h-7 p-0 text-ink-muted hover:text-ink-primary flex-shrink-0" aria-label="Close navigation">
           <i class="fa-solid fa-xmark text-xs"></i>
         </button>
@@ -74,17 +71,17 @@
           <span class="pm-sb-label">Genres</span>
         </a>
 
-        <div class="pm-sb-group-title">Vault</div>
+        <div class="pm-sb-group-title">Library</div>
         <a href="library.html?tab=history" onclick="playSoundCue('nav')" class="pm-sb-item" title="My Library">
           <i class="fa-solid fa-layer-group"></i>
           <span class="pm-sb-label">My Library</span>
         </a>
+
+        <div class="pm-sb-group-title">System</div>
         <button type="button" onclick="playSoundCue('click'); closeMobileSidebar(); if(window.WWFolderScanner) window.WWFolderScanner.open();" class="pm-sb-item" title="Import Local Folder">
           <i class="fa-solid fa-folder-tree"></i>
           <span class="pm-sb-label">Import Folder</span>
         </button>
-
-        <div class="pm-sb-group-title">System</div>
         <a href="settings.html" onclick="playSoundCue('nav')" class="pm-sb-item is-active" aria-current="page" title="Settings">
           <i class="fa-solid fa-gear"></i>
           <span class="pm-sb-label">Settings</span>
@@ -98,13 +95,6 @@
           <span class="pm-sb-label">Guide</span>
         </button>
       </nav>
-
-      <div class="pm-sb-footer">
-        <div class="pm-sb-meta px-2 py-1 flex items-center justify-between text-[10px] font-mono uppercase tracking-micro text-ink-muted">
-          <span>Preferences</span>
-          <span class="pm-status-dot"></span>
-        </div>
-      </div>
     </aside>
 
     <!-- Main Workspace Shell -->
@@ -130,10 +120,6 @@
           </div>
 
           <div class="flex items-center gap-2 flex-shrink-0">
-            <button type="button" onclick="playSoundCue('click'); if(window.WWGuide) window.WWGuide.open('sources');" class="pm-btn pm-btn-secondary h-8 sm:h-9 px-3 text-xs" title="How WonderWatch Works">
-              <i class="fa-solid fa-circle-question text-accent text-[11px]"></i>
-              <span class="hidden sm:inline">Guide</span>
-            </button>
             <button type="button" onclick="goBackSafely()" class="pm-btn pm-btn-secondary h-8 sm:h-9 px-3 text-xs">
               <i class="fa-solid fa-arrow-left text-[11px]"></i>
               <span>Back</span>

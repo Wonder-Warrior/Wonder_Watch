@@ -7,7 +7,7 @@
   <link rel="apple-touch-icon" href="./logo.png">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>My Anime Vault | WonderWatch</title>
+  <title>My Library | WonderWatch</title>
   <!-- Google Fonts: Instrument Sans & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -70,9 +70,6 @@
           <img src="./logo.png" alt="WonderWatch" class="w-7 h-7 rounded-control flex-shrink-0 object-contain">
           <span class="pm-sb-brand-text text-[15px] font-semibold tracking-display text-ink-primary truncate">WONDER<span class="text-accent">WATCH</span></span>
         </a>
-        <button type="button" onclick="toggleAppSidebar()" class="hidden lg:inline-flex pm-btn pm-btn-ghost w-7 h-7 p-0 text-ink-muted hover:text-ink-primary flex-shrink-0" title="Collapse or expand sidebar" aria-label="Toggle sidebar">
-          <i class="fa-solid fa-angles-left text-[11px] pm-sb-collapse-icon transition-transform duration-150"></i>
-        </button>
         <button type="button" onclick="closeMobileSidebar()" class="lg:hidden pm-btn pm-btn-ghost w-7 h-7 p-0 text-ink-muted hover:text-ink-primary flex-shrink-0" aria-label="Close navigation">
           <i class="fa-solid fa-xmark text-xs"></i>
         </button>
@@ -101,17 +98,17 @@
           <span class="pm-sb-label">Genres</span>
         </a>
 
-        <div class="pm-sb-group-title">Vault</div>
+        <div class="pm-sb-group-title">Library</div>
         <a href="library.html?tab=history" onclick="playSoundCue('nav')" class="pm-sb-item is-active" aria-current="page" title="My Library">
           <i class="fa-solid fa-layer-group"></i>
           <span class="pm-sb-label">My Library</span>
         </a>
+
+        <div class="pm-sb-group-title">System</div>
         <button type="button" onclick="playSoundCue('click'); closeMobileSidebar(); if(window.WWFolderScanner) window.WWFolderScanner.open({ onImported: () => { if(typeof loadAllLocal==='function') loadAllLocal(); if(typeof refreshVaultStats==='function') refreshVaultStats(); if(typeof renderActiveTab==='function') renderActiveTab(); } });" class="pm-sb-item" title="Import Local Folder">
           <i class="fa-solid fa-folder-tree"></i>
           <span class="pm-sb-label">Import Folder</span>
         </button>
-
-        <div class="pm-sb-group-title">System</div>
         <a href="settings.html" onclick="playSoundCue('nav')" class="pm-sb-item" title="Settings">
           <i class="fa-solid fa-gear"></i>
           <span class="pm-sb-label">Settings</span>
@@ -125,13 +122,6 @@
           <span class="pm-sb-label">Guide</span>
         </button>
       </nav>
-
-      <div class="pm-sb-footer">
-        <div class="pm-sb-meta px-2 py-1 flex items-center justify-between text-[10px] font-mono uppercase tracking-micro text-ink-muted">
-          <span>Personal Vault</span>
-          <span class="pm-status-dot"></span>
-        </div>
-      </div>
     </aside>
 
     <!-- Main Workspace Shell -->
@@ -150,17 +140,13 @@
             </a>
 
             <div class="hidden lg:flex items-center gap-2.5">
-              <span class="pm-mono-label text-ink-muted">Vault</span>
+              <span class="pm-mono-label text-ink-muted">Library</span>
               <span class="text-ink-muted font-mono text-xs">/</span>
               <span class="pm-mono-label text-ink-primary">My Library</span>
             </div>
           </div>
 
           <div class="flex items-center gap-2 flex-shrink-0">
-            <button type="button" onclick="playSoundCue('click'); if(window.WWFolderScanner) window.WWFolderScanner.open({ onImported: () => { if(typeof loadAllLocal==='function') loadAllLocal(); if(typeof refreshVaultStats==='function') refreshVaultStats(); if(typeof renderActiveTab==='function') renderActiveTab(); } });" class="pm-btn pm-btn-accent-subtle h-8 sm:h-9 px-3 text-xs" title="Import Anime Folder">
-              <i class="fa-solid fa-folder-tree text-[11px]"></i>
-              <span>Import Folder</span>
-            </button>
             <button type="button" onclick="goBackSafely()" class="pm-btn pm-btn-secondary h-8 sm:h-9 px-3 text-xs" title="Back">
               <i class="fa-solid fa-arrow-left text-[11px]"></i>
               <span class="hidden sm:inline">Back</span>
@@ -176,16 +162,16 @@
       <div class="space-y-4 w-full lg:w-auto">
         <div class="space-y-1.5">
           <div class="flex items-center gap-2 flex-wrap">
-            <span class="pm-mono-label text-accent">Personal Vault</span>
+            <span class="pm-mono-label text-accent">Local Library</span>
             <span id="vaultStatsPill" class="hidden pm-tag pm-tag-accent">
-              <span id="vaultStatsText">0 local episodes vaulted</span>
+              <span id="vaultStatsText">0 local episodes saved</span>
             </span>
           </div>
           <h1 id="libraryHeading" class="pm-display text-2xl sm:text-3xl text-ink-primary flex items-center gap-2.5">
             <i id="libraryHeadingIcon" class="fa-solid fa-clock-rotate-left text-accent text-lg"></i>
             <span id="libraryHeadingText" class="truncate">Continue Watching</span>
           </h1>
-          <p id="librarySubtitle" class="text-xs sm:text-sm text-ink-secondary">Store, organize, watch &amp; track your personal anime vault.</p>
+          <p id="librarySubtitle" class="text-xs sm:text-sm text-ink-secondary">Store, organize, watch &amp; track your local anime library.</p>
         </div>
 
         <!-- Tab Switcher -->
@@ -255,7 +241,7 @@
   <footer class="border-t border-hairline bg-canvas py-6 px-4 sm:px-6 lg:px-10 text-xs text-ink-muted mt-auto">
     <div class="max-w-[1440px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
       <div class="font-semibold tracking-display text-ink-secondary">WONDER<span class="text-accent">WATCH</span></div>
-      <p class="text-center sm:text-right">Store, organize, watch &amp; track your personal anime vault — local files, self-hosted servers &amp; official links.</p>
+      <p class="text-center sm:text-right">Store, organize, watch &amp; track your local anime library — local files, self-hosted servers &amp; official links.</p>
     </div>
   </footer>
     </div>
@@ -277,7 +263,7 @@
         const pill = document.getElementById('vaultStatsPill');
         const txt = document.getElementById('vaultStatsText');
         if (pill && txt && count > 0) {
-          txt.innerText = `${count} local ${count === 1 ? 'episode' : 'episodes'} vaulted`;
+          txt.innerText = `${count} local ${count === 1 ? 'episode' : 'episodes'} saved`;
           pill.classList.remove('hidden');
         }
       } catch (_) {}
