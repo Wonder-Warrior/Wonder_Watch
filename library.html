@@ -173,7 +173,7 @@
         </div>
 
         <!-- Tab Switcher -->
-        <div class="pm-tabs grid grid-cols-3 sm:inline-flex w-full sm:w-auto">
+        <div class="pm-tabs grid grid-cols-2 sm:inline-flex w-full sm:w-auto">
           <button type="button" id="tabHistory" onclick="switchTab('history')" class="pm-tab min-w-0">
             <i class="fa-solid fa-clock-rotate-left text-[10px] flex-shrink-0"></i>
             <span class="sm:hidden truncate">Continue</span>
@@ -191,6 +191,11 @@
             <span class="sm:hidden truncate">Favs</span>
             <span class="hidden sm:inline">My Favourites</span>
             <span id="tabFavoritesCount" class="font-mono text-[10px] px-1.5 py-0.5 rounded-tag bg-canvas/30 tabular-nums flex-shrink-0">0</span>
+          </button>
+          <button type="button" id="tabWatched" onclick="switchTab('watched')" class="pm-tab min-w-0">
+            <i class="fa-solid fa-circle-check text-[10px] flex-shrink-0"></i>
+            <span class="truncate">Watched</span>
+            <span id="tabWatchedCount" class="font-mono text-[10px] px-1.5 py-0.5 rounded-tag bg-canvas/30 tabular-nums flex-shrink-0">0</span>
           </button>
         </div>
       </div>
@@ -343,19 +348,21 @@
     const LS_HISTORY = 'wonderwatch_history';
     const LS_FAVORITES = 'wonderwatch_favorites';
     const LS_WATCH_LATER = 'wonderwatch_watch_later';
+    const LS_WATCHED = 'wonderwatch_watched';
     const LS_OWNER = 'wonderwatch_owner';
 
     let currentUser = null;
-    let userDataCache = { history: [], favorites: [], watchLater: [] };
+    let userDataCache = { history: [], favorites: [], watchLater: [], watched: [] };
     let firestoreUnsubHistory = null;
     let firestoreUnsubFavorites = null;
     let firestoreUnsubWatchLater = null;
+    let firestoreUnsubWatched = null;
 
     const urlParams = new URLSearchParams(window.location.search);
     const rawTab = (urlParams.get('tab') || '').toLowerCase();
     let activeTab = (rawTab === 'history' || rawTab === 'continue')
       ? 'history'
-      : (rawTab === 'favorites' ? 'favorites' : 'watchlater');
+      : (rawTab === 'favorites' ? 'favorites' : (rawTab === 'watched' ? 'watched' : 'watchlater'));
     let filterQuery = '';
 
     function readLocal(key) {
@@ -416,12 +423,28 @@
           localStorage.setItem(LS_WATCH_LATER, JSON.stringify(items));
           renderLibrary();
         }, err => console.warn('WatchLater sync error:', err));
+
+      if (firestoreUnsubWatched) firestoreUnsubWatched();
+      firestoreUnsubWatched = userDoc('watched')
+        .orderBy('addedAt', 'desc')
+        .onSnapshot(snapshot => {
+          if (!currentUser || currentUser.uid !== uid) return;
+          const items = [];
+          snapshot.forEach(doc => {
+            const data = doc.data();
+            items.push({ ...data, addedAt: data.addedAt?.toMillis?.() || data.addedAt || Date.now() });
+          });
+          userDataCache.watched = items;
+          localStorage.setItem(LS_WATCHED, JSON.stringify(items));
+          renderLibrary();
+        }, err => console.warn('Watched sync error:', err));
     }
 
     function stopRealtimeSync() {
       if (firestoreUnsubHistory) { firestoreUnsubHistory(); firestoreUnsubHistory = null; }
       if (firestoreUnsubFavorites) { firestoreUnsubFavorites(); firestoreUnsubFavorites = null; }
       if (firestoreUnsubWatchLater) { firestoreUnsubWatchLater(); firestoreUnsubWatchLater = null; }
+      if (firestoreUnsubWatched) { firestoreUnsubWatched(); firestoreUnsubWatched = null; }
     }
 
     auth.onAuthStateChanged((user) => {
@@ -433,11 +456,13 @@
           localStorage.removeItem(LS_HISTORY);
           localStorage.removeItem(LS_FAVORITES);
           localStorage.removeItem(LS_WATCH_LATER);
+          localStorage.removeItem(LS_WATCHED);
         }
         localStorage.setItem(LS_OWNER, user.uid);
         userDataCache.history = readLocal(LS_HISTORY);
         userDataCache.favorites = readLocal(LS_FAVORITES);
         userDataCache.watchLater = readLocal(LS_WATCH_LATER);
+        userDataCache.watched = readLocal(LS_WATCHED);
         renderLibrary();
         startRealtimeSync();
       } else {
@@ -446,14 +471,17 @@
           localStorage.removeItem(LS_HISTORY);
           localStorage.removeItem(LS_FAVORITES);
           localStorage.removeItem(LS_WATCH_LATER);
+          localStorage.removeItem(LS_WATCHED);
           localStorage.removeItem(LS_OWNER);
           userDataCache.history = [];
           userDataCache.favorites = [];
           userDataCache.watchLater = [];
+          userDataCache.watched = [];
         } else {
           userDataCache.history = readLocal(LS_HISTORY);
           userDataCache.favorites = readLocal(LS_FAVORITES);
           userDataCache.watchLater = readLocal(LS_WATCH_LATER);
+          userDataCache.watched = readLocal(LS_WATCHED);
         }
         renderLibrary();
       }
@@ -573,7 +601,8 @@
       }
 
       const isFav = kind === 'favorites';
-      const list = isFav ? userDataCache.favorites : userDataCache.watchLater;
+      const isWatched = kind === 'watched';
+      const list = isFav ? userDataCache.favorites : (isWatched ? userDataCache.watched : userDataCache.watchLater);
       const match = list.find(item =>
         Number(item.id) === numId ||
         (Array.isArray(item.franchiseIds) && item.franchiseIds.some(fid => Number(fid) === numId))
@@ -590,6 +619,9 @@
       if (isFav) {
         userDataCache.favorites = updated;
         localStorage.setItem(LS_FAVORITES, JSON.stringify(updated));
+      } else if (isWatched) {
+        userDataCache.watched = updated;
+        localStorage.setItem(LS_WATCHED, JSON.stringify(updated));
       } else {
         userDataCache.watchLater = updated;
         localStorage.setItem(LS_WATCH_LATER, JSON.stringify(updated));
@@ -598,11 +630,13 @@
       renderLibrary();
       showToast(isFav
         ? '<i class="fa-regular fa-heart text-ink-secondary"></i> Removed from favourites'
-        : '<i class="fa-regular fa-bookmark text-ink-secondary"></i> Removed from Watch Later');
+        : (isWatched
+          ? '<i class="fa-regular fa-circle-check text-ink-secondary"></i> Removed from Watched'
+          : '<i class="fa-regular fa-bookmark text-ink-secondary"></i> Removed from Watch Later'));
 
       if (currentUser) {
         try {
-          await userDoc(isFav ? 'favorites' : 'watchLater').doc(String(targetId)).delete();
+          await userDoc(isFav ? 'favorites' : (isWatched ? 'watched' : 'watchLater')).doc(String(targetId)).delete();
         } catch (e) {
           console.warn('Cloud remove failed:', e);
         }
@@ -613,7 +647,9 @@
       playSoundCue('click');
       const count = activeTab === 'history'
         ? (userDataCache.history?.length || 0)
-        : (activeTab === 'favorites' ? (userDataCache.favorites?.length || 0) : (userDataCache.watchLater?.length || 0));
+        : (activeTab === 'favorites'
+          ? (userDataCache.favorites?.length || 0)
+          : (activeTab === 'watched' ? (userDataCache.watched?.length || 0) : (userDataCache.watchLater?.length || 0)));
       if (count === 0) return;
 
       const titleEl = document.getElementById('clearModalTitle');
@@ -624,6 +660,9 @@
       } else if (activeTab === 'favorites') {
         titleEl.innerText = 'Clear All Favourites?';
         descEl.innerText = `Are you sure you want to permanently remove all ${count} saved anime from My Favourites?`;
+      } else if (activeTab === 'watched') {
+        titleEl.innerText = 'Clear All Watched?';
+        descEl.innerText = `Are you sure you want to permanently remove all ${count} completed anime from Watched?`;
       } else {
         titleEl.innerText = 'Clear All Watch Later?';
         descEl.innerText = `Are you sure you want to permanently remove all ${count} saved anime from your Watch Later list?`;
@@ -659,6 +698,11 @@
         lsKey = LS_FAVORITES;
         colName = 'favorites';
         toastMsg = '<i class="fa-solid fa-trash-can text-semantic-danger"></i> My Favourites cleared';
+      } else if (tabToClear === 'watched') {
+        userDataCache.watched = [];
+        lsKey = LS_WATCHED;
+        colName = 'watched';
+        toastMsg = '<i class="fa-solid fa-trash-can text-semantic-danger"></i> Watched list cleared';
       } else {
         userDataCache.watchLater = [];
       }
@@ -697,7 +741,7 @@
     //  UI RENDERING & TAB SWITCHING
     // ============================================================
     function switchTab(tab) {
-      activeTab = (tab === 'history' || tab === 'favorites') ? tab : 'watchlater';
+      activeTab = (tab === 'history' || tab === 'favorites' || tab === 'watched') ? tab : 'watchlater';
       playSoundCue('nav');
       const nextUrl = `${window.location.pathname}?tab=${activeTab}`;
       try { history.replaceState(null, '', nextUrl); } catch (_) {}
@@ -726,37 +770,47 @@
       const histList = userDataCache.history || [];
       const wlList = userDataCache.watchLater || [];
       const favList = userDataCache.favorites || [];
+      const watchedList = userDataCache.watched || [];
 
       document.getElementById('tabHistoryCount').innerText = String(histList.length);
       document.getElementById('tabWatchLaterCount').innerText = String(wlList.length);
       document.getElementById('tabFavoritesCount').innerText = String(favList.length);
+      const tabWatchedCount = document.getElementById('tabWatchedCount');
+      if (tabWatchedCount) tabWatchedCount.innerText = String(watchedList.length);
 
       const isHist = activeTab === 'history';
       const isFav = activeTab === 'favorites';
+      const isWatched = activeTab === 'watched';
       const isWl = activeTab === 'watchlater';
 
-      document.title = `${isHist ? 'Continue Watching' : (isFav ? 'My Favourites' : 'Watch Later')} | WonderWatch`;
+      document.title = `${isHist ? 'Continue Watching' : (isFav ? 'My Favourites' : (isWatched ? 'Watched' : 'Watch Later'))} | WonderWatch`;
 
-      const sourceList = isHist ? histList : (isFav ? favList : wlList);
+      const sourceList = isHist ? histList : (isFav ? favList : (isWatched ? watchedList : wlList));
       const clearAllBtn = document.getElementById('libraryClearAllBtn');
       if (clearAllBtn) clearAllBtn.classList.toggle('hidden', sourceList.length === 0);
 
       document.getElementById('libraryHeadingIcon').className = isHist
         ? 'fa-solid fa-clock-rotate-left text-accent text-lg'
-        : (isFav ? 'fa-solid fa-heart text-semantic-danger text-lg' : 'fa-solid fa-bookmark text-semantic-warning text-lg');
-      document.getElementById('libraryHeadingText').innerText = isHist ? 'Continue Watching' : (isFav ? 'My Favourites' : 'Watch Later');
+        : (isFav
+          ? 'fa-solid fa-heart text-semantic-danger text-lg'
+          : (isWatched ? 'fa-solid fa-circle-check text-semantic-success text-lg' : 'fa-solid fa-bookmark text-semantic-warning text-lg'));
+      document.getElementById('libraryHeadingText').innerText = isHist ? 'Continue Watching' : (isFav ? 'My Favourites' : (isWatched ? 'Watched' : 'Watch Later'));
       document.getElementById('librarySubtitle').innerText = isHist
         ? `${histList.length} ${histList.length === 1 ? 'anime' : 'anime'} in your watch history`
         : (isFav
           ? `${favList.length} saved ${favList.length === 1 ? 'franchise' : 'franchises'} in your favourites`
-          : `${wlList.length} saved ${wlList.length === 1 ? 'franchise' : 'franchises'} to watch next`);
+          : (isWatched
+            ? `${watchedList.length} completed ${watchedList.length === 1 ? 'title' : 'titles'} marked as watched`
+            : `${wlList.length} saved ${wlList.length === 1 ? 'franchise' : 'franchises'} to watch next`));
 
       const tabHist = document.getElementById('tabHistory');
       const tabWl = document.getElementById('tabWatchLater');
       const tabFav = document.getElementById('tabFavorites');
+      const tabWatched = document.getElementById('tabWatched');
       tabHist.className = `pm-tab min-w-0 ${isHist ? 'is-active' : ''}`;
       tabWl.className = `pm-tab min-w-0 ${isWl ? 'is-active' : ''}`;
       tabFav.className = `pm-tab min-w-0 ${isFav ? 'is-active' : ''}`;
+      if (tabWatched) tabWatched.className = `pm-tab min-w-0 ${isWatched ? 'is-active' : ''}`;
 
       const filtered = filterQuery
         ? sourceList.filter(anime => {
@@ -794,6 +848,11 @@
           emptyIcon.className = 'fa-regular fa-heart';
           emptyTitle.innerText = 'No favourites yet';
           emptyDesc.innerText = 'Tap the heart icon on any anime to add its whole franchise to your favourites.';
+        } else if (isWatched) {
+          emptyIconWrap.className = 'w-11 h-11 rounded-control bg-semantic-success/10 border border-semantic-success/30 text-semantic-success flex items-center justify-center mx-auto text-base';
+          emptyIcon.className = 'fa-regular fa-circle-check';
+          emptyTitle.innerText = 'No watched titles yet';
+          emptyDesc.innerText = 'Mark any anime as Watched from the player to keep track of completed shows.';
         } else {
           emptyIconWrap.className = 'w-11 h-11 rounded-control bg-semantic-warning/10 border border-semantic-warning/30 text-semantic-warning flex items-center justify-center mx-auto text-base';
           emptyIcon.className = 'fa-regular fa-bookmark';

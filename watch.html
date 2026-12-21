@@ -447,6 +447,11 @@
                 <i class="fa-regular fa-heart text-sm" id="watchFavIcon"></i>
               </button>
 
+              <!-- Watched toggle button -->
+              <button id="watchWatchedBtn" onclick="toggleWatchWatched()" class="pm-btn pm-btn-secondary w-9 h-9 p-0 text-ink-secondary hover:text-semantic-success flex-shrink-0" title="Mark as Watched">
+                <i class="fa-regular fa-circle-check text-sm" id="watchWatchedIcon"></i>
+              </button>
+
               <!-- Next Episode Button -->
               <button onclick="handleNextEpisode()" class="pm-btn pm-btn-primary flex-1 sm:flex-initial h-9 px-4 text-xs flex-shrink-0">
                 Next Episode <i class="fa-solid fa-forward-step text-[10px]"></i>
@@ -1098,6 +1103,7 @@
     const LS_HISTORY = 'wonderwatch_history';
     const LS_FAVORITES = 'wonderwatch_favorites';
     const LS_WATCH_LATER = 'wonderwatch_watch_later';
+    const LS_WATCHED = 'wonderwatch_watched';
     const LS_OWNER = 'wonderwatch_owner';
 
     let currentUser = null;
@@ -1151,6 +1157,67 @@
 
     // --- FAVORITES ---
     function getLocalFavorites() { return readLocal(LS_FAVORITES); }
+
+    // --- WATCHED ---
+    function getLocalWatched() { return readLocal(LS_WATCHED); }
+
+    function findMatchingWatched(id, extraIds = []) {
+      const lookup = new Set([Number(id), ...extraIds.map(Number)].filter(n => !isNaN(n)));
+      return getLocalWatched().find(w => {
+        if (lookup.has(Number(w.id))) return true;
+        if (Array.isArray(w.franchiseIds) && w.franchiseIds.some(fid => lookup.has(Number(fid)))) return true;
+        return false;
+      }) || null;
+    }
+
+    function isAnimeWatched(id) {
+      return Boolean(findMatchingWatched(id, getCurrentFranchiseIds()));
+    }
+
+    async function addWatched(anime, franchiseIds = null) {
+      let list = getLocalWatched();
+      const ids = Array.from(new Set([Number(anime.id), ...(Array.isArray(franchiseIds) ? franchiseIds.map(Number) : [])].filter(n => !isNaN(n))));
+      const idSet = new Set(ids);
+      list = list.filter(w => !idSet.has(Number(w.id)) && !(Array.isArray(w.franchiseIds) && w.franchiseIds.some(fid => idSet.has(Number(fid)))));
+      const entry = {
+        id: anime.id,
+        idMal: anime.idMal || anime.id,
+        title: anime.title,
+        coverImage: anime.coverImage,
+        episodes: anime.episodes || totalEpisodes || 12,
+        averageScore: anime.averageScore || null,
+        format: anime.format || 'TV',
+        genres: anime.genres || [],
+        franchiseIds: ids,
+        addedAt: Date.now()
+      };
+      list.unshift(entry);
+      localStorage.setItem(LS_WATCHED, JSON.stringify(list));
+      if (currentUser) {
+        try {
+          await userDoc('watched').doc(String(anime.id)).set(entry);
+        } catch (e) { console.warn('Cloud watched save failed:', e); }
+      }
+    }
+
+    async function removeWatched(id) {
+      const franchiseIds = getCurrentFranchiseIds();
+      const match = findMatchingWatched(id, franchiseIds);
+      const targetId = match ? match.id : id;
+      const numTarget = Number(targetId);
+      const numId = Number(id);
+      let list = getLocalWatched().filter(w =>
+        Number(w.id) !== numTarget &&
+        Number(w.id) !== numId &&
+        !(Array.isArray(w.franchiseIds) && w.franchiseIds.map(Number).includes(numId))
+      );
+      localStorage.setItem(LS_WATCHED, JSON.stringify(list));
+      if (currentUser) {
+        try {
+          await userDoc('watched').doc(String(targetId)).delete();
+        } catch (e) { console.warn('Cloud watched remove failed:', e); }
+      }
+    }
 
     function findMatchingFavorite(id, extraIds = []) {
       const lookup = new Set([Number(id), ...extraIds.map(Number)].filter(n => !isNaN(n)));
@@ -4702,6 +4769,40 @@
       } else {
         icon.className = "fa-regular fa-bookmark text-sm";
       }
+      updateWatchWatchedButton();
+    }
+
+    function updateWatchWatchedButton() {
+      const icon = document.getElementById('watchWatchedIcon');
+      if (!icon) return;
+      if (isAnimeWatched(parseInt(animeId))) {
+        icon.className = "fa-solid fa-circle-check text-semantic-success text-sm";
+      } else {
+        icon.className = "fa-regular fa-circle-check text-sm";
+      }
+    }
+
+    async function toggleWatchWatched() {
+      const id = parseInt(animeId);
+      const alreadyWatched = isAnimeWatched(id);
+      playSoundCue(alreadyWatched ? 'unfav' : 'fav');
+
+      if (!animeMetadata && seriesDataPromise) {
+        try { await seriesDataPromise; } catch (_) {}
+      }
+      if (franchiseGraphState && !franchiseGraphState.expanded) {
+        try { await ensureFullFranchiseGraphExpanded(); } catch (_) {}
+      }
+
+      if (isAnimeWatched(id)) {
+        await removeWatched(id);
+        showToast('<i class="fa-regular fa-circle-check text-ink-secondary"></i> Removed from Watched');
+      } else {
+        const { parent, franchiseIds } = getCurrentFranchiseInfo();
+        await addWatched(parent, franchiseIds);
+        showToast('<i class="fa-solid fa-circle-check text-semantic-success"></i> Marked as Watched!');
+      }
+      updateWatchWatchedButton();
     }
 
     async function syncFranchiseWatchLaterIdsIfNeeded() {
