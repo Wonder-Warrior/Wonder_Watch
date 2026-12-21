@@ -510,6 +510,7 @@ button, a, [role="button"], select, input {
 
 .pm-tabs {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 4px;
   background-color: var(--pm-surface-1);

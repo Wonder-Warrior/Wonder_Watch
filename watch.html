@@ -3548,6 +3548,9 @@
       });
 
       byosVideoPlayer.addEventListener('ended', () => {
+        if (currentEpisode >= totalEpisodes) {
+          autoMarkCompletedIfLastSeason();
+        }
         if (activePlaybackMode === 'template' && getUserSettings().autoNext !== false) {
           handleNextEpisode(true);
         }
@@ -4482,8 +4485,63 @@
         autoSaveProgress();
         if (window.WWParty) window.WWParty.onLocalEpisodeChange(currentEpisode);
       } else {
-        showToast('<i class="fa-solid fa-flag-checkered text-accent"></i> This is the last episode');
+        autoMarkCompletedIfLastSeason().then((moved) => {
+          if (!moved) {
+            showToast('<i class="fa-solid fa-flag-checkered text-accent"></i> This is the last episode');
+          }
+        });
       }
+    }
+
+    function hasReleasedSequelSeason() {
+      const edges = animeMetadata?.relations?.edges || [];
+      return edges.some(e =>
+        e &&
+        e.relationType === 'SEQUEL' &&
+        e.node &&
+        e.node.type === 'ANIME' &&
+        e.node.format !== 'MUSIC' &&
+        e.node.status !== 'NOT_YET_RELEASED'
+      );
+    }
+
+    async function removeCurrentFranchiseFromHistory() {
+      const franchiseIds = getCurrentFranchiseIds();
+      const idSet = new Set([Number(animeId), ...franchiseIds.map(Number)].filter(n => !isNaN(n)));
+      const history = getLocalHistory();
+      const removedIds = [];
+      const kept = history.filter(h => {
+        const hit = idSet.has(Number(h.id)) ||
+          (h.watchId && idSet.has(Number(h.watchId))) ||
+          (Array.isArray(h.franchiseIds) && h.franchiseIds.some(fid => idSet.has(Number(fid))));
+        if (hit) removedIds.push(h.id);
+        return !hit;
+      });
+      if (removedIds.length === 0) return;
+      localStorage.setItem(LS_HISTORY, JSON.stringify(kept));
+      if (currentUser) {
+        for (const oldId of removedIds) {
+          try { await userDoc('history').doc(String(oldId)).delete(); } catch (_) {}
+        }
+      }
+    }
+
+    let autoCompletedFranchiseOnce = false;
+    async function autoMarkCompletedIfLastSeason() {
+      if (autoCompletedFranchiseOnce) return false;
+      if (currentEpisode < totalEpisodes) return false;
+      if (!animeMetadata && seriesDataPromise) {
+        try { await seriesDataPromise; } catch (_) {}
+      }
+      if (hasReleasedSequelSeason()) return false;
+
+      autoCompletedFranchiseOnce = true;
+      const { parent, franchiseIds } = getCurrentFranchiseInfo();
+      await addWatched(parent, franchiseIds);
+      await removeCurrentFranchiseFromHistory();
+      updateWatchWatchedButton();
+      showToast('<i class="fa-solid fa-circle-check text-semantic-success"></i> Completed! Moved to Watched');
+      return true;
     }
 
     // ============================================================

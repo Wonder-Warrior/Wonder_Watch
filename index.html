@@ -302,8 +302,8 @@
         <!-- PERSONALIZED USER SECTIONS -->
         <div class="space-y-12 sm:space-y-14">
 
-          <!-- Unified Personal Library Row (3 Switchable Tabs: Continue Watching / Watch Later / Favourites) -->
-          <section id="unifiedLibrarySection" class="hidden space-y-5">
+          <!-- Unified Personal Library Row (4 Switchable Tabs: Continue Watching / Watch Later / Favourites / Watched) -->
+          <section id="unifiedLibrarySection" class="space-y-5">
             <div class="flex flex-wrap items-center justify-between gap-3 pb-3.5 border-b border-hairline">
               <div class="pm-tabs" role="tablist" aria-label="My Library lists">
                 <button type="button" id="homeLibTabHistory" role="tab" aria-selected="true" onclick="switchHomeLibraryTab('history')" class="pm-tab is-active">
@@ -2358,7 +2358,7 @@
       const watchedCountBadge = document.getElementById('watchedCountBadge');
 
       const hasAnyPersonal = history.length > 0 || watchLater.length > 0 || favorites.length > 0 || watched.length > 0;
-      if (unifiedSec) unifiedSec.classList.toggle('hidden', !hasAnyPersonal);
+      if (unifiedSec) unifiedSec.classList.remove('hidden');
 
       if (continueCountBadge) continueCountBadge.innerText = history.length > 0 ? `(${history.length})` : '';
       if (wlCountBadge) wlCountBadge.innerText = watchLater.length > 0 ? `(${watchLater.length})` : '';

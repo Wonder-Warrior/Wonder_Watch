@@ -924,8 +924,10 @@
 
           const removeBtnClass = isFav
             ? 'text-semantic-danger hover:bg-semantic-danger hover:text-ink-inverse hover:border-semantic-danger'
-            : 'text-semantic-warning hover:bg-semantic-warning hover:text-ink-inverse hover:border-semantic-warning';
-          const removeLabel = isFav ? 'Remove from Favourites' : 'Remove from Watch Later';
+            : (isWatched
+              ? 'text-semantic-success hover:bg-semantic-success hover:text-ink-inverse hover:border-semantic-success'
+              : 'text-semantic-warning hover:bg-semantic-warning hover:text-ink-inverse hover:border-semantic-warning');
+          const removeLabel = isFav ? 'Remove from Favourites' : (isWatched ? 'Remove from Watched' : 'Remove from Watch Later');
           const posterHtml = imgUrl
             ? `<img src="${escapeHtml(imgUrl)}" alt="${safeTitle}" loading="lazy" decoding="async" class="w-full h-full object-cover">`
             : `<div class="w-full h-full pm-skeleton border-0 rounded-none"></div>`;
@@ -941,7 +943,7 @@
                 <span class="pm-tag bg-canvas/90 text-ink-primary border-hairline">${escapeHtml(format)}</span>
               </div>
 
-              <button type="button" onclick="event.stopPropagation(); removeItem('${isFav ? 'favorites' : 'watchlater'}', ${Number(anilistId)})" class="absolute top-2 right-2 w-7 h-7 rounded-control bg-canvas/90 border border-hairline ${removeBtnClass} flex items-center justify-center text-xs transition z-10" title="${removeLabel}" aria-label="${removeLabel}">
+              <button type="button" onclick="event.stopPropagation(); removeItem('${isFav ? 'favorites' : (isWatched ? 'watched' : 'watchlater')}', ${Number(anilistId)})" class="absolute top-2 right-2 w-7 h-7 rounded-control bg-canvas/90 border border-hairline ${removeBtnClass} flex items-center justify-center text-xs transition z-10" title="${removeLabel}" aria-label="${removeLabel}">
                 <i class="fa-solid fa-xmark"></i>
               </button>
 
